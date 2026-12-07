@@ -1,6 +1,7 @@
 "use client";
 
 import type { RecipeSnapshot } from "@/lib/recipe/schema";
+import type { ViewOptions } from "@/lib/views";
 import { Icon } from "./Icon";
 
 interface Props {
@@ -16,10 +17,12 @@ interface Props {
   originals?: { id: string; width: number; height: number }[];
   /** Review-screen preview: no check-off or list button. */
   preview?: boolean;
+  /** Saved-view display options (all shown by default). */
+  options?: ViewOptions;
 }
 
 /** The flip card. Markup and classes mirror the legacy renderCard() so the legacy CSS applies unchanged. */
-export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview }: Props) {
+export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview, options }: Props) {
   const pills = [categoryLabel];
   if (r.serves) pills.push(`Serves ${r.serves}`);
   pills.push(`${r.steps.length} steps`);
@@ -42,7 +45,7 @@ export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, 
               </span>
             ))}
           </div>
-          {preview ? null : (
+          {preview || options?.showShopping === false ? null : (
             <button type="button" className={`pillbtn addlist${inList ? " on" : ""}`} id="addList" onClick={onToggleList}>
               {inList ? "✓ On shopping list" : "+ Add to shopping list"}
             </button>
@@ -109,16 +112,17 @@ export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, 
           </ol>
         </section>
       </div>
+      {options?.showNotes === false && options?.showSource === false && !originals?.length ? null : (
       <section className="notes">
-        <h3 className="label">Notes</h3>
-        {r.notes.length ? (
+        {options?.showNotes === false ? null : <h3 className="label">Notes</h3>}
+        {r.notes.length && options?.showNotes !== false ? (
           <ul>
             {r.notes.map((n, i) => (
               <li key={i}>{n}</li>
             ))}
           </ul>
         ) : null}
-        <p className="source">{`Source: ${r.sourceLabel}`}</p>
+        {options?.showSource === false ? null : <p className="source">{`Source: ${r.sourceLabel}`}</p>}
         {originals?.length ? (
           <details className="originals">
             <summary>{originals.length === 1 ? "View the original" : `View the originals (${originals.length})`}</summary>
@@ -133,6 +137,7 @@ export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, 
           </details>
         ) : null}
       </section>
+      )}
     </article>
   );
 }

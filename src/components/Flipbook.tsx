@@ -10,6 +10,7 @@ import { Icon } from "./Icon";
 import { useLocalState } from "./useLocalState";
 import { ToastProvider } from "./Toast";
 import { WakeButton } from "./WakeButton";
+import type { ViewOptions } from "@/lib/views";
 
 type Tab = "recipes" | "shop";
 
@@ -19,6 +20,10 @@ interface Props {
   initialTab?: Tab;
   /** true on "/": restore the last viewed recipe / legacy #hash links like the old page did */
   restoreLast?: boolean;
+  /** Inside a saved view: its address and display options. */
+  view?: { path: string; options: ViewOptions };
+  /** View tabs, shown under the header when there are saved views. */
+  nav?: React.ReactNode;
 }
 
 function Marked({ text, q }: { text: string; q: string }) {
@@ -29,7 +34,7 @@ function Marked({ text, q }: { text: string; q: string }) {
   );
 }
 
-export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast = false }: Props) {
+export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast = false, view, nav }: Props) {
   const { recipes, categories, icons } = data;
   const startIdx = Math.max(0, recipes.findIndex((r) => r.id === initialId));
   const [idx, setIdx] = useState(startIdx);
@@ -76,7 +81,8 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
   // Keep the URL and "last recipe" in step, as the legacy page did with its hash.
   useEffect(() => {
     try {
-      if (tab === "shop") history.replaceState(history.state, "", "/shopping");
+      if (view) history.replaceState(history.state, "", tab === "shop" ? `${view.path}#shopping` : `${view.path}?r=${encodeURIComponent(recipe.id)}`);
+      else if (tab === "shop") history.replaceState(history.state, "", "/shopping");
       else {
         history.replaceState(history.state, "", `/r/${recipe.id}`);
         localStorage.setItem("lastRecipe", JSON.stringify(recipe.id));
@@ -84,7 +90,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
     } catch {
       /* ignore */
     }
-  }, [tab, recipe.id]);
+  }, [tab, recipe.id, view]);
 
   const setTab = (t: Tab) => {
     setTabState(t);
@@ -186,6 +192,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
           </div>
         </div>
 
+        {nav}
         <div className="controls">
           <div className="search">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -224,7 +231,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
             <button type="button" role="tab" id="tabRecipes" aria-selected={tab === "recipes"} onClick={() => setTab("recipes")}>
               Recipes
             </button>
-            <button type="button" role="tab" id="tabShop" aria-selected={tab === "shop"} onClick={() => setTab("shop")}>
+            <button type="button" role="tab" id="tabShop" aria-selected={tab === "shop"} onClick={() => setTab("shop")} hidden={view?.options.showShopping === false}>
               Shopping list{" "}
               <span className="badge" id="shopBadge" hidden={!validShop.length}>
                 {validShop.length}
@@ -268,6 +275,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
           <nav className="browse" id="browse" aria-label="Recipes by category">
             {categories.map((c) => {
               const list = recipes.map((r, i) => [r, i] as const).filter(([r]) => r.categoryId === c.id);
+              if (view && !list.length) return null;
               return (
                 <div className="bcat" key={c.id}>
                   <h3>
@@ -309,8 +317,11 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
               onMarkAll={markAll}
               onToggleList={() => toggleShopRecipe(recipe.id)}
               originals={data.originals?.[recipe.id]}
+              options={view?.options}
             />
             <div className="suggest-link">
+              <a href={`/r/${recipe.id}/cook`}>Cook mode</a>
+              <a href={`/r/${recipe.id}/print`}>Print</a>
               {me && me.role !== "Viewer" ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit this recipe</a> : <a href={`/suggest?recipe=${encodeURIComponent(recipe.id)}`}>Suggest an edit</a>}
             </div>
           </div>
