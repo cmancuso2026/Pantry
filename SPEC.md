@@ -42,7 +42,7 @@ Turn the single-file Recipe Flipbook (currently a Claude artifact, 16 recipes) i
 | D3 | Auth | Email magic link (Auth.js / Lucia) for Owner + Editors. Suggesters don't need an account (name + optional email, with rate limiting + captcha-free honeypot). |
 | D4 | Stack | Next.js (App Router, TypeScript) + Postgres + Prisma, all on Railway. Images in S3-compatible storage (Cloudflare R2 or a Railway volume behind a `/media` route). |
 | D5 | AI extraction | Anthropic API (Claude, vision) for photo/text/URL → structured recipe. |
-| D6 | Shopping integration | Phase 4 targets the Instacart Developer Platform (shopping list page links). Slack send stays as is. |
+| D6 | Shopping integration | No grocer integration (Instacart dropped 2026-12-07). Slack send stays; Phase 4 adds Slack add-by-message. |
 | D7 | Domain | Railway subdomain first; custom domain later. |
 | D8 | Demo hosting | Same codebase, separate Railway service + separate database, `DEMO_MODE=true`. |
 
@@ -122,10 +122,10 @@ Submission                               // suggestions + editor drafts awaiting
 
 Category        { id, label, icon, position }
 DisplayView     { id, name, slug, layout, filter Json, sort, options Json, isDefault, position }   // §8
-HouseholdItem   { id, name, group: Baby|Pet|Paper Goods|Cleaning|Other }
+~~HouseholdItem~~ (merged into ShopItem in Phase 4; groups Baby|Pet|Paper Goods|Cleaning|Other become sections)
 ~~Reminder~~      (removed 2026-12-07 at Cole's request)
-PantryStaple    { id, item, storeCategory }      // Phase 4: "always have it" items skipped from lists
-MealPlan        { id, weekOf, entries: [{ date, recipeId, servings }] }   // Phase 4
+ShopItem        { id, name, key (lowercase, unique), section }   // Phase 4: quick-add catalog (replaces HouseholdItem)
+ShoppingList    { id "household", recipes [{ id, factor }], items [{ name, section }], checked [key] }   // Phase 4: the shared list
 ```
 
 Notes:
@@ -248,16 +248,22 @@ Ship these layouts; each recipe renders in any of them from the same data:
 ### Phase 1 parity (port what exists)
 - Pick recipes (and "Household restock") → combined list grouped by store category in store-walk order, amounts combined across recipes (volume units merged tsp/tbsp/cup), "from" recipe names under each item, tap to cross off, "Mark all" per category, Copy list, Clear all.
 - Send to Slack (DM or chosen channel) via a Slack bot token (server-side), replacing the artifact's connector call.
-- Household items managed on the shopping page (Owner) with groups (Baby, Pet, Paper Goods, Cleaning, Other).
+- Household items managed on the shopping page (Owner) with groups (Baby, Pet, Paper Goods, Cleaning, Other). Phase 4 merges them into quick-add items.
 - ~~**Household reminder**~~ (removed 2026-12-07 at Cole's request): no scheduled reminder, cron service or `/api/cron/reminder` endpoint. Household items stay, for "Household restock" on the shopping list.
 - Lists persist server-side for signed-in users (shared between Cole and Editors in the same household) and in localStorage for anonymous viewers.
 
-### Phase 4 automation
-1. **Servings scaling**: choose servings per recipe when adding to the list; quantities scale (`qty × target/serves`); unmeasured items stay unmeasured.
-2. **Pantry staples**: Owner marks items as "always have" (salt, pepper, garlic powder…); they're hidden from lists by default with a "show staples" toggle.
-3. **Meal plan**: drag recipes onto days of the week → "Build this week's list".
-4. **Instacart**: "Send to Instacart" creates a shopping list page via the Instacart Developer Platform (`POST /idp/v1/products/products_link`) and opens the returned link, where the store is chosen and checkout happens. Cache the link per list version; regenerate only when the list changes. Needs an IDP API key (`INSTACART_API_KEY`). Map `ShoppingLine.item` → product name, `qty/unit` → measurements; household items included.
-5. **Recurring auto-list**: on a schedule (e.g., Sunday morning), build the list from the meal plan + household items and send the Slack message with the Instacart link. The app never places orders or pays; a person always checks out.
+### Phase 4: shopping list (rewritten 2026-12-07 with Cole)
+1. **Servings scaling**: set servings per recipe on the list. When the recipe's `serves` is a single number the control is a servings count (factor = target ÷ serves); otherwise (a range like "3–4", or not stated) it's a multiplier (½×, 1×, 1½×, 2×, 3×). Amounts are `qty × factor`, shown with the existing fraction formatting; unmeasured lines stay unmeasured. At 1× the list is identical to the legacy list (parity test).
+2. **Quick-add items** (merges the old "household items"): a remembered catalog of things Cole buys that aren't from a recipe (salt, pepper, chicken bouillon, toilet paper…), each with a section (a store category, or a household group). Tap to put one on the list; type to add anything new, which is remembered. Section guess: the catalog's own entry → the same item name in a recipe's shopping lines → the household keyword rules → "Other"; Cole can change it.
+3. **One shared list**: recipes (with servings) + added items, combined and grouped by store section as today, with check-off, Mark all, Copy, Send to Slack and Clear. Stored on the server as one household list for signed-in users (Owner and Editors), so every device and the Slack bot see the same list. Anonymous visitors keep a list in their browser only.
+4. **Add by Slack message**: Cole DMs the Pantry bot ("add chicken, rice and beans to the shopping list", "add milk and eggs", "remove eggs", "what's on the list?"). Only messages from `SLACK_OWNER_DM_ID` are acted on; requests are verified with `SLACK_SIGNING_SECRET`. The AI only splits the message into items; every item must appear in the message text (nothing invented); without AI a plain "add …/remove …" parser is used. The bot replies with what changed. Demo mode never calls Slack.
+
+### Phase 5: receipts and insights (planned)
+5. **Receipts from Gmail**: Publix and Wild Fork receipt emails in Cole's Gmail are read automatically and transcribed line by line (item text, quantity, price, date, store, totals exactly as printed; missing values stay null and are flagged). Each line gets a plain item name and a category with a detail level (e.g. Meat → Chicken), inferred and correctable; corrections are remembered. How the app reaches Gmail is decided at the start of Phase 5.
+6. **Insights**: spending over time by category and detail level, by store and by item; per item: how often it's bought, typical price, and the last time it was ordered.
+7. **Recommendations**: items likely due (from each item's usual reorder interval) and meals chosen only from Pantry's own recipes that fit what's usually bought. Never invents recipes.
+
+The old Phase 4 items (pantry staples, meal plan, Instacart, scheduled auto-list) were dropped at Cole's request.
 
 ---
 
@@ -309,9 +315,13 @@ Magic-link auth, roles, Editor invites, upload/paste/URL pipeline (§6), review 
 Public suggestion flow, review queue with diffs, Slack notification on new submission, the five layouts + saved views + tags, demo deployment (§10).
 **Done when:** a logged-out user can suggest a recipe and an edit; Cole can approve/decline/request changes; views are configurable from admin; the demo URL works end to end in two browsers at once without interference and resets.
 
-### Phase 4 — Shopping automation
-Servings scaling, pantry staples, meal plan, Instacart link, scheduled auto-list.
-**Done when:** a week's meal plan produces a scaled, combined list (minus staples) and a working Instacart shopping list link, delivered to Slack on schedule.
+### Phase 4 — Shopping list
+Servings scaling, quick-add items (merged with household items), one shared server-side list of recipes + added items, add/remove by Slack message.
+**Done when:** Cole can put recipes at chosen servings and quick-add items on one list that's the same on every signed-in device; a Slack DM like "add chicken, rice and beans" puts exactly those items on it and the bot confirms; the list at 1× still matches the legacy parity test.
+
+### Phase 5 — Receipts and insights
+Publix and Wild Fork receipts read from Gmail, spending by category/detail/store/item, last-ordered dates, recommendations from history and Pantry's own recipes.
+**Done when:** new receipt emails show up as transcribed orders without manual steps; Cole can see spend by category (e.g. Meat → Chicken) over time and the last time an item was ordered; recommendations only use his own recipes and real purchase history.
 
 ---
 
@@ -326,7 +336,7 @@ ANTHROPIC_MODEL                       # configurable, don't hard-code
 STORAGE_BUCKET / STORAGE_ENDPOINT / STORAGE_KEY / STORAGE_SECRET
 SLACK_BOT_TOKEN
 SLACK_OWNER_DM_ID                     # Cole's DM channel/user for notifications
-INSTACART_API_KEY                     # Phase 4
+SLACK_SIGNING_SECRET                  # Phase 4: verifies Slack messages to the bot
 CRON_SECRET
 DEMO_MODE                             # "true" only on the demo service
 DEMO_DAILY_AI_BUDGET_USD
@@ -340,5 +350,5 @@ APP_TIMEZONE=America/New_York
 1. Should Editors publish directly, or should everything go through review?
 2. Keep public read-only browsing, or invite-only?
 3. Any recipes that should be private (household-only) even if the site is public?
-4. Instacart vs. another grocer for Phase 4 (Instacart covers Publix in Miami).
+4. ~~Instacart vs. another grocer~~ (dropped; Phase 4 was rewritten).
 5. Custom domain name?
