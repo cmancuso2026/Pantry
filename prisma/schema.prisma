@@ -1,0 +1,155 @@
+// Pantry — Phase 1 schema (SPEC §4). Later phases add User, Media, Submission,
+// DisplayView, Tag, PantryStaple and MealPlan.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum RecipeStatus {
+  Draft
+  Published
+  Archived
+}
+
+model Category {
+  id       String   @id // chicken | pasta | seafood | redmeat (+ Owner-added)
+  label    String
+  icon     String
+  position Int
+  recipes  Recipe[]
+}
+
+/// Store sections in store-walk order (legacy CATS).
+model StoreCategory {
+  id       String @id
+  label    String
+  position Int
+}
+
+/// Inline SVG path markup per icon key, carried over from the legacy page as-is.
+model Icon {
+  id  String @id
+  svg String
+}
+
+model Recipe {
+  id          String       @id // legacy slugs kept: "burgers", "trout", ...
+  title       String
+  description String
+  icon        String
+  categoryId  String
+  category    Category     @relation(fields: [categoryId], references: [id])
+  serves      String? // string on purpose: "3–4", "8–10"
+  time        String?
+  extra       String?
+  notes       String[]
+  sourceLabel String
+  sourceUrl   String?
+  status      RecipeStatus @default(Published)
+  /// Order within the collection (legacy array index); display sorts by category, then this.
+  position    Int          @default(0)
+  createdById String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  groups    IngredientGroup[]
+  steps     Step[]
+  revisions RecipeRevision[]
+
+  @@index([categoryId, position])
+}
+
+model IngredientGroup {
+  id          String       @id @default(cuid())
+  recipeId    String
+  recipe      Recipe       @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  name        String
+  position    Int
+  ingredients Ingredient[]
+
+  @@index([recipeId, position])
+}
+
+model Ingredient {
+  id          String         @id @default(cuid())
+  groupId     String
+  group       IngredientGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  position    Int
+  displayText String
+  shopping    ShoppingLine[] // empty = not bought (water, garden rosemary)
+
+  @@index([groupId, position])
+}
+
+model ShoppingLine {
+  id            String     @id @default(cuid())
+  ingredientId  String
+  ingredient    Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  position      Int
+  storeCategory String
+  item          String
+  qty           Decimal? // null = to taste / unmeasured
+  unit          String?
+
+  @@index([ingredientId, position])
+}
+
+model Step {
+  id       String  @id @default(cuid())
+  recipeId String
+  recipe   Recipe  @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  position Int
+  subtitle String?
+  text     String
+  timer    String?
+
+  @@index([recipeId, position])
+}
+
+/// Full JSON snapshot on every save; enables diff + rollback.
+model RecipeRevision {
+  id        String   @id @default(cuid())
+  recipeId  String
+  recipe    Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  snapshot  Json
+  authorId  String?
+  reason    String?
+  createdAt DateTime @default(now())
+
+  @@index([recipeId, createdAt])
+}
+
+model HouseholdItem {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  group     String // Baby | Pet | Paper Goods | Cleaning | Other
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
+/// Household restock reminder. Sends the current HouseholdItem list.
+model Reminder {
+  id              String    @id @default("household")
+  repeat          String // weekly | monthly
+  day             Int // weekly: 0=Sunday..6; monthly: 1..28
+  time            String // "HH:MM" local
+  tz              String    @default("America/New_York")
+  destinationId   String? // Slack channel/user id; null = SLACK_OWNER_DM_ID
+  destinationName String?
+  enabled         Boolean   @default(true)
+  lastSentKey     String? // local date of the last scheduled send, prevents double sends
+  lastSentAt      DateTime?
+  updatedAt       DateTime  @updatedAt
+}
+
+/// Small shared settings (e.g. default Slack destination for the shopping list).
+model Setting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}

@@ -1,0 +1,3532 @@
+{
+  "generatedFrom": "legacy/recipe-flipbook.html",
+  "categories": [
+    {
+      "id": "chicken",
+      "label": "Chicken",
+      "icon": "wing",
+      "position": 0
+    },
+    {
+      "id": "pasta",
+      "label": "Pasta & Stews",
+      "icon": "pasta",
+      "position": 1
+    },
+    {
+      "id": "seafood",
+      "label": "Seafood",
+      "icon": "fish",
+      "position": 2
+    },
+    {
+      "id": "redmeat",
+      "label": "Red Meat",
+      "icon": "burger",
+      "position": 3
+    }
+  ],
+  "storeCategories": [
+    {
+      "id": "produce",
+      "label": "Produce",
+      "position": 0
+    },
+    {
+      "id": "meat",
+      "label": "Meat & Seafood",
+      "position": 1
+    },
+    {
+      "id": "dairy",
+      "label": "Dairy & Eggs",
+      "position": 2
+    },
+    {
+      "id": "bakery",
+      "label": "Bread & Bakery",
+      "position": 3
+    },
+    {
+      "id": "grains",
+      "label": "Rice & Pasta",
+      "position": 4
+    },
+    {
+      "id": "canned",
+      "label": "Canned & Jarred",
+      "position": 5
+    },
+    {
+      "id": "broth",
+      "label": "Broth & Stock",
+      "position": 6
+    },
+    {
+      "id": "sauces",
+      "label": "Sauces & Condiments",
+      "position": 7
+    },
+    {
+      "id": "oils",
+      "label": "Oils & Fats",
+      "position": 8
+    },
+    {
+      "id": "baking",
+      "label": "Baking",
+      "position": 9
+    },
+    {
+      "id": "spices",
+      "label": "Spices & Seasonings",
+      "position": 10
+    },
+    {
+      "id": "alcohol",
+      "label": "Wine",
+      "position": 11
+    },
+    {
+      "id": "household",
+      "label": "Household",
+      "position": 12
+    }
+  ],
+  "icons": {
+    "burger": "<path d=\"M4 15h16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z\"/><path d=\"M12 4c3.78 0 6.86 2.23 7 5.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5C5.14 6.23 8.22 4 12 4z\"/><path d=\"M4 12.5c1.3 0 1.3-1 2.67-1s1.33 1 2.66 1 1.34-1 2.67-1 1.33 1 2.67 1 1.33-1 2.66-1S18.7 12.5 20 12.5\"/>",
+    "fish": "<path d=\"M16.7 7.4A7 7 0 0 0 15 12c0 1.75.64 3.35 1.7 4.57\"/><path d=\"M2 9.5c7.7 8.65 14.75 10.27 20 2.5-5.25-7.76-12.3-6.14-20 2.5\"/><path d=\"M18 11v.01\"/><path d=\"M11.5 10.5c-.67 1-.67 2 0 3\"/>",
+    "bowl": "<path d=\"M4 11h16a1 1 0 0 1 1 1c0 3.87-3.6 7-9 7s-9-3.13-9-7a1 1 0 0 1 1-1z\"/><path d=\"M9 19v1h6v-1\"/><path d=\"M8 4c-.6.8-.6 1.6 0 2.4S8.6 8 8 8.8\"/><path d=\"M12 3c-.6.8-.6 1.6 0 2.4s.6 1.6 0 2.4\"/><path d=\"M16 4c-.6.8-.6 1.6 0 2.4s.6 1.6 0 2.4\"/>",
+    "pot": "<path d=\"M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z\"/><path d=\"M2 10h2\"/><path d=\"M20 10h2\"/><path d=\"M10 7h4\"/><path d=\"M12 7V5\"/>",
+    "pasta": "<path d=\"M4 11h16a1 1 0 0 1 1 1c0 3.87-3.6 7-9 7s-9-3.13-9-7a1 1 0 0 1 1-1z\"/><path d=\"M7 11c0-3 1.5-5 3-6\"/><path d=\"M11 11c0-3 1-5.5 2.5-7\"/><path d=\"M15 11c0-2.5.8-4.5 2-6\"/>",
+    "steak": "<path d=\"M7.5 5.5c4.5-2.2 13 -.5 12.5 6-.4 4.6-4.4 7.5-9.3 7.5C6.8 19 4 17.2 4 14.6c0-1.8 1-2.8 2.1-3.9 1.4-1.4-.7-3.4 1.4-5.2z\"/><circle cx=\"14\" cy=\"11.5\" r=\"2\"/>",
+    "wing": "<path d=\"M13 4c4 0 7 3 7 6.5S17 17 13 17c-1.2 0-2-.3-2.8-.8L7.5 19\"/><path d=\"M13 4c-3 0-5.5 2.8-5.5 6.5 0 1.6.5 3 1.3 4.2\"/><path d=\"M7.5 19a1.6 1.6 0 1 1-2.3-2.2 1.6 1.6 0 1 1 2.2-2.3\"/>"
+  },
+  "household": {
+    "items": [
+      {
+        "name": "Toilet paper",
+        "group": "Paper Goods"
+      },
+      {
+        "name": "Paper towels",
+        "group": "Paper Goods"
+      }
+    ],
+    "reminder": {
+      "repeat": "monthly",
+      "day": 1,
+      "time": "09:00",
+      "enabled": true
+    }
+  },
+  "recipes": [
+    {
+      "id": "burgers",
+      "title": "Homemade Beef Burgers",
+      "description": "Juicy patties bound with egg, breadcrumbs, and Worcestershire.",
+      "icon": "burger",
+      "categoryId": "redmeat",
+      "serves": "5",
+      "time": "30 min",
+      "extra": null,
+      "notes": [
+        "The formula: 2 lbs beef + 1 egg + ¼ cup breadcrumbs + 1 tbsp Worcestershire, for 5 burgers. This is the tested version.",
+        "80/20 beef is the sweet spot for flavor and juiciness.",
+        "The dimple keeps patties flat instead of domed.",
+        "Don't press down while cooking."
+      ],
+      "sourceLabel": "Cole's recipe",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 0,
+      "groups": [
+        {
+          "name": "Patties",
+          "ingredients": [
+            {
+              "displayText": "2 lbs ground beef (80/20 blend)",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Ground beef (80/20)",
+                  "qty": 2,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "1 large egg",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Eggs",
+                  "qty": 1,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "¼ cup plain breadcrumbs",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "Plain breadcrumbs",
+                  "qty": 0.25,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp Worcestershire sauce",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Worcestershire sauce",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Seasoning",
+          "ingredients": [
+            {
+              "displayText": "½ tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp onion powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Onion powder",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp kosher salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Kosher salt",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "To serve",
+          "ingredients": [
+            {
+              "displayText": "5 burger buns",
+              "shopping": [
+                {
+                  "storeCategory": "bakery",
+                  "item": "Burger buns",
+                  "qty": 5,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Optional: cheese slices, lettuce, tomato, pickles, onion",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Burger toppings (optional)",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "In a large bowl, gently combine ground beef, egg, breadcrumbs, Worcestershire sauce, garlic powder, onion powder, salt, and pepper. Don't overmix or the patties will be tough.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Divide the mixture into 5 equal portions and shape each into a patty about ¾ inch thick.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Press a shallow dimple in the center of each patty with your thumb. This keeps them from puffing up as they cook.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Refrigerate the patties, covered, for at least 20 minutes to help them hold together.",
+          "timer": "20 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Heat a cast-iron skillet or grill over medium-high heat until very hot, then lightly oil the surface.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Cook about 4 minutes per side for medium, or until the inside reaches 160°F. Don't press them down; that squeezes out the juices.",
+          "timer": "4 min per side"
+        },
+        {
+          "subtitle": null,
+          "text": "Add a slice of cheese in the last 1–2 minutes if you like, and cover to melt.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Toast the buns cut-side down on the grill or skillet until golden.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Assemble with your toppings and serve right away.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "trout",
+      "title": "Blackened Cajun Trout with Rice & Green Beans",
+      "description": "Cast-iron blackened trout with buttery green beans over rice.",
+      "icon": "fish",
+      "categoryId": "seafood",
+      "serves": "2",
+      "time": "20 min",
+      "extra": null,
+      "notes": [
+        "Dark crust = flavor. Don't flip too early.",
+        "Green beans cook covered until the water boils off, then finish uncovered with butter at level 6.",
+        "Trout cooks fast, so don't overcook it."
+      ],
+      "sourceLabel": "Cole's recipe",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 1,
+      "groups": [
+        {
+          "name": "Trout & Seasoning",
+          "ingredients": [
+            {
+              "displayText": "2 trout fillets",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Trout fillets",
+                  "qty": 2,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp melted butter (for trout)",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Butter",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tsp paprika",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Paprika",
+                  "qty": 2,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp onion powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Onion powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp dried thyme",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Dried thyme",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp dried oregano",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Dried oregano",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp cayenne pepper (to taste)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Cayenne pepper",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 lemon wedges",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Lemons",
+                  "qty": 2,
+                  "unit": "wedge"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rice",
+          "ingredients": [
+            {
+              "displayText": "1 cup rice (dry)",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "White rice",
+                  "qty": 1,
+                  "unit": "cup"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Green Beans",
+          "ingredients": [
+            {
+              "displayText": "2 cups green beans, trimmed",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Green beans",
+                  "qty": 2,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "½ cup water",
+              "shopping": []
+            },
+            {
+              "displayText": "½ tbsp butter",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Butter",
+                  "qty": 0.5,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "Pinch of salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Mix the paprika, garlic powder, onion powder, thyme, oregano, cayenne, salt, and pepper in a small bowl for the Cajun seasoning.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Cook the rice according to package directions and keep it warm.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Add the green beans and water to a pan, cover, and cook on high until the water boils off.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Remove the lid, lower the heat to medium-low (around 6), add the butter and salt, and cook until the green beans are tender.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Heat a cast iron skillet on medium-high until just smoking.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Brush the trout with melted butter and coat both sides generously with the Cajun seasoning.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Place the fish skin-side down in the dry hot pan and cook undisturbed until a dark crust forms. Don't flip early.",
+          "timer": "2–3 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Flip and cook until flaky. Finish with lemon and an optional pat of butter.",
+          "timer": "1–2 min"
+        }
+      ]
+    },
+    {
+      "id": "chicken-rice-beans",
+      "title": "Chicken, Rice & Beans",
+      "description": "Ghee-seared chicken thighs steamed in bouillon broth, over rice and beans.",
+      "icon": "bowl",
+      "categoryId": "chicken",
+      "serves": "4",
+      "time": null,
+      "extra": null,
+      "notes": [
+        "It won't brown as crisp as arroz con pollo. Some color is fine.",
+        "Drain the beans thoroughly before mixing them into the rice."
+      ],
+      "sourceLabel": "Cole's recipe (shared June 26)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 2,
+      "groups": [
+        {
+          "name": "Rice & Beans",
+          "ingredients": [
+            {
+              "displayText": "¾ cup rice",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "White rice",
+                  "qty": 0.75,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "1¼ cups water (for rice)",
+              "shopping": []
+            },
+            {
+              "displayText": "1 can beans, drained",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Canned beans",
+                  "qty": 1,
+                  "unit": "can"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Chicken",
+          "ingredients": [
+            {
+              "displayText": "2 packs chicken thighs",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Chicken thighs",
+                  "qty": 2,
+                  "unit": "pack"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp seasoning mix",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Seasoning mix",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pan & Liquid",
+          "ingredients": [
+            {
+              "displayText": "1½ tbsp ghee",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Ghee",
+                  "qty": 1.5,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 big tbsp bouillon",
+              "shopping": [
+                {
+                  "storeCategory": "broth",
+                  "item": "Chicken bouillon",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ cup chicken broth",
+              "shopping": [
+                {
+                  "storeCategory": "broth",
+                  "item": "Chicken broth",
+                  "qty": 0.5,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "¼ cup water (if needed)",
+              "shopping": []
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Bring the water to a boil. Add the rice, reduce the heat to low, and cook.",
+          "timer": "18 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Turn off the heat and mix in the beans. Drain all the liquid from the can first.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Generously coat the chicken thighs with the seasoning mix and garlic powder.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Melt the ghee in a cast iron pan preheated to medium-high (6–7 on the dial).",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Add the chicken skin-side down and cook until it starts to brown.",
+          "timer": "7–10 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Flip the chicken. Mix the bouillon into the broth until no chunks remain, then pour it in. The liquid should reach about halfway up the chicken; add up to ¼ cup water if needed.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Set a large stainless steel pan on top of the cast iron as a lid. Check every 2–3 minutes that the chicken isn't burning or sticking.",
+          "timer": "10 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Remove the top pan and unstick the chicken. Let it sit on the same side until browned, then flip every 2 minutes until fully cooked.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Plate the rice and beans with the chicken on top.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "korean-beef",
+      "title": "Korean Beef Bowl",
+      "description": "Sweet-spicy gochujang ground beef with spring onions over rice.",
+      "icon": "bowl",
+      "categoryId": "redmeat",
+      "serves": "6",
+      "time": "20 min",
+      "extra": null,
+      "notes": [
+        "Mirin substitute: dry sherry, sweet marsala, or Shaoxing wine. No alcohol: a splash of rice vinegar plus a dash of sugar.",
+        "Gochujang substitute: Sriracha in a pinch, or a paste of 1 tbsp paprika/cayenne, ½ tsp light soy sauce, and 1 tsp honey.",
+        "Keeps 2–3 days in the fridge; reheat until piping hot.",
+        "Cook the beef in batches if needed so the pan isn't crowded."
+      ],
+      "sourceLabel": "Khin's Kitchen, scaled 3.2× (10 oz → 2 lbs beef)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 3,
+      "groups": [
+        {
+          "name": "Protein & Carbs",
+          "ingredients": [
+            {
+              "displayText": "2 lbs ground beef",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Ground beef",
+                  "qty": 2,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "3 cups cooked white rice",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "White rice",
+                  "qty": 3,
+                  "unit": "cup cooked"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Aromatics",
+          "ingredients": [
+            {
+              "displayText": "6 cloves garlic, minced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": 6,
+                  "unit": "clove"
+                }
+              ]
+            },
+            {
+              "displayText": "1½ large sweet onions, small diced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Sweet onions",
+                  "qty": 1.5,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp fresh ginger, minced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh ginger",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "10 spring onions, thin sliced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Spring onions",
+                  "qty": 10,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "3 red chillies, thin sliced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Red chillies",
+                  "qty": 3,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sauce",
+          "ingredients": [
+            {
+              "displayText": "6 tbsp light soy sauce",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Light soy sauce",
+                  "qty": 6,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "3 tbsp brown sugar",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "Brown sugar",
+                  "qty": 3,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "3 tbsp mirin",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Mirin",
+                  "qty": 3,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "3 tbsp gochujang",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Gochujang",
+                  "qty": 3,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp sesame oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Sesame oil",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Cooking & Garnish",
+          "ingredients": [
+            {
+              "displayText": "6 tbsp vegetable oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Vegetable oil",
+                  "qty": 6,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "Salt to taste",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "¾ tsp black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 0.75,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "3 tbsp toasted sesame seeds",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Toasted sesame seeds",
+                  "qty": 3,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "Fried egg (optional)",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Eggs",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Whisk together the soy sauce, brown sugar, mirin, gochujang, and sesame oil until the sugar and gochujang dissolve. Set aside.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Chop the garlic, dice the onion, and slice the spring onions and chillies.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Heat the oil in a large skillet over medium-high heat. Add the onion and stir fry until slightly tender, then add the garlic and ginger for a few seconds.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Add the ground beef and stir fry until almost no longer pink.",
+          "timer": "3–4 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Pour the sauce over the beef and toss quickly to combine evenly.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Add the red chillies and spring onions and stir fry a little longer.",
+          "timer": "1 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Turn off the heat and sprinkle with sesame seeds.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Serve right away over hot rice, topped with extra sesame seeds and green onions. Add a fried egg if you like.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "etouffee",
+      "title": "Crawfish Étouffée",
+      "description": "Crawfish tails and fat smothered in a buttery trinity gravy with cream of mushroom, over rice.",
+      "icon": "fish",
+      "categoryId": "seafood",
+      "serves": "6",
+      "time": "1 hr",
+      "extra": null,
+      "notes": [
+        "Étouffée means \"smothered\" in French.",
+        "Keep the crawfish fat — it's where the flavor is."
+      ],
+      "sourceLabel": "Handwritten recipe card",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 4,
+      "groups": [
+        {
+          "name": "Protein & Carbs",
+          "ingredients": [
+            {
+              "displayText": "2 lbs crawfish tails & fat",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Crawfish tails",
+                  "qty": 2,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "Cooked white rice, for serving",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "White rice",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Vegetables",
+          "ingredients": [
+            {
+              "displayText": "1 stick butter or margarine",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Butter",
+                  "qty": 1,
+                  "unit": "stick"
+                }
+              ]
+            },
+            {
+              "displayText": "2 large onions, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Onions",
+                  "qty": 2,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "2 stalks celery, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Celery",
+                  "qty": 2,
+                  "unit": "stalk"
+                }
+              ]
+            },
+            {
+              "displayText": "2 cloves garlic, minced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": 2,
+                  "unit": "clove"
+                }
+              ]
+            },
+            {
+              "displayText": "1 medium bell pepper, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Bell pepper",
+                  "qty": 1,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Seasonings",
+          "ingredients": [
+            {
+              "displayText": "Salt to taste",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp red pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Cayenne pepper",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "Tabasco sauce to taste",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Tabasco sauce",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Gravy",
+          "ingredients": [
+            {
+              "displayText": "6 tbsp flour",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "All-purpose flour",
+                  "qty": 6,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2½ cups water",
+              "shopping": []
+            },
+            {
+              "displayText": "6 chicken bouillon cubes",
+              "shopping": [
+                {
+                  "storeCategory": "broth",
+                  "item": "Chicken bouillon cubes",
+                  "qty": 6,
+                  "unit": "cube"
+                }
+              ]
+            },
+            {
+              "displayText": "1 can cream of mushroom soup",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Cream of mushroom soup",
+                  "qty": 1,
+                  "unit": "can"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Garnish",
+          "ingredients": [
+            {
+              "displayText": "Green onion tops, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Spring onions",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Parsley, chopped (optional)",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh parsley",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Melt the butter in a heavy large skillet.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Sauté the onions, celery, garlic, and bell pepper in the butter.",
+          "timer": "30 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Add the salt, black pepper, red pepper, and Tabasco to taste, then the crawfish tails and fat.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Sauté for a minute, then stir in the flour.",
+          "timer": "1 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Keep sautéing.",
+          "timer": "3 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Add the water, chicken bouillon, cream of mushroom soup, green onions, and parsley.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Simmer.",
+          "timer": "10–15 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Serve over rice.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "arroz-con-pollo",
+      "title": "Arroz con Pollo",
+      "description": "Yellow rice with chicken thighs, broccoli, and mushrooms, finished in the oven.",
+      "icon": "pot",
+      "categoryId": "chicken",
+      "serves": "4",
+      "time": null,
+      "extra": "425°F oven",
+      "notes": [
+        "One-pot comfort meal.",
+        "Always use ghee, not olive oil.",
+        "Mix the bouillon into the broth before adding it."
+      ],
+      "sourceLabel": "Cole's recipe (original oven method)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 5,
+      "groups": [
+        {
+          "name": "Protein",
+          "ingredients": [
+            {
+              "displayText": "1 packet boneless skinless chicken thighs (usually 4–5 thighs)",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Chicken thighs",
+                  "qty": 1,
+                  "unit": "pack"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rice",
+          "ingredients": [
+            {
+              "displayText": "1 packet Publix yellow rice (saffron brand)",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "Publix yellow rice (saffron)",
+                  "qty": 1,
+                  "unit": "packet"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Vegetables",
+          "ingredients": [
+            {
+              "displayText": "Broccoli florets",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Broccoli",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Mushrooms, sliced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Mushrooms",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Aromatics",
+          "ingredients": [
+            {
+              "displayText": "Garlic, minced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Seasonings",
+          "ingredients": [
+            {
+              "displayText": "Salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Sazon seasoning (if available)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Sazon seasoning",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Oil & Broth",
+          "ingredients": [
+            {
+              "displayText": "Ghee",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Ghee",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "1 cup chicken broth mixed with chicken bouillon",
+              "shopping": [
+                {
+                  "storeCategory": "broth",
+                  "item": "Chicken broth",
+                  "qty": 1,
+                  "unit": "cup"
+                },
+                {
+                  "storeCategory": "broth",
+                  "item": "Chicken bouillon",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Preheat the oven to 425°F.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Cook the rice according to package directions.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Season the chicken thighs with salt, garlic powder, and sazon (if available).",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Heat a large pot on medium-high and brown the chicken in ghee, uncovered.",
+          "timer": "5–7 min per side"
+        },
+        {
+          "subtitle": null,
+          "text": "Turn off the heat. Add the broth mixed with bouillon, plus the broccoli and mushrooms.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Put the lid on and bake until the chicken is cooked through.",
+          "timer": "20–25 min"
+        }
+      ]
+    },
+    {
+      "id": "marry-me",
+      "title": "Marry Me Chicken Pasta",
+      "description": "Seared chicken thighs and farfalle in a creamy sun-dried tomato Parmesan sauce.",
+      "icon": "pasta",
+      "categoryId": "pasta",
+      "serves": "8",
+      "time": "45 min",
+      "extra": null,
+      "notes": [
+        "Cook the pasta to al dente only, or it breaks apart when stirred in.",
+        "Keep the sauce at a gentle simmer, never boiling, so it doesn't separate.",
+        "Use a meat thermometer for the chicken."
+      ],
+      "sourceLabel": "Golden Grace Kitchen, scaled 2× (3 → 6 thighs)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 6,
+      "groups": [
+        {
+          "name": "Chicken",
+          "ingredients": [
+            {
+              "displayText": "6 boneless skinless chicken thighs (about 1 lb)",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Chicken thighs",
+                  "qty": 6,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "1½ tbsp smoked sweet paprika",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Smoked sweet paprika",
+                  "qty": 1.5,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp Italian seasoning (for chicken)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Italian seasoning",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1½ tsp salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": 1.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp sun-dried tomato oil",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Sun-dried tomatoes in oil",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pasta",
+          "ingredients": [
+            {
+              "displayText": "24 oz farfalle pasta",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "Farfalle pasta",
+                  "qty": 24,
+                  "unit": "oz"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Aromatics & Base",
+          "ingredients": [
+            {
+              "displayText": "4 tbsp butter",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Butter",
+                  "qty": 4,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "4 tbsp dried shallots",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Dried shallots",
+                  "qty": 4,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "4 tbsp minced garlic",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": 4,
+                  "unit": "tbsp minced"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp minced onion",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Minced onion",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "4 tbsp tomato paste",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Tomato paste",
+                  "qty": 4,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sauce",
+          "ingredients": [
+            {
+              "displayText": "6 tbsp all-purpose flour (or gluten-free)",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "All-purpose flour",
+                  "qty": 6,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "4 cups chicken broth",
+              "shopping": [
+                {
+                  "storeCategory": "broth",
+                  "item": "Chicken broth",
+                  "qty": 4,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "2 cups heavy cream",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Heavy cream",
+                  "qty": 2,
+                  "unit": "cup"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Add-ins",
+          "ingredients": [
+            {
+              "displayText": "½ cup diced sun-dried tomatoes",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Sun-dried tomatoes in oil",
+                  "qty": 0.5,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "2 cups fresh spinach, diced",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh spinach",
+                  "qty": 2,
+                  "unit": "cup"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Cheese & Sauce Seasoning",
+          "ingredients": [
+            {
+              "displayText": "2 cups shredded Parmesan cheese",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Shredded Parmesan",
+                  "qty": 2,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp Italian seasoning (for sauce)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Italian seasoning",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp smoked sweet paprika (for sauce)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Smoked sweet paprika",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp salt (for sauce)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Garnish",
+          "ingredients": [
+            {
+              "displayText": "¼ cup fresh basil, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh basil",
+                  "qty": 0.25,
+                  "unit": "cup"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Wash the chicken thighs and pat dry. Coat with 1½ tbsp paprika, 2 tbsp Italian seasoning, 1½ tsp salt, and the pepper.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Heat 2 tbsp sun-dried tomato oil in a large skillet over medium heat. Sear the chicken until golden.",
+          "timer": "3 min per side"
+        },
+        {
+          "subtitle": null,
+          "text": "Reduce the heat to medium-low, cover, and cook until the chicken reaches 165°F inside.",
+          "timer": "6–10 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Meanwhile, boil the pasta according to package directions until al dente. Drain and set aside.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Set the chicken aside to cool. In the same skillet, melt 4 tbsp butter and sauté the shallots, garlic, onion, sun-dried tomatoes, and 4 tbsp tomato paste with 2 tbsp Italian seasoning, 1 tsp paprika, and 1 tsp salt until fragrant. Stir in 6 tbsp flour.",
+          "timer": "2 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Add 4 cups broth, 2 cups cream, and the spinach. Simmer gently until the sauce thickens and the spinach wilts, then stir in 2 cups Parmesan until smooth.",
+          "timer": "4–5 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Dice the cooled chicken into bite-sized pieces. Gently stir the chicken and pasta into the sauce until coated.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Garnish with ¼ cup fresh basil and serve.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "meatballs",
+      "title": "Calabrian Meatballs",
+      "description": "Pork, veal, and beef meatballs simmered in basil-garlic infused tomato sauce.",
+      "icon": "pot",
+      "categoryId": "redmeat",
+      "serves": "4",
+      "time": "2 hr",
+      "extra": "About 16 meatballs",
+      "notes": [
+        "Makes about 16 meatballs and 7 cups of sauce.",
+        "Never stir the meatballs in the sauce; they break apart.",
+        "The infused oil is the soul of the dish. Don't skip it.",
+        "Keep the three-meat mix (pork, veal, beef).",
+        "Use seasoned bread crumbs, not plain."
+      ],
+      "sourceLabel": "New York Times, Anna Francese Gass",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 7,
+      "groups": [
+        {
+          "name": "Sauce",
+          "ingredients": [
+            {
+              "displayText": "10 fresh basil leaves",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh basil",
+                  "qty": 10,
+                  "unit": "leaf"
+                }
+              ]
+            },
+            {
+              "displayText": "½ cup extra-virgin olive oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Olive oil",
+                  "qty": 0.5,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "2 garlic cloves, peeled and lightly smashed",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": 2,
+                  "unit": "clove"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp red-pepper flakes (optional)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Red pepper flakes",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 (28-oz) cans crushed tomatoes",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Crushed tomatoes (28-oz cans)",
+                  "qty": 2,
+                  "unit": "can"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp tomato paste",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Tomato paste",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp kosher salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Kosher salt",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp freshly ground black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Meatballs",
+          "ingredients": [
+            {
+              "displayText": "½ lb ground pork",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Ground pork",
+                  "qty": 0.5,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "½ lb ground veal",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Ground veal",
+                  "qty": 0.5,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "½ lb ground beef (preferably 15% fat)",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Ground beef (85/15)",
+                  "qty": 0.5,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "1 cup finely grated Pecorino Romano, plus more for serving",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Pecorino Romano",
+                  "qty": 1,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "1 cup seasoned Italian bread crumbs",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "Seasoned Italian breadcrumbs",
+                  "qty": 1,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "½ cup whole milk",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Whole milk",
+                  "qty": 0.5,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "½ cup tomato sauce (reserved from the sauce), cooled",
+              "shopping": []
+            },
+            {
+              "displayText": "2 large eggs, beaten",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Eggs",
+                  "qty": 2,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp chopped fresh parsley (optional)",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh parsley",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp kosher salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Kosher salt",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp freshly ground black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": "Infuse the oil",
+          "text": "Tear 5 basil leaves in half; save the rest. Warm the torn basil, olive oil, garlic, and red-pepper flakes in a small saucepan over very low heat. Don't let the garlic go past medium brown. Strain the oil and discard the solids.",
+          "timer": "10 min"
+        },
+        {
+          "subtitle": "Build the sauce",
+          "text": "In a large pot, combine the crushed tomatoes, tomato paste, salt, and pepper with 2 cups water and the infused oil. Bring to a boil, then drop to a simmer. Take out ½ cup of sauce for the meatballs and let it cool.",
+          "timer": null
+        },
+        {
+          "subtitle": "Simmer",
+          "text": "Partially cover the pot and let the sauce simmer undisturbed while you make the meatballs.",
+          "timer": null
+        },
+        {
+          "subtitle": "Form the meatballs",
+          "text": "Hand-mix all the meatball ingredients, including the reserved sauce. The mixture will be soft. With wet hands, roll ¼-cup portions into balls about 2¼ inches wide, about 16 total.",
+          "timer": null
+        },
+        {
+          "subtitle": "Add to the sauce",
+          "text": "Carefully drop the meatballs into the simmering sauce. If the pot is crowded, shimmy it gently to settle them in an even layer. Don't stir.",
+          "timer": null
+        },
+        {
+          "subtitle": "Finish",
+          "text": "Partially cover and gently simmer until the meatballs are firm and cooked through (up to 2 hours). Serve with the sauce, the remaining basil chopped on top, and extra Pecorino.",
+          "timer": "1 hr"
+        }
+      ]
+    },
+    {
+      "id": "pot-roast",
+      "title": "Classic Red Wine Pot Roast",
+      "description": "Chuck roast braised low and slow with red wine and rosemary, plus mushrooms, potatoes, and carrots.",
+      "icon": "pot",
+      "categoryId": "redmeat",
+      "serves": "6",
+      "time": "About 4½ hr",
+      "extra": "Dutch oven · 300°F",
+      "notes": [
+        "Rosemary replaces the thyme and bay leaves. Keep it to 2 sprigs; more turns the braise piney.",
+        "Mushrooms go back in for the last hour so they stay meaty.",
+        "Ketchup stands in for tomato paste 1:1 and makes the gravy slightly sweeter.",
+        "Wine: a dry red you'd drink, such as Cabernet, Merlot, or Côtes du Rhône.",
+        "Done when it pulls apart easily, about 195–205°F inside. If it's tough, it needs more time, not more heat.",
+        "Make-ahead: refrigerate in the liquid, lift off the hardened fat, then reheat covered at 300°F."
+      ],
+      "sourceLabel": "Classic red wine braise with Cole's swaps: ketchup, mushrooms, rosemary (Oct 2026)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 8,
+      "groups": [
+        {
+          "name": "Roast",
+          "ingredients": [
+            {
+              "displayText": "3.5 lb boneless beef chuck roast",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Beef chuck roast",
+                  "qty": 3.5,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp kosher salt (for the roast)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Kosher salt",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp black pepper, freshly ground",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp vegetable or avocado oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Vegetable oil",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Vegetables",
+          "ingredients": [
+            {
+              "displayText": "1 lb cremini (baby bella) mushrooms, quartered (halved if small)",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Mushrooms",
+                  "qty": 1,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "2 large yellow onions, cut into wedges",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Onions",
+                  "qty": 2,
+                  "unit": "whole"
+                }
+              ]
+            },
+            {
+              "displayText": "3 celery stalks, cut into 2-inch pieces",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Celery",
+                  "qty": 3,
+                  "unit": "stalk"
+                }
+              ]
+            },
+            {
+              "displayText": "6 garlic cloves, smashed",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": 6,
+                  "unit": "clove"
+                }
+              ]
+            },
+            {
+              "displayText": "1½ lb Yukon Gold potatoes, halved (quartered if large)",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Yukon Gold potatoes",
+                  "qty": 1.5,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "5 medium carrots, peeled, cut into 2-inch chunks",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Carrots",
+                  "qty": 5,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Braise",
+          "ingredients": [
+            {
+              "displayText": "2 tbsp ketchup",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Ketchup",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp all-purpose flour",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "All-purpose flour",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1½ cups dry red wine",
+              "shopping": [
+                {
+                  "storeCategory": "alcohol",
+                  "item": "Dry red wine",
+                  "qty": 1.5,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "2 cups beef stock",
+              "shopping": [
+                {
+                  "storeCategory": "broth",
+                  "item": "Beef stock",
+                  "qty": 2,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "2 fresh rosemary sprigs, tied with kitchen string (or 1 tsp dried, crumbled)",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh rosemary",
+                  "qty": 2,
+                  "unit": "sprig"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Finish",
+          "ingredients": [
+            {
+              "displayText": "1 tbsp cold butter (for the gravy)",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Butter",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp fresh parsley, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Fresh parsley",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": "Season the roast",
+          "text": "Season the roast all over with the salt and pepper. Ideally do this the night before and leave it uncovered in the fridge; otherwise let it sit at room temperature before searing.",
+          "timer": "45 min"
+        },
+        {
+          "subtitle": "Preheat",
+          "text": "Heat the oven to 300°F with a rack in the lower-middle position.",
+          "timer": null
+        },
+        {
+          "subtitle": "Sear",
+          "text": "Pat the roast very dry. Heat the oil in the Dutch oven over medium-high until shimmering. Sear 4–5 minutes per side, edges included, until deeply browned. Don't move it early. Transfer to a plate.",
+          "timer": "15 min"
+        },
+        {
+          "subtitle": "Brown the mushrooms",
+          "text": "Add the mushrooms to the hot pot in a single layer (two batches if needed). Let them brown undisturbed, then stir and cook 2–3 minutes more. Salt only at the end. Move them to the plate with the roast.",
+          "timer": "6 min"
+        },
+        {
+          "subtitle": "Soften the aromatics",
+          "text": "Lower the heat to medium. Add the onions and celery with a pinch of salt. Cook, stirring, until they start to brown, scraping up the browned bits.",
+          "timer": "6 min"
+        },
+        {
+          "subtitle": "Ketchup and flour",
+          "text": "Stir in the garlic, ketchup, and flour. Cook until the ketchup darkens slightly and coats the vegetables.",
+          "timer": "2 min"
+        },
+        {
+          "subtitle": "Deglaze",
+          "text": "Pour in the wine and scrape the bottom of the pot clean. Simmer until reduced by about half.",
+          "timer": "5 min"
+        },
+        {
+          "subtitle": "Build the braise",
+          "text": "Add the beef stock and rosemary. Return the roast and its juices, leaving the mushrooms on the plate. The liquid should come about halfway up the meat; add a splash of water if needed. Bring to a simmer on the stove.",
+          "timer": null
+        },
+        {
+          "subtitle": "Braise",
+          "text": "Cover and move the pot to the oven. Flip the roast once halfway through.",
+          "timer": "2½ hr"
+        },
+        {
+          "subtitle": "Add the vegetables",
+          "text": "Nestle the potatoes, carrots, and browned mushrooms around the roast, pushing them into the liquid. Add a pinch of salt. Cover and return to the oven until the meat is fork-tender. If it still resists a fork, give it another 30 minutes.",
+          "timer": "1 hr"
+        },
+        {
+          "subtitle": "Rest",
+          "text": "Move the roast and vegetables to a platter and tent loosely with foil.",
+          "timer": "15 min"
+        },
+        {
+          "subtitle": "Make the gravy",
+          "text": "Pull out the rosemary bundle and any loose needles. Skim the fat off the liquid. Simmer over medium-high until it lightly coats a spoon. Off the heat, swirl in the butter, then adjust salt and pepper.",
+          "timer": "10 min"
+        },
+        {
+          "subtitle": "Serve",
+          "text": "Slice against the grain or pull into large chunks. Spoon the gravy over the meat and vegetables and finish with parsley.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "salmon-teriyaki",
+      "title": "Salmon Teriyaki",
+      "description": "Garlic-ginger salmon finished with a honey-soy glaze, with rice and roasted broccoli.",
+      "icon": "fish",
+      "categoryId": "seafood",
+      "serves": "3",
+      "time": null,
+      "extra": "Broccoli at 420°F",
+      "notes": [
+        "The sauce goes in at the very end so the honey doesn't burn.",
+        "Sauce is tweaked from Cole's eyeballed version: honey up to 3 tbsp; pepper flakes, garlic powder, and ginger powder cut to 1 tsp each. Use 2 tsp pepper flakes for more heat.",
+        "Broccoli amounts (1 lb, 1½ tbsp oil, 1 tsp garlic powder) are estimates; adjust to how you make it."
+      ],
+      "sourceLabel": "Cole's recipe (Oct 2026)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 9,
+      "groups": [
+        {
+          "name": "Salmon",
+          "ingredients": [
+            {
+              "displayText": "3 salmon fillets (skin on or off)",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Salmon fillets",
+                  "qty": 3,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp ginger powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Ginger powder",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp oil (for searing)",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Vegetable oil",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rice",
+          "ingredients": [
+            {
+              "displayText": "¾ cup white rice",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "White rice",
+                  "qty": 0.75,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "1½ cups water",
+              "shopping": []
+            }
+          ]
+        },
+        {
+          "name": "Teriyaki Sauce",
+          "ingredients": [
+            {
+              "displayText": "¼ cup soy sauce",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Soy sauce",
+                  "qty": 0.25,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "3 tbsp honey",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Honey",
+                  "qty": 3,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tsp sesame oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Sesame oil",
+                  "qty": 2,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp red pepper flakes",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Red pepper flakes",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp ginger powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Ginger powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Broccoli",
+          "ingredients": [
+            {
+              "displayText": "1 lb broccoli, cut into florets",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Broccoli",
+                  "qty": 1,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "1½ tbsp olive oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Olive oil",
+                  "qty": 1.5,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Preheat the oven to 420°F for the broccoli.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Bring the water to a boil, stir in the rice, cover, and simmer on low until the water is absorbed. Rest covered 5 minutes, then fluff.",
+          "timer": "18 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Toss the broccoli with the olive oil and garlic powder, spread in a single layer on a sheet pan, and roast at 420°F.",
+          "timer": "15 min"
+        },
+        {
+          "subtitle": null,
+          "text": "While the broccoli roasts, whisk together the soy sauce, honey, sesame oil, red pepper flakes, garlic powder, and ginger powder. Set aside.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Pat the salmon dry and season all over with the garlic powder, ginger powder, and salt.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Heat the oil in a skillet over medium-high. Add the salmon (skin side down if skin-on) and sauté without moving until golden.",
+          "timer": "4 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Flip and cook until the salmon flakes easily.",
+          "timer": "3 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Lower the heat to medium-low, pour in the teriyaki sauce, and spoon it over the salmon until it bubbles and thickens slightly. Serve over rice with the broccoli and extra sauce from the pan.",
+          "timer": "1 min"
+        }
+      ]
+    },
+    {
+      "id": "lemon-pepper-wings",
+      "title": "Lemon Pepper Wings",
+      "description": "Oven-baked crispy wings tossed in lemon pepper butter, cooked to 200°F for tender meat.",
+      "icon": "wing",
+      "categoryId": "chicken",
+      "serves": "3–4",
+      "time": "About 1 hr 20 min",
+      "extra": "Pull at 195–200°F",
+      "notes": [
+        "Wings are safe at 165°F, but they get much more tender at 190–200°F as the connective tissue breaks down.",
+        "Baking powder, not baking soda, is what crisps the skin.",
+        "Use salt-free lemon pepper if you can, since the wings are already salted."
+      ],
+      "sourceLabel": "Oven method from your Oct 10 chat (not yet adjusted to your version)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 10,
+      "groups": [
+        {
+          "name": "Protein",
+          "ingredients": [
+            {
+              "displayText": "3 lbs wings, split into flats and drumettes",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Chicken wings",
+                  "qty": 3,
+                  "unit": "lb"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Dry Rub",
+          "ingredients": [
+            {
+              "displayText": "1 tbsp aluminum-free baking powder (not baking soda)",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "Baking powder (aluminum-free)",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1½ tsp kosher salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Kosher salt",
+                  "qty": 1.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Lemon Pepper Butter",
+          "ingredients": [
+            {
+              "displayText": "4 tbsp unsalted butter, melted",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Butter",
+                  "qty": 4,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1½–2 tbsp lemon pepper seasoning (salt-free if you can find it)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Lemon pepper seasoning",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "Zest of 1 lemon plus 1 tbsp fresh lemon juice",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Lemons",
+                  "qty": 1,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp coarse black pepper",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Black pepper",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "Optional: a pinch of sugar or 1 tsp honey to balance the acid",
+              "shopping": [
+                {
+                  "storeCategory": "sauces",
+                  "item": "Honey",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": "Dry the wings",
+          "text": "Pat the wings very dry with paper towels. If you have time, let them sit uncovered on a rack in the fridge for 1–4 hours or overnight. This makes the biggest difference in crispiness.",
+          "timer": "1–4 hr optional"
+        },
+        {
+          "subtitle": "Season",
+          "text": "Toss the wings with the baking powder, salt, and garlic powder until each piece is evenly and lightly coated.",
+          "timer": null
+        },
+        {
+          "subtitle": "Set up the pan",
+          "text": "Line a sheet pan with foil and set a wire rack on top. Spray the rack, then arrange the wings skin-side up with space between them.",
+          "timer": null
+        },
+        {
+          "subtitle": "Low bake",
+          "text": "Bake on the lower-middle rack at 250°F to render out the fat.",
+          "timer": "30 min"
+        },
+        {
+          "subtitle": "High bake",
+          "text": "Raise the oven to 425°F and bake until the skin is deep golden and crisp, flipping once about halfway through.",
+          "timer": "40–50 min"
+        },
+        {
+          "subtitle": "Check the temperature",
+          "text": "Probe the thickest part of a drumette without touching the bone. Pull at 195–200°F. Flats get there first, so take them off early if needed. If the skin browns too fast before you hit temperature, drop the oven to 400°F.",
+          "timer": null
+        },
+        {
+          "subtitle": "Make the sauce",
+          "text": "While the wings finish, whisk the melted butter, lemon pepper, zest, juice, and black pepper together.",
+          "timer": null
+        },
+        {
+          "subtitle": "Toss and serve",
+          "text": "Toss the hot wings in the butter right away. Finish with a dusting of dry lemon pepper and more zest for a punchier flavor.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "seafood-casserole",
+      "title": "Seafood Casserole",
+      "description": "Shrimp, rice, Rotel, and cream of mushroom baked together and topped with melted cheese.",
+      "icon": "fish",
+      "categoryId": "seafood",
+      "serves": null,
+      "time": null,
+      "extra": "350°F oven",
+      "notes": [
+        "The shrimp only cooks to almost done on the stove because it finishes in the oven.",
+        "Use one can of hot Rotel and one regular."
+      ],
+      "sourceLabel": "Cole's recipe (Oct 25)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 11,
+      "groups": [
+        {
+          "name": "Protein",
+          "ingredients": [
+            {
+              "displayText": "1 bag of shrimp",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Shrimp",
+                  "qty": 1,
+                  "unit": "bag"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Rice",
+          "ingredients": [
+            {
+              "displayText": "1½ cups of rice",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "White rice",
+                  "qty": 1.5,
+                  "unit": "cup"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Sauce",
+          "ingredients": [
+            {
+              "displayText": "2 cans of Rotel (one hot, one not hot)",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Rotel (hot)",
+                  "qty": 1,
+                  "unit": "can"
+                },
+                {
+                  "storeCategory": "canned",
+                  "item": "Rotel (original)",
+                  "qty": 1,
+                  "unit": "can"
+                }
+              ]
+            },
+            {
+              "displayText": "2 cans of cream of mushroom",
+              "shopping": [
+                {
+                  "storeCategory": "canned",
+                  "item": "Cream of mushroom soup",
+                  "qty": 2,
+                  "unit": "can"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Topping",
+          "ingredients": [
+            {
+              "displayText": "Shredded cheese",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Shredded cheese",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Cook the rice.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Cook the shrimp until almost done.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Mix the shrimp, rice, Rotel, and cream of mushroom.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Put it in the oven at 350°F.",
+          "timer": "25 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Take it out and cover with shredded cheese.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Put it back in the oven.",
+          "timer": "5 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Take it out and let it rest.",
+          "timer": "10 min"
+        }
+      ]
+    },
+    {
+      "id": "reverse-sear-steak",
+      "title": "Reverse Sear Steak",
+      "description": "Low oven to 115°F inside, then a fast sear in a piping hot cast iron.",
+      "icon": "steak",
+      "categoryId": "redmeat",
+      "serves": null,
+      "time": null,
+      "extra": "225°F oven → cast iron",
+      "notes": [],
+      "sourceLabel": "Cole's recipe (Oct 25)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 12,
+      "groups": [
+        {
+          "name": "Protein",
+          "ingredients": [
+            {
+              "displayText": "Steak",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Steak",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Put the steak in the oven at 225°F until it reaches an internal temp of 115°F.",
+          "timer": "Until 115°F inside"
+        },
+        {
+          "subtitle": null,
+          "text": "Sear it in a piping hot cast iron, 3 minutes max total.",
+          "timer": "3 min max"
+        }
+      ]
+    },
+    {
+      "id": "garlic-butter-shrimp-pasta",
+      "title": "Garlic Butter Shrimp Pasta",
+      "description": "Garlic-seasoned sautéed shrimp and spaghetti tossed in a fresh garlic, Parmesan, and butter mix.",
+      "icon": "pasta",
+      "categoryId": "pasta",
+      "serves": "5",
+      "time": "25 min",
+      "extra": null,
+      "notes": [
+        "The base is Cole's: shrimp seasoned with garlic powder and salt and sautéed; a mix of softened butter, fresh grated garlic, grated Parmesan, and olive oil; 1 lb frozen shrimp and a box of spaghetti.",
+        "Amounts are Claude's suggestions since Cole doesn't measure, along with the oil for the pan, salting the pasta water, and using pasta water to loosen the sauce. Adjust after the first time you make it.",
+        "The hot pasta melts the butter mix on its own, so the raw grated garlic mellows without burning.",
+        "Shrimp go rubbery fast. Pull them as soon as they turn pink and curl into a loose C."
+      ],
+      "sourceLabel": "Cole's recipe (Oct 29), amounts estimated",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 13,
+      "groups": [
+        {
+          "name": "Shrimp",
+          "ingredients": [
+            {
+              "displayText": "1 lb frozen shrimp (1 pack), thawed, peeled and deveined",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Frozen shrimp",
+                  "qty": 1,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tsp garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": 1,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "½ tsp salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": 0.5,
+                  "unit": "tsp"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp olive oil (for the pan)",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Olive oil",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Pasta",
+          "ingredients": [
+            {
+              "displayText": "1 lb spaghetti (1 box)",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "Spaghetti",
+                  "qty": 1,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "1 tbsp salt (for the pasta water)",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": 1,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Garlic Butter",
+          "ingredients": [
+            {
+              "displayText": "6 tbsp butter, softened (not melted)",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Butter",
+                  "qty": 6,
+                  "unit": "tbsp"
+                }
+              ]
+            },
+            {
+              "displayText": "4 cloves garlic, freshly grated",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": 4,
+                  "unit": "clove"
+                }
+              ]
+            },
+            {
+              "displayText": "¾ cup freshly grated Parmesan, plus more to serve",
+              "shopping": [
+                {
+                  "storeCategory": "dairy",
+                  "item": "Parmesan (block)",
+                  "qty": 0.75,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "2 tbsp olive oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Olive oil",
+                  "qty": 2,
+                  "unit": "tbsp"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": "Thaw the shrimp",
+          "text": "If they're still frozen, put the shrimp in a colander under cold running water until thawed. Pat them very dry so they sear instead of steam.",
+          "timer": "5–10 min"
+        },
+        {
+          "subtitle": "Boil the water",
+          "text": "Bring a large pot of water to a boil and add the salt.",
+          "timer": null
+        },
+        {
+          "subtitle": "Make the garlic butter",
+          "text": "In a large bowl, mash the softened butter with the grated garlic, Parmesan, and olive oil into a paste. Leave it in the bowl; the pasta gets tossed right in it.",
+          "timer": null
+        },
+        {
+          "subtitle": "Cook the pasta",
+          "text": "Cook the spaghetti until al dente. Before draining, scoop out about 1 cup of the pasta water.",
+          "timer": "9–11 min"
+        },
+        {
+          "subtitle": "Season the shrimp",
+          "text": "While the pasta cooks, toss the shrimp with the garlic powder and salt.",
+          "timer": null
+        },
+        {
+          "subtitle": "Sauté the shrimp",
+          "text": "Heat the olive oil in a large skillet over medium-high. Add the shrimp in one layer and cook until pink and just opaque, flipping once.",
+          "timer": "2 min per side"
+        },
+        {
+          "subtitle": "Toss",
+          "text": "Drain the pasta and add it hot to the bowl of garlic butter with a splash (about ¼ cup) of pasta water. Toss until the butter melts into a glossy sauce, adding more pasta water a little at a time if it's dry or clumpy.",
+          "timer": null
+        },
+        {
+          "subtitle": "Serve",
+          "text": "Add the shrimp and any pan juices, toss once more, and top with extra Parmesan.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "gumbo",
+      "title": "Tony's Easy Gumbo",
+      "description": "Chicken and sausage gumbo with the holy trinity and instant roux, over rice.",
+      "icon": "pot",
+      "categoryId": "pasta",
+      "serves": "8–10",
+      "time": null,
+      "extra": "Stockpot",
+      "notes": [
+        "Store the roux mix in a cool, dry place."
+      ],
+      "sourceLabel": "Tony Chachere's Instant Roux Mix can (Tony's Easy Gumbo)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 14,
+      "groups": [
+        {
+          "name": "Vegetables",
+          "ingredients": [
+            {
+              "displayText": "1 bell pepper, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Bell pepper",
+                  "qty": 1,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "1 large onion, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Onions",
+                  "qty": 1,
+                  "unit": "large"
+                }
+              ]
+            },
+            {
+              "displayText": "3 ribs celery, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Celery",
+                  "qty": 3,
+                  "unit": "stalk"
+                }
+              ]
+            },
+            {
+              "displayText": "¼ tsp minced garlic",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Garlic",
+                  "qty": 0.25,
+                  "unit": "tsp minced"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Roux & Liquid",
+          "ingredients": [
+            {
+              "displayText": "1 cup Tony Chachere's Instant Roux Mix",
+              "shopping": [
+                {
+                  "storeCategory": "baking",
+                  "item": "Tony Chachere's Instant Roux Mix",
+                  "qty": 1,
+                  "unit": "cup"
+                }
+              ]
+            },
+            {
+              "displayText": "10 cups cool water (2 for the roux, 8 added after)",
+              "shopping": []
+            },
+            {
+              "displayText": "Cooking spray",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Cooking spray",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Chicken & Sausage",
+          "ingredients": [
+            {
+              "displayText": "2–3 lbs chicken pieces",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Chicken pieces",
+                  "qty": 3,
+                  "unit": "lb"
+                }
+              ]
+            },
+            {
+              "displayText": "½ lb smoked sausage, sliced",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Smoked sausage",
+                  "qty": 0.5,
+                  "unit": "lb"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Seasoning & To Serve",
+          "ingredients": [
+            {
+              "displayText": "Tony Chachere's Original Creole Seasoning, to taste",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Tony Chachere's Creole Seasoning",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Steamed rice",
+              "shopping": [
+                {
+                  "storeCategory": "grains",
+                  "item": "White rice",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Green onions, chopped",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Spring onions",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Filé",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Filé powder",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": "Sauté the vegetables",
+          "text": "Coat a stockpot with cooking spray and sauté the bell pepper, onion, celery, and garlic until soft.",
+          "timer": null
+        },
+        {
+          "subtitle": "Make the roux",
+          "text": "In the same pot, over medium heat, whisk the 1 cup roux mix with 2 cups of the cool water. Bring to a boil. Once it starts to thicken, take it off the heat and keep stirring until well mixed.",
+          "timer": null
+        },
+        {
+          "subtitle": "Add the water",
+          "text": "Add the remaining 8 cups of water.",
+          "timer": null
+        },
+        {
+          "subtitle": "Add the meat",
+          "text": "Add the chicken and sausage, bring to a boil, then reduce the heat. Simmer until the chicken is tender.",
+          "timer": null
+        },
+        {
+          "subtitle": "Season",
+          "text": "Season to taste with Tony Chachere's Creole Seasoning.",
+          "timer": null
+        },
+        {
+          "subtitle": "Serve",
+          "text": "Ladle the gumbo over steamed rice and garnish with chopped green onions and filé.",
+          "timer": null
+        }
+      ]
+    },
+    {
+      "id": "chicken-potatoes",
+      "title": "Chicken & Potatoes",
+      "description": "Chicken baked over sliced potatoes, both seasoned with olive oil, garlic powder, paprika, and garden rosemary.",
+      "icon": "pot",
+      "categoryId": "chicken",
+      "serves": null,
+      "time": "About 45 min",
+      "extra": "375°F oven",
+      "notes": [
+        "Season the chicken and potatoes the same way.",
+        "Watch the broiler closely; it goes from crisp to burnt fast.",
+        "The rosemary comes from the garden, so it isn't added to the shopping list."
+      ],
+      "sourceLabel": "Francesca's recipe (Dec 1)",
+      "sourceUrl": null,
+      "status": "Published",
+      "position": 15,
+      "groups": [
+        {
+          "name": "Main",
+          "ingredients": [
+            {
+              "displayText": "Chicken",
+              "shopping": [
+                {
+                  "storeCategory": "meat",
+                  "item": "Chicken",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Potatoes, sliced ¼–½ inch thick",
+              "shopping": [
+                {
+                  "storeCategory": "produce",
+                  "item": "Potatoes",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Seasoning (for both)",
+          "ingredients": [
+            {
+              "displayText": "Olive oil",
+              "shopping": [
+                {
+                  "storeCategory": "oils",
+                  "item": "Olive oil",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Salt",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Salt",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Garlic powder",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Garlic powder",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Paprika",
+              "shopping": [
+                {
+                  "storeCategory": "spices",
+                  "item": "Paprika",
+                  "qty": null,
+                  "unit": null
+                }
+              ]
+            },
+            {
+              "displayText": "Fresh rosemary from the garden, cut small",
+              "shopping": []
+            }
+          ]
+        }
+      ],
+      "steps": [
+        {
+          "subtitle": null,
+          "text": "Preheat the oven to 375°F.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Slice the potatoes ¼–½ inch thick and season with olive oil, salt, garlic powder, paprika, and rosemary (cut small).",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Place the potatoes in a casserole dish in a single layer, as much as possible.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Season the chicken the same way and place it on top of the potatoes in a single layer.",
+          "timer": null
+        },
+        {
+          "subtitle": null,
+          "text": "Cover and bake.",
+          "timer": "30 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Remove the cover and bake a little longer.",
+          "timer": "10 min"
+        },
+        {
+          "subtitle": null,
+          "text": "Optional, for crispier chicken: turn the broiler on high and check after 2 minutes, then every minute after that, for up to 5 minutes total.",
+          "timer": "2–5 min"
+        }
+      ]
+    }
+  ]
+}

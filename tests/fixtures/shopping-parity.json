@@ -1,0 +1,1704 @@
+{
+  "burgers+korean-beef+pot-roast": {
+    "selected": [
+      "burgers",
+      "korean-beef",
+      "pot-roast"
+    ],
+    "list": [
+      {
+        "k": "produce",
+        "label": "Produce",
+        "items": [
+          {
+            "cat": "produce",
+            "name": "Burger toppings (optional)",
+            "amount": "",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "produce|Burger toppings (optional)"
+          },
+          {
+            "cat": "produce",
+            "name": "Carrots",
+            "amount": "5",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Carrots"
+          },
+          {
+            "cat": "produce",
+            "name": "Celery",
+            "amount": "3 stalks",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Celery"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh ginger",
+            "amount": "1 tsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "produce|Fresh ginger"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh parsley",
+            "amount": "2 tbsp",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Fresh parsley"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh rosemary",
+            "amount": "2 sprigs",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Fresh rosemary"
+          },
+          {
+            "cat": "produce",
+            "name": "Garlic",
+            "amount": "12 cloves",
+            "from": [
+              "Korean Beef Bowl",
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Garlic"
+          },
+          {
+            "cat": "produce",
+            "name": "Mushrooms",
+            "amount": "1 lb",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Mushrooms"
+          },
+          {
+            "cat": "produce",
+            "name": "Onions",
+            "amount": "2 whole",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Onions"
+          },
+          {
+            "cat": "produce",
+            "name": "Red chillies",
+            "amount": "3",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "produce|Red chillies"
+          },
+          {
+            "cat": "produce",
+            "name": "Spring onions",
+            "amount": "10",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "produce|Spring onions"
+          },
+          {
+            "cat": "produce",
+            "name": "Sweet onions",
+            "amount": "1½",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "produce|Sweet onions"
+          },
+          {
+            "cat": "produce",
+            "name": "Yukon Gold potatoes",
+            "amount": "1½ lbs",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Yukon Gold potatoes"
+          }
+        ]
+      },
+      {
+        "k": "meat",
+        "label": "Meat & Seafood",
+        "items": [
+          {
+            "cat": "meat",
+            "name": "Beef chuck roast",
+            "amount": "3½ lbs",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "meat|Beef chuck roast"
+          },
+          {
+            "cat": "meat",
+            "name": "Ground beef",
+            "amount": "2 lbs",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "meat|Ground beef"
+          },
+          {
+            "cat": "meat",
+            "name": "Ground beef (80/20)",
+            "amount": "2 lbs",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "meat|Ground beef (80/20)"
+          }
+        ]
+      },
+      {
+        "k": "dairy",
+        "label": "Dairy & Eggs",
+        "items": [
+          {
+            "cat": "dairy",
+            "name": "Butter",
+            "amount": "1 tbsp",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "dairy|Butter"
+          },
+          {
+            "cat": "dairy",
+            "name": "Eggs",
+            "amount": "1 + more",
+            "from": [
+              "Homemade Beef Burgers",
+              "Korean Beef Bowl"
+            ],
+            "key": "dairy|Eggs"
+          }
+        ]
+      },
+      {
+        "k": "bakery",
+        "label": "Bread & Bakery",
+        "items": [
+          {
+            "cat": "bakery",
+            "name": "Burger buns",
+            "amount": "5",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "bakery|Burger buns"
+          }
+        ]
+      },
+      {
+        "k": "grains",
+        "label": "Rice & Pasta",
+        "items": [
+          {
+            "cat": "grains",
+            "name": "White rice",
+            "amount": "3 cups cooked",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "grains|White rice"
+          }
+        ]
+      },
+      {
+        "k": "broth",
+        "label": "Broth & Stock",
+        "items": [
+          {
+            "cat": "broth",
+            "name": "Beef stock",
+            "amount": "2 cups",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "broth|Beef stock"
+          }
+        ]
+      },
+      {
+        "k": "sauces",
+        "label": "Sauces & Condiments",
+        "items": [
+          {
+            "cat": "sauces",
+            "name": "Gochujang",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "sauces|Gochujang"
+          },
+          {
+            "cat": "sauces",
+            "name": "Ketchup",
+            "amount": "2 tbsp",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "sauces|Ketchup"
+          },
+          {
+            "cat": "sauces",
+            "name": "Light soy sauce",
+            "amount": "6 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "sauces|Light soy sauce"
+          },
+          {
+            "cat": "sauces",
+            "name": "Mirin",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "sauces|Mirin"
+          },
+          {
+            "cat": "sauces",
+            "name": "Worcestershire sauce",
+            "amount": "1 tbsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "sauces|Worcestershire sauce"
+          }
+        ]
+      },
+      {
+        "k": "oils",
+        "label": "Oils & Fats",
+        "items": [
+          {
+            "cat": "oils",
+            "name": "Sesame oil",
+            "amount": "1 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "oils|Sesame oil"
+          },
+          {
+            "cat": "oils",
+            "name": "Vegetable oil",
+            "amount": "½ cup",
+            "from": [
+              "Korean Beef Bowl",
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "oils|Vegetable oil"
+          }
+        ]
+      },
+      {
+        "k": "baking",
+        "label": "Baking",
+        "items": [
+          {
+            "cat": "baking",
+            "name": "All-purpose flour",
+            "amount": "2 tbsp",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "baking|All-purpose flour"
+          },
+          {
+            "cat": "baking",
+            "name": "Brown sugar",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "baking|Brown sugar"
+          },
+          {
+            "cat": "baking",
+            "name": "Plain breadcrumbs",
+            "amount": "¼ cup",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "baking|Plain breadcrumbs"
+          }
+        ]
+      },
+      {
+        "k": "spices",
+        "label": "Spices & Seasonings",
+        "items": [
+          {
+            "cat": "spices",
+            "name": "Black pepper",
+            "amount": "2¼ tsp",
+            "from": [
+              "Homemade Beef Burgers",
+              "Korean Beef Bowl",
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "spices|Black pepper"
+          },
+          {
+            "cat": "spices",
+            "name": "Garlic powder",
+            "amount": "½ tsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "spices|Garlic powder"
+          },
+          {
+            "cat": "spices",
+            "name": "Kosher salt",
+            "amount": "1 tbsp + 1 tsp",
+            "from": [
+              "Homemade Beef Burgers",
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "spices|Kosher salt"
+          },
+          {
+            "cat": "spices",
+            "name": "Onion powder",
+            "amount": "½ tsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "spices|Onion powder"
+          },
+          {
+            "cat": "spices",
+            "name": "Salt",
+            "amount": "",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "spices|Salt"
+          },
+          {
+            "cat": "spices",
+            "name": "Toasted sesame seeds",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "spices|Toasted sesame seeds"
+          }
+        ]
+      },
+      {
+        "k": "alcohol",
+        "label": "Wine",
+        "items": [
+          {
+            "cat": "alcohol",
+            "name": "Dry red wine",
+            "amount": "1½ cups",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "alcohol|Dry red wine"
+          }
+        ]
+      }
+    ]
+  },
+  "household+burgers": {
+    "selected": [
+      "household",
+      "burgers"
+    ],
+    "list": [
+      {
+        "k": "produce",
+        "label": "Produce",
+        "items": [
+          {
+            "cat": "produce",
+            "name": "Burger toppings (optional)",
+            "amount": "",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "produce|Burger toppings (optional)"
+          }
+        ]
+      },
+      {
+        "k": "meat",
+        "label": "Meat & Seafood",
+        "items": [
+          {
+            "cat": "meat",
+            "name": "Ground beef (80/20)",
+            "amount": "2 lbs",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "meat|Ground beef (80/20)"
+          }
+        ]
+      },
+      {
+        "k": "dairy",
+        "label": "Dairy & Eggs",
+        "items": [
+          {
+            "cat": "dairy",
+            "name": "Eggs",
+            "amount": "1",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "dairy|Eggs"
+          }
+        ]
+      },
+      {
+        "k": "bakery",
+        "label": "Bread & Bakery",
+        "items": [
+          {
+            "cat": "bakery",
+            "name": "Burger buns",
+            "amount": "5",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "bakery|Burger buns"
+          }
+        ]
+      },
+      {
+        "k": "sauces",
+        "label": "Sauces & Condiments",
+        "items": [
+          {
+            "cat": "sauces",
+            "name": "Worcestershire sauce",
+            "amount": "1 tbsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "sauces|Worcestershire sauce"
+          }
+        ]
+      },
+      {
+        "k": "baking",
+        "label": "Baking",
+        "items": [
+          {
+            "cat": "baking",
+            "name": "Plain breadcrumbs",
+            "amount": "¼ cup",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "baking|Plain breadcrumbs"
+          }
+        ]
+      },
+      {
+        "k": "spices",
+        "label": "Spices & Seasonings",
+        "items": [
+          {
+            "cat": "spices",
+            "name": "Black pepper",
+            "amount": "½ tsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "spices|Black pepper"
+          },
+          {
+            "cat": "spices",
+            "name": "Garlic powder",
+            "amount": "½ tsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "spices|Garlic powder"
+          },
+          {
+            "cat": "spices",
+            "name": "Kosher salt",
+            "amount": "1 tsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "spices|Kosher salt"
+          },
+          {
+            "cat": "spices",
+            "name": "Onion powder",
+            "amount": "½ tsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "spices|Onion powder"
+          }
+        ]
+      },
+      {
+        "k": "hh:Paper Goods",
+        "label": "Paper Goods",
+        "items": [
+          {
+            "cat": "hh:Paper Goods",
+            "name": "Paper towels",
+            "amount": "",
+            "from": [
+              "Household restock"
+            ],
+            "key": "hh:Paper Goods|Paper towels"
+          },
+          {
+            "cat": "hh:Paper Goods",
+            "name": "Toilet paper",
+            "amount": "",
+            "from": [
+              "Household restock"
+            ],
+            "key": "hh:Paper Goods|Toilet paper"
+          }
+        ]
+      }
+    ]
+  },
+  "all": {
+    "selected": [
+      "household",
+      "burgers",
+      "trout",
+      "chicken-rice-beans",
+      "korean-beef",
+      "etouffee",
+      "arroz-con-pollo",
+      "marry-me",
+      "meatballs",
+      "pot-roast",
+      "salmon-teriyaki",
+      "lemon-pepper-wings",
+      "seafood-casserole",
+      "reverse-sear-steak",
+      "garlic-butter-shrimp-pasta",
+      "gumbo",
+      "chicken-potatoes"
+    ],
+    "list": [
+      {
+        "k": "produce",
+        "label": "Produce",
+        "items": [
+          {
+            "cat": "produce",
+            "name": "Bell pepper",
+            "amount": "2",
+            "from": [
+              "Crawfish Étouffée",
+              "Tony's Easy Gumbo"
+            ],
+            "key": "produce|Bell pepper"
+          },
+          {
+            "cat": "produce",
+            "name": "Broccoli",
+            "amount": "1 lb + more",
+            "from": [
+              "Arroz con Pollo",
+              "Salmon Teriyaki"
+            ],
+            "key": "produce|Broccoli"
+          },
+          {
+            "cat": "produce",
+            "name": "Burger toppings (optional)",
+            "amount": "",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "produce|Burger toppings (optional)"
+          },
+          {
+            "cat": "produce",
+            "name": "Carrots",
+            "amount": "5",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Carrots"
+          },
+          {
+            "cat": "produce",
+            "name": "Celery",
+            "amount": "8 stalks",
+            "from": [
+              "Crawfish Étouffée",
+              "Classic Red Wine Pot Roast",
+              "Tony's Easy Gumbo"
+            ],
+            "key": "produce|Celery"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh basil",
+            "amount": "¼ cup + 10 leaves",
+            "from": [
+              "Marry Me Chicken Pasta",
+              "Calabrian Meatballs"
+            ],
+            "key": "produce|Fresh basil"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh ginger",
+            "amount": "1 tsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "produce|Fresh ginger"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh parsley",
+            "amount": "3 tbsp + more",
+            "from": [
+              "Crawfish Étouffée",
+              "Calabrian Meatballs",
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Fresh parsley"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh rosemary",
+            "amount": "2 sprigs",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Fresh rosemary"
+          },
+          {
+            "cat": "produce",
+            "name": "Fresh spinach",
+            "amount": "2 cups",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "produce|Fresh spinach"
+          },
+          {
+            "cat": "produce",
+            "name": "Garlic",
+            "amount": "20 cloves + 4 tbsp minced + ¼ tsp minced + more",
+            "from": [
+              "Korean Beef Bowl",
+              "Crawfish Étouffée",
+              "Arroz con Pollo",
+              "Marry Me Chicken Pasta",
+              "Calabrian Meatballs",
+              "Classic Red Wine Pot Roast",
+              "Garlic Butter Shrimp Pasta",
+              "Tony's Easy Gumbo"
+            ],
+            "key": "produce|Garlic"
+          },
+          {
+            "cat": "produce",
+            "name": "Green beans",
+            "amount": "2 cups",
+            "from": [
+              "Blackened Cajun Trout"
+            ],
+            "key": "produce|Green beans"
+          },
+          {
+            "cat": "produce",
+            "name": "Lemons",
+            "amount": "2 wedges + 1",
+            "from": [
+              "Blackened Cajun Trout",
+              "Lemon Pepper Wings"
+            ],
+            "key": "produce|Lemons"
+          },
+          {
+            "cat": "produce",
+            "name": "Mushrooms",
+            "amount": "1 lb + more",
+            "from": [
+              "Arroz con Pollo",
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Mushrooms"
+          },
+          {
+            "cat": "produce",
+            "name": "Onions",
+            "amount": "2 + 2 whole + 1 large",
+            "from": [
+              "Crawfish Étouffée",
+              "Classic Red Wine Pot Roast",
+              "Tony's Easy Gumbo"
+            ],
+            "key": "produce|Onions"
+          },
+          {
+            "cat": "produce",
+            "name": "Potatoes",
+            "amount": "",
+            "from": [
+              "Chicken & Potatoes"
+            ],
+            "key": "produce|Potatoes"
+          },
+          {
+            "cat": "produce",
+            "name": "Red chillies",
+            "amount": "3",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "produce|Red chillies"
+          },
+          {
+            "cat": "produce",
+            "name": "Spring onions",
+            "amount": "10 + more",
+            "from": [
+              "Korean Beef Bowl",
+              "Crawfish Étouffée",
+              "Tony's Easy Gumbo"
+            ],
+            "key": "produce|Spring onions"
+          },
+          {
+            "cat": "produce",
+            "name": "Sweet onions",
+            "amount": "1½",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "produce|Sweet onions"
+          },
+          {
+            "cat": "produce",
+            "name": "Yukon Gold potatoes",
+            "amount": "1½ lbs",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "produce|Yukon Gold potatoes"
+          }
+        ]
+      },
+      {
+        "k": "meat",
+        "label": "Meat & Seafood",
+        "items": [
+          {
+            "cat": "meat",
+            "name": "Beef chuck roast",
+            "amount": "3½ lbs",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "meat|Beef chuck roast"
+          },
+          {
+            "cat": "meat",
+            "name": "Chicken",
+            "amount": "",
+            "from": [
+              "Chicken & Potatoes"
+            ],
+            "key": "meat|Chicken"
+          },
+          {
+            "cat": "meat",
+            "name": "Chicken pieces",
+            "amount": "3 lbs",
+            "from": [
+              "Tony's Easy Gumbo"
+            ],
+            "key": "meat|Chicken pieces"
+          },
+          {
+            "cat": "meat",
+            "name": "Chicken thighs",
+            "amount": "3 packs + 6",
+            "from": [
+              "Chicken, Rice & Beans",
+              "Arroz con Pollo",
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "meat|Chicken thighs"
+          },
+          {
+            "cat": "meat",
+            "name": "Chicken wings",
+            "amount": "3 lbs",
+            "from": [
+              "Lemon Pepper Wings"
+            ],
+            "key": "meat|Chicken wings"
+          },
+          {
+            "cat": "meat",
+            "name": "Crawfish tails",
+            "amount": "2 lbs",
+            "from": [
+              "Crawfish Étouffée"
+            ],
+            "key": "meat|Crawfish tails"
+          },
+          {
+            "cat": "meat",
+            "name": "Frozen shrimp",
+            "amount": "1 lb",
+            "from": [
+              "Garlic Butter Shrimp Pasta"
+            ],
+            "key": "meat|Frozen shrimp"
+          },
+          {
+            "cat": "meat",
+            "name": "Ground beef",
+            "amount": "2 lbs",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "meat|Ground beef"
+          },
+          {
+            "cat": "meat",
+            "name": "Ground beef (80/20)",
+            "amount": "2 lbs",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "meat|Ground beef (80/20)"
+          },
+          {
+            "cat": "meat",
+            "name": "Ground beef (85/15)",
+            "amount": "½ lb",
+            "from": [
+              "Calabrian Meatballs"
+            ],
+            "key": "meat|Ground beef (85/15)"
+          },
+          {
+            "cat": "meat",
+            "name": "Ground pork",
+            "amount": "½ lb",
+            "from": [
+              "Calabrian Meatballs"
+            ],
+            "key": "meat|Ground pork"
+          },
+          {
+            "cat": "meat",
+            "name": "Ground veal",
+            "amount": "½ lb",
+            "from": [
+              "Calabrian Meatballs"
+            ],
+            "key": "meat|Ground veal"
+          },
+          {
+            "cat": "meat",
+            "name": "Salmon fillets",
+            "amount": "3",
+            "from": [
+              "Salmon Teriyaki"
+            ],
+            "key": "meat|Salmon fillets"
+          },
+          {
+            "cat": "meat",
+            "name": "Shrimp",
+            "amount": "1 bag",
+            "from": [
+              "Seafood Casserole"
+            ],
+            "key": "meat|Shrimp"
+          },
+          {
+            "cat": "meat",
+            "name": "Smoked sausage",
+            "amount": "½ lb",
+            "from": [
+              "Tony's Easy Gumbo"
+            ],
+            "key": "meat|Smoked sausage"
+          },
+          {
+            "cat": "meat",
+            "name": "Steak",
+            "amount": "",
+            "from": [
+              "Reverse Sear Steak"
+            ],
+            "key": "meat|Steak"
+          },
+          {
+            "cat": "meat",
+            "name": "Trout fillets",
+            "amount": "2",
+            "from": [
+              "Blackened Cajun Trout"
+            ],
+            "key": "meat|Trout fillets"
+          }
+        ]
+      },
+      {
+        "k": "dairy",
+        "label": "Dairy & Eggs",
+        "items": [
+          {
+            "cat": "dairy",
+            "name": "Butter",
+            "amount": "about 1⅛ cups + 1 stick",
+            "from": [
+              "Blackened Cajun Trout",
+              "Crawfish Étouffée",
+              "Marry Me Chicken Pasta",
+              "Classic Red Wine Pot Roast",
+              "Lemon Pepper Wings",
+              "Garlic Butter Shrimp Pasta"
+            ],
+            "key": "dairy|Butter"
+          },
+          {
+            "cat": "dairy",
+            "name": "Eggs",
+            "amount": "3 + more",
+            "from": [
+              "Homemade Beef Burgers",
+              "Korean Beef Bowl",
+              "Calabrian Meatballs"
+            ],
+            "key": "dairy|Eggs"
+          },
+          {
+            "cat": "dairy",
+            "name": "Heavy cream",
+            "amount": "2 cups",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "dairy|Heavy cream"
+          },
+          {
+            "cat": "dairy",
+            "name": "Parmesan (block)",
+            "amount": "¾ cup",
+            "from": [
+              "Garlic Butter Shrimp Pasta"
+            ],
+            "key": "dairy|Parmesan (block)"
+          },
+          {
+            "cat": "dairy",
+            "name": "Pecorino Romano",
+            "amount": "1 cup",
+            "from": [
+              "Calabrian Meatballs"
+            ],
+            "key": "dairy|Pecorino Romano"
+          },
+          {
+            "cat": "dairy",
+            "name": "Shredded cheese",
+            "amount": "",
+            "from": [
+              "Seafood Casserole"
+            ],
+            "key": "dairy|Shredded cheese"
+          },
+          {
+            "cat": "dairy",
+            "name": "Shredded Parmesan",
+            "amount": "2 cups",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "dairy|Shredded Parmesan"
+          },
+          {
+            "cat": "dairy",
+            "name": "Whole milk",
+            "amount": "½ cup",
+            "from": [
+              "Calabrian Meatballs"
+            ],
+            "key": "dairy|Whole milk"
+          }
+        ]
+      },
+      {
+        "k": "bakery",
+        "label": "Bread & Bakery",
+        "items": [
+          {
+            "cat": "bakery",
+            "name": "Burger buns",
+            "amount": "5",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "bakery|Burger buns"
+          }
+        ]
+      },
+      {
+        "k": "grains",
+        "label": "Rice & Pasta",
+        "items": [
+          {
+            "cat": "grains",
+            "name": "Farfalle pasta",
+            "amount": "24 oz",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "grains|Farfalle pasta"
+          },
+          {
+            "cat": "grains",
+            "name": "Publix yellow rice (saffron)",
+            "amount": "1 packet",
+            "from": [
+              "Arroz con Pollo"
+            ],
+            "key": "grains|Publix yellow rice (saffron)"
+          },
+          {
+            "cat": "grains",
+            "name": "Spaghetti",
+            "amount": "1 lb",
+            "from": [
+              "Garlic Butter Shrimp Pasta"
+            ],
+            "key": "grains|Spaghetti"
+          },
+          {
+            "cat": "grains",
+            "name": "White rice",
+            "amount": "4 cups + 3 cups cooked + more",
+            "from": [
+              "Blackened Cajun Trout",
+              "Chicken, Rice & Beans",
+              "Korean Beef Bowl",
+              "Crawfish Étouffée",
+              "Salmon Teriyaki",
+              "Seafood Casserole",
+              "Tony's Easy Gumbo"
+            ],
+            "key": "grains|White rice"
+          }
+        ]
+      },
+      {
+        "k": "canned",
+        "label": "Canned & Jarred",
+        "items": [
+          {
+            "cat": "canned",
+            "name": "Canned beans",
+            "amount": "1 can",
+            "from": [
+              "Chicken, Rice & Beans"
+            ],
+            "key": "canned|Canned beans"
+          },
+          {
+            "cat": "canned",
+            "name": "Cream of mushroom soup",
+            "amount": "3 cans",
+            "from": [
+              "Crawfish Étouffée",
+              "Seafood Casserole"
+            ],
+            "key": "canned|Cream of mushroom soup"
+          },
+          {
+            "cat": "canned",
+            "name": "Crushed tomatoes (28-oz cans)",
+            "amount": "2 cans",
+            "from": [
+              "Calabrian Meatballs"
+            ],
+            "key": "canned|Crushed tomatoes (28-oz cans)"
+          },
+          {
+            "cat": "canned",
+            "name": "Rotel (hot)",
+            "amount": "1 can",
+            "from": [
+              "Seafood Casserole"
+            ],
+            "key": "canned|Rotel (hot)"
+          },
+          {
+            "cat": "canned",
+            "name": "Rotel (original)",
+            "amount": "1 can",
+            "from": [
+              "Seafood Casserole"
+            ],
+            "key": "canned|Rotel (original)"
+          },
+          {
+            "cat": "canned",
+            "name": "Sun-dried tomatoes in oil",
+            "amount": "½ cup + more",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "canned|Sun-dried tomatoes in oil"
+          },
+          {
+            "cat": "canned",
+            "name": "Tomato paste",
+            "amount": "6 tbsp",
+            "from": [
+              "Marry Me Chicken Pasta",
+              "Calabrian Meatballs"
+            ],
+            "key": "canned|Tomato paste"
+          }
+        ]
+      },
+      {
+        "k": "broth",
+        "label": "Broth & Stock",
+        "items": [
+          {
+            "cat": "broth",
+            "name": "Beef stock",
+            "amount": "2 cups",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "broth|Beef stock"
+          },
+          {
+            "cat": "broth",
+            "name": "Chicken bouillon",
+            "amount": "1 tbsp + more",
+            "from": [
+              "Chicken, Rice & Beans",
+              "Arroz con Pollo"
+            ],
+            "key": "broth|Chicken bouillon"
+          },
+          {
+            "cat": "broth",
+            "name": "Chicken bouillon cubes",
+            "amount": "6 cubes",
+            "from": [
+              "Crawfish Étouffée"
+            ],
+            "key": "broth|Chicken bouillon cubes"
+          },
+          {
+            "cat": "broth",
+            "name": "Chicken broth",
+            "amount": "5½ cups",
+            "from": [
+              "Chicken, Rice & Beans",
+              "Arroz con Pollo",
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "broth|Chicken broth"
+          }
+        ]
+      },
+      {
+        "k": "sauces",
+        "label": "Sauces & Condiments",
+        "items": [
+          {
+            "cat": "sauces",
+            "name": "Gochujang",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "sauces|Gochujang"
+          },
+          {
+            "cat": "sauces",
+            "name": "Honey",
+            "amount": "3 tbsp + more",
+            "from": [
+              "Salmon Teriyaki",
+              "Lemon Pepper Wings"
+            ],
+            "key": "sauces|Honey"
+          },
+          {
+            "cat": "sauces",
+            "name": "Ketchup",
+            "amount": "2 tbsp",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "sauces|Ketchup"
+          },
+          {
+            "cat": "sauces",
+            "name": "Light soy sauce",
+            "amount": "6 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "sauces|Light soy sauce"
+          },
+          {
+            "cat": "sauces",
+            "name": "Mirin",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "sauces|Mirin"
+          },
+          {
+            "cat": "sauces",
+            "name": "Soy sauce",
+            "amount": "¼ cup",
+            "from": [
+              "Salmon Teriyaki"
+            ],
+            "key": "sauces|Soy sauce"
+          },
+          {
+            "cat": "sauces",
+            "name": "Tabasco sauce",
+            "amount": "",
+            "from": [
+              "Crawfish Étouffée"
+            ],
+            "key": "sauces|Tabasco sauce"
+          },
+          {
+            "cat": "sauces",
+            "name": "Worcestershire sauce",
+            "amount": "1 tbsp",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "sauces|Worcestershire sauce"
+          }
+        ]
+      },
+      {
+        "k": "oils",
+        "label": "Oils & Fats",
+        "items": [
+          {
+            "cat": "oils",
+            "name": "Cooking spray",
+            "amount": "",
+            "from": [
+              "Tony's Easy Gumbo"
+            ],
+            "key": "oils|Cooking spray"
+          },
+          {
+            "cat": "oils",
+            "name": "Ghee",
+            "amount": "1½ tbsp + more",
+            "from": [
+              "Chicken, Rice & Beans",
+              "Arroz con Pollo"
+            ],
+            "key": "oils|Ghee"
+          },
+          {
+            "cat": "oils",
+            "name": "Olive oil",
+            "amount": "12½ tbsp + more",
+            "from": [
+              "Calabrian Meatballs",
+              "Salmon Teriyaki",
+              "Garlic Butter Shrimp Pasta",
+              "Chicken & Potatoes"
+            ],
+            "key": "oils|Olive oil"
+          },
+          {
+            "cat": "oils",
+            "name": "Sesame oil",
+            "amount": "1½ tbsp + ½ tsp",
+            "from": [
+              "Korean Beef Bowl",
+              "Salmon Teriyaki"
+            ],
+            "key": "oils|Sesame oil"
+          },
+          {
+            "cat": "oils",
+            "name": "Vegetable oil",
+            "amount": "9 tbsp",
+            "from": [
+              "Korean Beef Bowl",
+              "Classic Red Wine Pot Roast",
+              "Salmon Teriyaki"
+            ],
+            "key": "oils|Vegetable oil"
+          }
+        ]
+      },
+      {
+        "k": "baking",
+        "label": "Baking",
+        "items": [
+          {
+            "cat": "baking",
+            "name": "All-purpose flour",
+            "amount": "⅞ cup",
+            "from": [
+              "Crawfish Étouffée",
+              "Marry Me Chicken Pasta",
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "baking|All-purpose flour"
+          },
+          {
+            "cat": "baking",
+            "name": "Baking powder (aluminum-free)",
+            "amount": "1 tbsp",
+            "from": [
+              "Lemon Pepper Wings"
+            ],
+            "key": "baking|Baking powder (aluminum-free)"
+          },
+          {
+            "cat": "baking",
+            "name": "Brown sugar",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "baking|Brown sugar"
+          },
+          {
+            "cat": "baking",
+            "name": "Plain breadcrumbs",
+            "amount": "¼ cup",
+            "from": [
+              "Homemade Beef Burgers"
+            ],
+            "key": "baking|Plain breadcrumbs"
+          },
+          {
+            "cat": "baking",
+            "name": "Seasoned Italian breadcrumbs",
+            "amount": "1 cup",
+            "from": [
+              "Calabrian Meatballs"
+            ],
+            "key": "baking|Seasoned Italian breadcrumbs"
+          },
+          {
+            "cat": "baking",
+            "name": "Tony Chachere's Instant Roux Mix",
+            "amount": "1 cup",
+            "from": [
+              "Tony's Easy Gumbo"
+            ],
+            "key": "baking|Tony Chachere's Instant Roux Mix"
+          }
+        ]
+      },
+      {
+        "k": "spices",
+        "label": "Spices & Seasonings",
+        "items": [
+          {
+            "cat": "spices",
+            "name": "Black pepper",
+            "amount": "2 tbsp + ¾ tsp",
+            "from": [
+              "Homemade Beef Burgers",
+              "Blackened Cajun Trout",
+              "Korean Beef Bowl",
+              "Crawfish Étouffée",
+              "Marry Me Chicken Pasta",
+              "Calabrian Meatballs",
+              "Classic Red Wine Pot Roast",
+              "Lemon Pepper Wings"
+            ],
+            "key": "spices|Black pepper"
+          },
+          {
+            "cat": "spices",
+            "name": "Cayenne pepper",
+            "amount": "1 tsp",
+            "from": [
+              "Blackened Cajun Trout",
+              "Crawfish Étouffée"
+            ],
+            "key": "spices|Cayenne pepper"
+          },
+          {
+            "cat": "spices",
+            "name": "Dried oregano",
+            "amount": "½ tsp",
+            "from": [
+              "Blackened Cajun Trout"
+            ],
+            "key": "spices|Dried oregano"
+          },
+          {
+            "cat": "spices",
+            "name": "Dried shallots",
+            "amount": "4 tbsp",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "spices|Dried shallots"
+          },
+          {
+            "cat": "spices",
+            "name": "Dried thyme",
+            "amount": "½ tsp",
+            "from": [
+              "Blackened Cajun Trout"
+            ],
+            "key": "spices|Dried thyme"
+          },
+          {
+            "cat": "spices",
+            "name": "Filé powder",
+            "amount": "",
+            "from": [
+              "Tony's Easy Gumbo"
+            ],
+            "key": "spices|Filé powder"
+          },
+          {
+            "cat": "spices",
+            "name": "Garlic powder",
+            "amount": "2 tbsp + 1 tsp + more",
+            "from": [
+              "Homemade Beef Burgers",
+              "Blackened Cajun Trout",
+              "Chicken, Rice & Beans",
+              "Arroz con Pollo",
+              "Salmon Teriyaki",
+              "Lemon Pepper Wings",
+              "Garlic Butter Shrimp Pasta",
+              "Chicken & Potatoes"
+            ],
+            "key": "spices|Garlic powder"
+          },
+          {
+            "cat": "spices",
+            "name": "Ginger powder",
+            "amount": "1½ tsp",
+            "from": [
+              "Salmon Teriyaki"
+            ],
+            "key": "spices|Ginger powder"
+          },
+          {
+            "cat": "spices",
+            "name": "Italian seasoning",
+            "amount": "4 tbsp",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "spices|Italian seasoning"
+          },
+          {
+            "cat": "spices",
+            "name": "Kosher salt",
+            "amount": "3½ tbsp + 1 tsp",
+            "from": [
+              "Homemade Beef Burgers",
+              "Calabrian Meatballs",
+              "Classic Red Wine Pot Roast",
+              "Lemon Pepper Wings"
+            ],
+            "key": "spices|Kosher salt"
+          },
+          {
+            "cat": "spices",
+            "name": "Lemon pepper seasoning",
+            "amount": "2 tbsp",
+            "from": [
+              "Lemon Pepper Wings"
+            ],
+            "key": "spices|Lemon pepper seasoning"
+          },
+          {
+            "cat": "spices",
+            "name": "Minced onion",
+            "amount": "2 tbsp",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "spices|Minced onion"
+          },
+          {
+            "cat": "spices",
+            "name": "Onion powder",
+            "amount": "1½ tsp",
+            "from": [
+              "Homemade Beef Burgers",
+              "Blackened Cajun Trout"
+            ],
+            "key": "spices|Onion powder"
+          },
+          {
+            "cat": "spices",
+            "name": "Paprika",
+            "amount": "2 tsp + more",
+            "from": [
+              "Blackened Cajun Trout",
+              "Chicken & Potatoes"
+            ],
+            "key": "spices|Paprika"
+          },
+          {
+            "cat": "spices",
+            "name": "Red pepper flakes",
+            "amount": "2 tsp",
+            "from": [
+              "Calabrian Meatballs",
+              "Salmon Teriyaki"
+            ],
+            "key": "spices|Red pepper flakes"
+          },
+          {
+            "cat": "spices",
+            "name": "Salt",
+            "amount": "2½ tbsp + more",
+            "from": [
+              "Blackened Cajun Trout",
+              "Korean Beef Bowl",
+              "Crawfish Étouffée",
+              "Arroz con Pollo",
+              "Marry Me Chicken Pasta",
+              "Salmon Teriyaki",
+              "Garlic Butter Shrimp Pasta",
+              "Chicken & Potatoes"
+            ],
+            "key": "spices|Salt"
+          },
+          {
+            "cat": "spices",
+            "name": "Sazon seasoning",
+            "amount": "",
+            "from": [
+              "Arroz con Pollo"
+            ],
+            "key": "spices|Sazon seasoning"
+          },
+          {
+            "cat": "spices",
+            "name": "Seasoning mix",
+            "amount": "1 tbsp",
+            "from": [
+              "Chicken, Rice & Beans"
+            ],
+            "key": "spices|Seasoning mix"
+          },
+          {
+            "cat": "spices",
+            "name": "Smoked sweet paprika",
+            "amount": "1½ tbsp + 1 tsp",
+            "from": [
+              "Marry Me Chicken Pasta"
+            ],
+            "key": "spices|Smoked sweet paprika"
+          },
+          {
+            "cat": "spices",
+            "name": "Toasted sesame seeds",
+            "amount": "3 tbsp",
+            "from": [
+              "Korean Beef Bowl"
+            ],
+            "key": "spices|Toasted sesame seeds"
+          },
+          {
+            "cat": "spices",
+            "name": "Tony Chachere's Creole Seasoning",
+            "amount": "",
+            "from": [
+              "Tony's Easy Gumbo"
+            ],
+            "key": "spices|Tony Chachere's Creole Seasoning"
+          }
+        ]
+      },
+      {
+        "k": "alcohol",
+        "label": "Wine",
+        "items": [
+          {
+            "cat": "alcohol",
+            "name": "Dry red wine",
+            "amount": "1½ cups",
+            "from": [
+              "Classic Red Wine Pot Roast"
+            ],
+            "key": "alcohol|Dry red wine"
+          }
+        ]
+      },
+      {
+        "k": "hh:Paper Goods",
+        "label": "Paper Goods",
+        "items": [
+          {
+            "cat": "hh:Paper Goods",
+            "name": "Paper towels",
+            "amount": "",
+            "from": [
+              "Household restock"
+            ],
+            "key": "hh:Paper Goods|Paper towels"
+          },
+          {
+            "cat": "hh:Paper Goods",
+            "name": "Toilet paper",
+            "amount": "",
+            "from": [
+              "Household restock"
+            ],
+            "key": "hh:Paper Goods|Toilet paper"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,1517 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Recipe Flipbook</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: header (title, search, Recipes/Shopping tabs) over either one recipe card or the shopping builder; fixed prev/next bar on the Recipes tab. Light mode only by Cole's request. */
+:root {
+  --cream: #F6EEE3;
+  --paper: #FFFBF6;
+  --ink: #2C1810;
+  --ink-soft: #6B5446;
+  --accent: #B5603F;
+  --accent-deep: #8E4528;
+  --tint: #F7E6DA;
+  --line: #E8D6C6;
+  --done: #A8968A;
+  --error: #A3341C;
+  --ok: #3F7A4A;
+  --display: "Fraunces", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--cream); color: var(--ink); font: 17px/1.55 var(--body); -webkit-font-smoothing: antialiased; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--cream); }
+.wrap {
+  max-width: 1040px; margin: 0 auto;
+  padding-block: 20px 132px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 16px;
+}
+.wrap.no-nav { padding-block-end: 40px; }
+.top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.brand h1 { font: 700 1.6rem/1.1 var(--display); margin: 0; letter-spacing: -0.01em; }
+.brand p { margin: 2px 0 0; color: var(--ink-soft); font-size: 0.92rem; }
+.pillbtn {
+  font: 600 0.9rem var(--body); color: var(--accent-deep);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 999px;
+  padding: 8px 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+}
+.pillbtn svg { width: 17px; height: 17px; }
+.wake .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.wake[aria-pressed="true"], .pillbtn.on { background: var(--accent); color: var(--paper); border-color: var(--accent); }
+.wake[aria-pressed="true"] .dot { background: var(--paper); }
+
+.controls { display: grid; gap: 12px; }
+@media (min-width: 720px) { .controls { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } }
+.search { position: relative; }
+.search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 19px; height: 19px; color: var(--ink-soft); pointer-events: none; }
+.search input {
+  width: 100%; font: 400 1rem var(--body); color: var(--ink);
+  background: var(--paper); border: 1px solid var(--line); border-radius: 12px;
+  padding: 12px 40px 12px 42px;
+}
+.search input::placeholder { color: var(--done); }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search .clear { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); border: 0; background: none; color: var(--ink-soft); font-size: 1.3rem; line-height: 1; padding: 6px 10px; cursor: pointer; }
+.tabs { display: inline-flex; background: var(--tint); border-radius: 999px; padding: 4px; gap: 4px; justify-self: start; }
+.tabs button { font: 600 0.92rem var(--body); border: 0; background: none; color: var(--accent-deep); border-radius: 999px; padding: 8px 16px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.badge { font: 700 0.75rem var(--body); background: var(--accent); color: var(--paper); border-radius: 999px; padding: 0 7px; min-width: 20px; text-align: center; font-variant-numeric: tabular-nums; }
+
+.results { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.results button { display: block; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; border-bottom: 1px solid var(--line); padding: 12px 16px; cursor: pointer; }
+.results button:last-child { border-bottom: 0; }
+.results button:hover { background: var(--tint); }
+.results strong { font: 600 1.02rem var(--display); display: block; }
+.results small { color: var(--ink-soft); font-size: 0.86rem; }
+.results mark { background: var(--tint); color: var(--accent-deep); border-radius: 3px; padding: 0 2px; }
+.results p { margin: 0; padding: 14px 16px; color: var(--ink-soft); }
+
+.browse { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; }
+@media (min-width: 780px) { .browse { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.bcat { background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px 10px 10px; min-width: 0; }
+.bcat h3 { display: flex; align-items: center; gap: 7px; font: 700 0.78rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin: 0 0 6px; padding: 0 6px; }
+.bcat h3 svg { width: 18px; height: 18px; flex: none; }
+.bcat h3 span { margin-left: auto; color: var(--done); font-variant-numeric: tabular-nums; }
+.bcat ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.bcat button { display: block; width: 100%; text-align: left; font: 600 0.93rem/1.3 var(--body); color: var(--ink); background: none; border: 0; border-radius: 8px; padding: 7px 8px; cursor: pointer; }
+.bcat button:hover { background: var(--tint); }
+.bcat button[aria-current="true"] { background: var(--ink); color: var(--paper); }
+#choose { display: grid; gap: 18px; }
+.choose-cat h3 { display: flex; align-items: center; gap: 7px; font: 700 0.78rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin: 0 0 8px; }
+.choose-cat h3 svg { width: 18px; height: 18px; }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 1px 0 rgba(44,24,16,.04), 0 12px 32px -18px rgba(44,24,16,.25); overflow: hidden; }
+.head { display: flex; gap: 16px; align-items: flex-start; padding: 24px 24px 20px; border-bottom: 1px solid var(--line); }
+.icon { flex: none; width: 56px; height: 56px; border-radius: 14px; background: var(--tint); color: var(--accent); display: grid; place-items: center; }
+.icon svg { width: 30px; height: 30px; }
+.head-text { min-width: 0; flex: 1; }
+.head h2 { font: 600 clamp(1.5rem, 4vw, 2.1rem)/1.15 var(--display); margin: 0; text-wrap: balance; letter-spacing: -0.01em; }
+.desc { margin: 6px 0 12px; color: var(--ink-soft); max-width: 60ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.pill { font: 600 0.8rem var(--body); background: var(--tint); color: var(--accent-deep); border-radius: 999px; padding: 4px 11px; font-variant-numeric: tabular-nums; }
+.addlist { margin-top: 14px; }
+
+.body { display: grid; gap: 28px; padding: 24px; }
+@media (min-width: 780px) { .body { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; } }
+.label { font: 700 0.78rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin: 0 0 10px; }
+.hint { font: 400 0.8rem var(--body); text-transform: none; letter-spacing: 0; color: var(--done); margin-left: 6px; }
+.groups { display: grid; gap: 18px; }
+.group h4 { font: 600 1rem var(--display); margin: 0 0 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.markall { font: 600 0.78rem var(--body); color: var(--accent-deep); background: var(--tint); border: 0; border-radius: 999px; padding: 3px 10px; cursor: pointer; white-space: nowrap; text-transform: none; letter-spacing: 0; }
+.markall.done { background: var(--line); color: var(--ink-soft); }
+.cat h3 .markall { margin-left: auto; }
+.cat h3 { align-items: center; gap: 8px; }
+.cat.alldone h3 { color: var(--done); }
+.group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.ing { display: grid; grid-template-columns: 14px minmax(0,1fr); gap: 8px; align-items: baseline; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 4px 6px; margin-inline: -6px; border-radius: 6px; cursor: pointer; }
+.ing::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); transform: translateY(-2px); justify-self: center; }
+.ing[aria-pressed="true"] { color: var(--done); text-decoration: line-through; }
+.ing[aria-pressed="true"]::before { background: var(--line); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.step { display: grid; grid-template-columns: 34px minmax(0,1fr); gap: 12px; align-items: start; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 10px 8px; margin-inline: -8px; border-radius: 10px; cursor: pointer; }
+.step .num { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--paper); font: 700 0.9rem var(--body); font-variant-numeric: tabular-nums; }
+.step .sub { display: block; font-weight: 700; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent-deep); margin-bottom: 2px; }
+.step .timer { display: inline-block; margin-top: 6px; font: 600 0.8rem var(--body); color: var(--accent-deep); background: var(--tint); border-radius: 999px; padding: 2px 10px; }
+.step[aria-pressed="true"] { color: var(--done); }
+.step[aria-pressed="true"] .num { background: var(--line); color: var(--ink-soft); }
+.step[aria-pressed="true"] .timer, .step[aria-pressed="true"] .sub { color: var(--done); }
+.notes { margin: 0 24px 24px; background: var(--tint); border-radius: 12px; padding: 18px 20px; }
+.notes ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+.notes li::marker { color: var(--accent); }
+.source { margin: 12px 0 0; font-size: 0.88rem; color: var(--ink-soft); font-style: italic; }
+
+/* Shopping */
+.shop { display: grid; gap: 18px; }
+.panel { background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.panel-head h2 { font: 600 1.35rem var(--display); margin: 0; }
+.panel-head p { margin: 0; color: var(--ink-soft); font-size: 0.9rem; }
+.choose { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr)); gap: 8px; }
+.choose button { display: flex; gap: 10px; align-items: center; text-align: left; font: inherit; color: inherit; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.choose .box { flex: none; width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--line); background: var(--paper); display: grid; place-items: center; color: var(--paper); }
+.choose .box svg { width: 14px; height: 14px; opacity: 0; }
+.choose button[aria-pressed="true"] { background: var(--tint); border-color: var(--accent); }
+.choose button[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); }
+.choose button[aria-pressed="true"] .box svg { opacity: 1; }
+.choose .t { font-weight: 600; line-height: 1.25; }
+.choose .s { display: block; font-size: 0.8rem; color: var(--ink-soft); font-weight: 400; }
+.list-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.cats { display: grid; gap: 22px; }
+@media (min-width: 780px) { .cats { grid-template-columns: 1fr 1fr; gap: 22px 36px; } }
+.cat h3 { font: 700 0.78rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin: 0 0 6px; padding-bottom: 6px; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; }
+.cat h3 span { color: var(--done); font-variant-numeric: tabular-nums; }
+.cat ul { list-style: none; margin: 0; padding: 0; }
+.item { display: grid; grid-template-columns: 22px minmax(0,1fr) auto; gap: 10px; align-items: start; width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: 8px 4px; border-radius: 8px; cursor: pointer; }
+.item .box { width: 20px; height: 20px; margin-top: 2px; border-radius: 5px; border: 2px solid var(--line); display: grid; place-items: center; color: var(--paper); }
+.item .box svg { width: 13px; height: 13px; opacity: 0; }
+.item .name { font-weight: 600; display: block; }
+.item .from { font-size: 0.8rem; color: var(--ink-soft); display: block; }
+.item .amt { font-weight: 600; color: var(--accent-deep); font-variant-numeric: tabular-nums; white-space: nowrap; text-align: right; }
+.item[aria-pressed="true"] .name, .item[aria-pressed="true"] .amt { color: var(--done); text-decoration: line-through; }
+.item[aria-pressed="true"] .box { background: var(--done); border-color: var(--done); }
+.item[aria-pressed="true"] .box svg { opacity: 1; }
+.empty { color: var(--ink-soft); margin: 0; }
+.copyfail { width: 100%; min-height: 160px; font: 0.9rem/1.5 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
+.toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); font-weight: 600; padding: 10px 18px; border-radius: 999px; z-index: 20; }
+
+/* Slack + reminder */
+.subpanel { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; }
+.dest { display: grid; gap: 8px; }
+.dest-now { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.linkbtn { font: 600 0.9rem var(--body); color: var(--accent-deep); background: none; border: 0; padding: 2px 0; text-decoration: underline; cursor: pointer; }
+.dest-pick { display: grid; gap: 8px; background: var(--cream); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.row > input { flex: 1 1 180px; min-width: 0; }
+.txt { font: 400 1rem var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; }
+.txt:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.dest-results { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.dest-results button { width: 100%; text-align: left; font: 600 0.95rem var(--body); color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.dest-results button small { color: var(--ink-soft); font-weight: 400; margin-left: 6px; }
+.primary { font: 700 0.95rem var(--body); color: var(--paper); background: var(--accent); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; }
+.primary:disabled { opacity: .5; cursor: default; }
+.status { margin: 0; font-size: 0.9rem; color: var(--ink-soft); }
+.status.err { color: var(--error); }
+.status.ok { color: var(--ok); }
+.status a { color: inherit; }
+.formgrid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+.field { display: grid; gap: 6px; min-width: 0; }
+.field > label, .field > .flabel { font: 700 0.75rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.remgroups { display: grid; gap: 12px; }
+.remgroup h4 { font: 600 0.95rem var(--display); margin: 0 0 6px; }
+.chip { display: inline-flex; align-items: center; gap: 2px; background: var(--tint); color: var(--accent-deep); font-weight: 600; border-radius: 999px; padding: 4px 4px 4px 12px; }
+.chip button { border: 0; background: none; color: var(--accent-deep); font-size: 1.1rem; line-height: 1; padding: 2px 8px; cursor: pointer; border-radius: 999px; }
+.summary { margin: 0 0 14px; font-size: 1rem; }
+.onoff { font: 700 0.75rem var(--body); text-transform: uppercase; letter-spacing: .08em; border-radius: 999px; padding: 3px 10px; background: var(--line); color: var(--ink-soft); }
+.onoff.on { background: var(--ok); color: var(--paper); }
+.check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: rgba(246, 238, 227, 0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.nav-inner { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.nav button.arrow { font: 600 0.95rem var(--body); color: var(--paper); background: var(--ink); border: 0; border-radius: 999px; padding: 10px 18px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.nav button.arrow svg { width: 18px; height: 18px; }
+.dots { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; min-width: 0; }
+.dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; }
+.dots button[aria-current="true"] { background: var(--accent); transform: scale(1.25); }
+.count { display: none; font: 600 0.9rem var(--body); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+@media (max-width: 460px) {
+  .dots { display: none; }
+  .count { display: block; }
+  .nav button.arrow .lbl { display: none; }
+  .nav button.arrow { padding: 10px 14px; }
+  .head, .body { padding: 20px 18px; }
+  .notes { margin: 0 18px 18px; }
+  .panel { padding: 16px; }
+}
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .card { animation: in .28s ease-out; }
+  @keyframes in { from { opacity: .4; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+}
+</style>
+
+<div class="wrap" id="wrap">
+  <div class="top">
+    <div class="brand">
+      <h1>Recipe Flipbook</h1>
+      <p id="sub"></p>
+    </div>
+    <button class="pillbtn wake" id="wake" type="button" aria-pressed="false" hidden><span class="dot"></span><span id="wakeLbl">Keep screen on</span></button>
+  </div>
+
+  <div class="controls">
+    <div class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="M21 21l-6-6"/></svg>
+      <input id="q" type="search" placeholder="Search recipes or ingredients (e.g. chicken thighs, ghee)" autocomplete="off" aria-label="Search recipes">
+      <button class="clear" id="qclear" type="button" aria-label="Clear search" hidden>×</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" id="tabRecipes" aria-selected="true">Recipes</button>
+      <button type="button" role="tab" id="tabShop" aria-selected="false">Shopping list <span class="badge" id="shopBadge" hidden>0</span></button>
+    </div>
+  </div>
+
+  <div class="results" id="results" hidden></div>
+
+  <div id="viewRecipes">
+    <nav class="browse" id="browse" aria-label="Recipes by category"></nav>
+    <article class="card" id="card" aria-live="polite"></article>
+  </div>
+
+  <div id="viewShop" class="shop" hidden>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>1. Pick recipes</h2>
+        <p id="pickCount"></p>
+      </div>
+      <div id="choose"></div>
+    </section>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>2. Your list</h2>
+        <div class="list-actions">
+          <button class="pillbtn" type="button" id="copyList"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copy list</button>
+          <button class="pillbtn" type="button" id="slackOpen" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12l16-8-6 16-2-6-8-2z"/></svg>Send to Slack</button>
+          <button class="pillbtn" type="button" id="clearList">Clear all</button>
+        </div>
+      </div>
+      <div class="subpanel" id="slackBox" hidden style="margin:0 0 14px;border-top:0;padding-top:0">
+        <div class="dest" id="slackDest"></div>
+        <div class="row"><button class="primary" type="button" id="slackSend">Send list to Slack</button></div>
+        <p class="status" id="slackStatus" role="status"></p>
+      </div>
+      <p class="empty" style="margin-bottom:12px;font-size:.9rem">Tap an item to cross it off once it's in the cart or you already have it. Copy and Slack skip crossed-off items.</p>
+      <div id="shopList"></div>
+    </section>
+    <section class="panel" id="remPanel">
+      <div class="panel-head">
+        <h2>Household reminder</h2>
+        <span class="onoff" id="remOnOff">Off</span>
+      </div>
+      <p class="summary" id="remSummary">Loading reminder settings…</p>
+      <div id="remForm" hidden>
+        <div class="field" style="margin-bottom:14px">
+          <span class="flabel">Items to remind you about</span>
+          <div class="chips" id="remItems"></div>
+          <form class="row" id="remAddForm" style="margin-top:6px"><input class="txt" id="remAdd" type="text" placeholder="Add an item (e.g. trash bags)" autocomplete="off" aria-label="New item"><select class="txt" id="remGroup" aria-label="Category"><option value="">Auto category</option><option>Baby</option><option>Pet</option><option>Paper Goods</option><option>Cleaning</option><option>Other</option></select><button class="pillbtn" type="submit">Add</button></form>
+        </div>
+        <div class="formgrid">
+          <div class="field"><label for="remRepeat">Repeat</label><select class="txt" id="remRepeat"><option value="monthly">Every month</option><option value="weekly">Every week</option></select></div>
+          <div class="field"><label for="remDay">On</label><select class="txt" id="remDay"></select></div>
+          <div class="field"><label for="remTime">Around</label><input class="txt" id="remTime" type="time" value="09:00"></div>
+        </div>
+        <div class="field" style="margin-top:14px"><span class="flabel">Send to (Slack)</span><div class="dest" id="remDest"></div></div>
+        <div class="row" style="margin-top:14px;justify-content:space-between">
+          <label class="check"><input type="checkbox" id="remEnabled"> Reminder on</label>
+          <div class="row">
+            <button class="pillbtn" type="button" id="remTest">Send a test now</button>
+            <button class="primary" type="button" id="remSave">Save changes</button>
+          </div>
+        </div>
+        <p class="status" id="remStatus" role="status" style="margin-top:10px"></p>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="nav" id="nav">
+  <div class="nav-inner">
+    <button class="arrow" id="prev" type="button" aria-label="Previous recipe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg><span class="lbl">Previous</span></button>
+    <div class="dots" id="dots"></div>
+    <div class="count" id="count"></div>
+    <button class="arrow" id="next" type="button" aria-label="Next recipe"><span class="lbl">Next</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+  </div>
+</div>
+
+<script>
+const ICONS = {
+  burger: '<path d="M4 15h16a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><path d="M12 4c3.78 0 6.86 2.23 7 5.5a.5.5 0 0 1-.5.5h-13a.5.5 0 0 1-.5-.5C5.14 6.23 8.22 4 12 4z"/><path d="M4 12.5c1.3 0 1.3-1 2.67-1s1.33 1 2.66 1 1.34-1 2.67-1 1.33 1 2.67 1 1.33-1 2.66-1S18.7 12.5 20 12.5"/>',
+  fish: '<path d="M16.7 7.4A7 7 0 0 0 15 12c0 1.75.64 3.35 1.7 4.57"/><path d="M2 9.5c7.7 8.65 14.75 10.27 20 2.5-5.25-7.76-12.3-6.14-20 2.5"/><path d="M18 11v.01"/><path d="M11.5 10.5c-.67 1-.67 2 0 3"/>',
+  bowl: '<path d="M4 11h16a1 1 0 0 1 1 1c0 3.87-3.6 7-9 7s-9-3.13-9-7a1 1 0 0 1 1-1z"/><path d="M9 19v1h6v-1"/><path d="M8 4c-.6.8-.6 1.6 0 2.4S8.6 8 8 8.8"/><path d="M12 3c-.6.8-.6 1.6 0 2.4s.6 1.6 0 2.4"/><path d="M16 4c-.6.8-.6 1.6 0 2.4s.6 1.6 0 2.4"/>',
+  pot: '<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h2"/><path d="M20 10h2"/><path d="M10 7h4"/><path d="M12 7V5"/>',
+  pasta: '<path d="M4 11h16a1 1 0 0 1 1 1c0 3.87-3.6 7-9 7s-9-3.13-9-7a1 1 0 0 1 1-1z"/><path d="M7 11c0-3 1.5-5 3-6"/><path d="M11 11c0-3 1-5.5 2.5-7"/><path d="M15 11c0-2.5.8-4.5 2-6"/>',
+  steak: '<path d="M7.5 5.5c4.5-2.2 13 -.5 12.5 6-.4 4.6-4.4 7.5-9.3 7.5C6.8 19 4 17.2 4 14.6c0-1.8 1-2.8 2.1-3.9 1.4-1.4-.7-3.4 1.4-5.2z"/><circle cx="14" cy="11.5" r="2"/>',
+  wing: '<path d="M13 4c4 0 7 3 7 6.5S17 17 13 17c-1.2 0-2-.3-2.8-.8L7.5 19"/><path d="M13 4c-3 0-5.5 2.8-5.5 6.5 0 1.6.5 3 1.3 4.2"/><path d="M7.5 19a1.6 1.6 0 1 1-2.3-2.2 1.6 1.6 0 1 1 2.2-2.3"/>'
+};
+const CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg>';
+
+/* Shopping categories, in store-walk order */
+const CATS = [
+  ["produce", "Produce"], ["meat", "Meat & Seafood"], ["dairy", "Dairy & Eggs"], ["bakery", "Bread & Bakery"],
+  ["grains", "Rice & Pasta"], ["canned", "Canned & Jarred"], ["broth", "Broth & Stock"], ["sauces", "Sauces & Condiments"],
+  ["oils", "Oils & Fats"], ["baking", "Baking"], ["spices", "Spices & Seasonings"], ["alcohol", "Wine"], ["household", "Household"]
+];
+
+/* Ingredient format: [display text, category, shopping item, amount]  — or [text, [[cat, item, amount], ...]] when a line needs two items.
+   Amount is "number unit" (e.g. "2 lb", "0.5 tsp", "3" for a count). Empty amount = to taste / unmeasured. Category "skip" = not bought (water). */
+const RECIPES = [
+{
+  id: "burgers", icon: "burger", title: "Homemade Beef Burgers",
+  desc: "Juicy patties bound with egg, breadcrumbs, and Worcestershire.",
+  serves: 5, time: "30 min",
+  groups: [
+    ["Patties", [
+      ["2 lbs ground beef (80/20 blend)", "meat", "Ground beef (80/20)", "2 lb"],
+      ["1 large egg", "dairy", "Eggs", "1"],
+      ["¼ cup plain breadcrumbs", "baking", "Plain breadcrumbs", "0.25 cup"],
+      ["1 tbsp Worcestershire sauce", "sauces", "Worcestershire sauce", "1 tbsp"]]],
+    ["Seasoning", [
+      ["½ tsp garlic powder", "spices", "Garlic powder", "0.5 tsp"],
+      ["½ tsp onion powder", "spices", "Onion powder", "0.5 tsp"],
+      ["1 tsp kosher salt", "spices", "Kosher salt", "1 tsp"],
+      ["½ tsp black pepper", "spices", "Black pepper", "0.5 tsp"]]],
+    ["To serve", [
+      ["5 burger buns", "bakery", "Burger buns", "5"],
+      ["Optional: cheese slices, lettuce, tomato, pickles, onion", "produce", "Burger toppings (optional)", ""]]]
+  ],
+  steps: [
+    "In a large bowl, gently combine ground beef, egg, breadcrumbs, Worcestershire sauce, garlic powder, onion powder, salt, and pepper. Don't overmix or the patties will be tough.",
+    "Divide the mixture into 5 equal portions and shape each into a patty about ¾ inch thick.",
+    "Press a shallow dimple in the center of each patty with your thumb. This keeps them from puffing up as they cook.",
+    ["Refrigerate the patties, covered, for at least 20 minutes to help them hold together.", "20 min"],
+    "Heat a cast-iron skillet or grill over medium-high heat until very hot, then lightly oil the surface.",
+    ["Cook about 4 minutes per side for medium, or until the inside reaches 160°F. Don't press them down; that squeezes out the juices.", "4 min per side"],
+    "Add a slice of cheese in the last 1–2 minutes if you like, and cover to melt.",
+    "Toast the buns cut-side down on the grill or skillet until golden.",
+    "Assemble with your toppings and serve right away."
+  ],
+  notes: ["The formula: 2 lbs beef + 1 egg + ¼ cup breadcrumbs + 1 tbsp Worcestershire, for 5 burgers. This is the tested version.", "80/20 beef is the sweet spot for flavor and juiciness.", "The dimple keeps patties flat instead of domed.", "Don't press down while cooking."],
+  source: "Cole's recipe"
+},
+{
+  id: "trout", icon: "fish", title: "Blackened Cajun Trout with Rice & Green Beans",
+  desc: "Cast-iron blackened trout with buttery green beans over rice.",
+  serves: 2, time: "20 min",
+  groups: [
+    ["Trout & Seasoning", [
+      ["2 trout fillets", "meat", "Trout fillets", "2"],
+      ["2 tbsp melted butter (for trout)", "dairy", "Butter", "2 tbsp"],
+      ["2 tsp paprika", "spices", "Paprika", "2 tsp"],
+      ["1 tsp garlic powder", "spices", "Garlic powder", "1 tsp"],
+      ["1 tsp onion powder", "spices", "Onion powder", "1 tsp"],
+      ["½ tsp dried thyme", "spices", "Dried thyme", "0.5 tsp"],
+      ["½ tsp dried oregano", "spices", "Dried oregano", "0.5 tsp"],
+      ["½ tsp cayenne pepper (to taste)", "spices", "Cayenne pepper", "0.5 tsp"],
+      ["1 tsp salt", "spices", "Salt", "1 tsp"],
+      ["½ tsp black pepper", "spices", "Black pepper", "0.5 tsp"],
+      ["2 lemon wedges", "produce", "Lemons", "2 wedge"]]],
+    ["Rice", [["1 cup rice (dry)", "grains", "White rice", "1 cup"]]],
+    ["Green Beans", [
+      ["2 cups green beans, trimmed", "produce", "Green beans", "2 cup"],
+      ["½ cup water", "skip"],
+      ["½ tbsp butter", "dairy", "Butter", "0.5 tbsp"],
+      ["Pinch of salt", "spices", "Salt", ""]]]
+  ],
+  steps: [
+    "Mix the paprika, garlic powder, onion powder, thyme, oregano, cayenne, salt, and pepper in a small bowl for the Cajun seasoning.",
+    "Cook the rice according to package directions and keep it warm.",
+    "Add the green beans and water to a pan, cover, and cook on high until the water boils off.",
+    "Remove the lid, lower the heat to medium-low (around 6), add the butter and salt, and cook until the green beans are tender.",
+    "Heat a cast iron skillet on medium-high until just smoking.",
+    "Brush the trout with melted butter and coat both sides generously with the Cajun seasoning.",
+    ["Place the fish skin-side down in the dry hot pan and cook undisturbed until a dark crust forms. Don't flip early.", "2–3 min"],
+    ["Flip and cook until flaky. Finish with lemon and an optional pat of butter.", "1–2 min"]
+  ],
+  notes: ["Dark crust = flavor. Don't flip too early.", "Green beans cook covered until the water boils off, then finish uncovered with butter at level 6.", "Trout cooks fast, so don't overcook it."],
+  source: "Cole's recipe"
+},
+{
+  id: "chicken-rice-beans", icon: "bowl", title: "Chicken, Rice & Beans",
+  desc: "Ghee-seared chicken thighs steamed in bouillon broth, over rice and beans.",
+  serves: 4, time: null,
+  groups: [
+    ["Rice & Beans", [
+      ["¾ cup rice", "grains", "White rice", "0.75 cup"],
+      ["1¼ cups water (for rice)", "skip"],
+      ["1 can beans, drained", "canned", "Canned beans", "1 can"]]],
+    ["Chicken", [
+      ["2 packs chicken thighs", "meat", "Chicken thighs", "2 pack"],
+      ["1 tbsp seasoning mix", "spices", "Seasoning mix", "1 tbsp"],
+      ["1 tsp garlic powder", "spices", "Garlic powder", "1 tsp"]]],
+    ["Pan & Liquid", [
+      ["1½ tbsp ghee", "oils", "Ghee", "1.5 tbsp"],
+      ["1 big tbsp bouillon", "broth", "Chicken bouillon", "1 tbsp"],
+      ["½ cup chicken broth", "broth", "Chicken broth", "0.5 cup"],
+      ["¼ cup water (if needed)", "skip"]]]
+  ],
+  steps: [
+    ["Bring the water to a boil. Add the rice, reduce the heat to low, and cook.", "18 min"],
+    "Turn off the heat and mix in the beans. Drain all the liquid from the can first.",
+    "Generously coat the chicken thighs with the seasoning mix and garlic powder.",
+    "Melt the ghee in a cast iron pan preheated to medium-high (6–7 on the dial).",
+    ["Add the chicken skin-side down and cook until it starts to brown.", "7–10 min"],
+    "Flip the chicken. Mix the bouillon into the broth until no chunks remain, then pour it in. The liquid should reach about halfway up the chicken; add up to ¼ cup water if needed.",
+    ["Set a large stainless steel pan on top of the cast iron as a lid. Check every 2–3 minutes that the chicken isn't burning or sticking.", "10 min"],
+    "Remove the top pan and unstick the chicken. Let it sit on the same side until browned, then flip every 2 minutes until fully cooked.",
+    "Plate the rice and beans with the chicken on top."
+  ],
+  notes: ["It won't brown as crisp as arroz con pollo. Some color is fine.", "Drain the beans thoroughly before mixing them into the rice."],
+  source: "Cole's recipe (shared June 26)"
+},
+{
+  id: "korean-beef", icon: "bowl", title: "Korean Beef Bowl",
+  desc: "Sweet-spicy gochujang ground beef with spring onions over rice.",
+  serves: 6, time: "20 min",
+  groups: [
+    ["Protein & Carbs", [
+      ["2 lbs ground beef", "meat", "Ground beef", "2 lb"],
+      ["3 cups cooked white rice", "grains", "White rice", "3 cup cooked"]]],
+    ["Aromatics", [
+      ["6 cloves garlic, minced", "produce", "Garlic", "6 clove"],
+      ["1½ large sweet onions, small diced", "produce", "Sweet onions", "1.5"],
+      ["1 tsp fresh ginger, minced", "produce", "Fresh ginger", "1 tsp"],
+      ["10 spring onions, thin sliced", "produce", "Spring onions", "10"],
+      ["3 red chillies, thin sliced", "produce", "Red chillies", "3"]]],
+    ["Sauce", [
+      ["6 tbsp light soy sauce", "sauces", "Light soy sauce", "6 tbsp"],
+      ["3 tbsp brown sugar", "baking", "Brown sugar", "3 tbsp"],
+      ["3 tbsp mirin", "sauces", "Mirin", "3 tbsp"],
+      ["3 tbsp gochujang", "sauces", "Gochujang", "3 tbsp"],
+      ["1 tbsp sesame oil", "oils", "Sesame oil", "1 tbsp"]]],
+    ["Cooking & Garnish", [
+      ["6 tbsp vegetable oil", "oils", "Vegetable oil", "6 tbsp"],
+      ["Salt to taste", "spices", "Salt", ""],
+      ["¾ tsp black pepper", "spices", "Black pepper", "0.75 tsp"],
+      ["3 tbsp toasted sesame seeds", "spices", "Toasted sesame seeds", "3 tbsp"],
+      ["Fried egg (optional)", "dairy", "Eggs", ""]]]
+  ],
+  steps: [
+    "Whisk together the soy sauce, brown sugar, mirin, gochujang, and sesame oil until the sugar and gochujang dissolve. Set aside.",
+    "Chop the garlic, dice the onion, and slice the spring onions and chillies.",
+    "Heat the oil in a large skillet over medium-high heat. Add the onion and stir fry until slightly tender, then add the garlic and ginger for a few seconds.",
+    ["Add the ground beef and stir fry until almost no longer pink.", "3–4 min"],
+    "Pour the sauce over the beef and toss quickly to combine evenly.",
+    ["Add the red chillies and spring onions and stir fry a little longer.", "1 min"],
+    "Turn off the heat and sprinkle with sesame seeds.",
+    "Serve right away over hot rice, topped with extra sesame seeds and green onions. Add a fried egg if you like."
+  ],
+  notes: ["Mirin substitute: dry sherry, sweet marsala, or Shaoxing wine. No alcohol: a splash of rice vinegar plus a dash of sugar.", "Gochujang substitute: Sriracha in a pinch, or a paste of 1 tbsp paprika/cayenne, ½ tsp light soy sauce, and 1 tsp honey.", "Keeps 2–3 days in the fridge; reheat until piping hot.", "Cook the beef in batches if needed so the pan isn't crowded."],
+  source: "Khin's Kitchen, scaled 3.2× (10 oz → 2 lbs beef)"
+},
+{
+  id: "etouffee", icon: "fish", title: "Crawfish Étouffée",
+  desc: "Crawfish tails and fat smothered in a buttery trinity gravy with cream of mushroom, over rice.",
+  serves: 6, time: "1 hr",
+  groups: [
+    ["Protein & Carbs", [
+      ["2 lbs crawfish tails & fat", "meat", "Crawfish tails", "2 lb"],
+      ["Cooked white rice, for serving", "grains", "White rice", ""]]],
+    ["Vegetables", [
+      ["1 stick butter or margarine", "dairy", "Butter", "1 stick"],
+      ["2 large onions, chopped", "produce", "Onions", "2"],
+      ["2 stalks celery, chopped", "produce", "Celery", "2 stalk"],
+      ["2 cloves garlic, minced", "produce", "Garlic", "2 clove"],
+      ["1 medium bell pepper, chopped", "produce", "Bell pepper", "1"]]],
+    ["Seasonings", [
+      ["Salt to taste", "spices", "Salt", ""],
+      ["½ tsp black pepper", "spices", "Black pepper", "0.5 tsp"],
+      ["½ tsp red pepper", "spices", "Cayenne pepper", "0.5 tsp"],
+      ["Tabasco sauce to taste", "sauces", "Tabasco sauce", ""]]],
+    ["Gravy", [
+      ["6 tbsp flour", "baking", "All-purpose flour", "6 tbsp"],
+      ["2½ cups water", "skip"],
+      ["6 chicken bouillon cubes", "broth", "Chicken bouillon cubes", "6 cube"],
+      ["1 can cream of mushroom soup", "canned", "Cream of mushroom soup", "1 can"]]],
+    ["Garnish", [
+      ["Green onion tops, chopped", "produce", "Spring onions", ""],
+      ["Parsley, chopped (optional)", "produce", "Fresh parsley", ""]]]
+  ],
+  steps: [
+    "Melt the butter in a heavy large skillet.",
+    ["Sauté the onions, celery, garlic, and bell pepper in the butter.", "30 min"],
+    "Add the salt, black pepper, red pepper, and Tabasco to taste, then the crawfish tails and fat.",
+    ["Sauté for a minute, then stir in the flour.", "1 min"],
+    ["Keep sautéing.", "3 min"],
+    "Add the water, chicken bouillon, cream of mushroom soup, green onions, and parsley.",
+    ["Simmer.", "10–15 min"],
+    "Serve over rice."
+  ],
+  notes: ["Étouffée means \"smothered\" in French.", "Keep the crawfish fat — it's where the flavor is."],
+  source: "Handwritten recipe card"
+},
+{
+  id: "arroz-con-pollo", icon: "pot", title: "Arroz con Pollo",
+  desc: "Yellow rice with chicken thighs, broccoli, and mushrooms, finished in the oven.",
+  serves: 4, time: null, extra: "425°F oven",
+  groups: [
+    ["Protein", [["1 packet boneless skinless chicken thighs (usually 4–5 thighs)", "meat", "Chicken thighs", "1 pack"]]],
+    ["Rice", [["1 packet Publix yellow rice (saffron brand)", "grains", "Publix yellow rice (saffron)", "1 packet"]]],
+    ["Vegetables", [
+      ["Broccoli florets", "produce", "Broccoli", ""],
+      ["Mushrooms, sliced", "produce", "Mushrooms", ""]]],
+    ["Aromatics", [["Garlic, minced", "produce", "Garlic", ""]]],
+    ["Seasonings", [
+      ["Salt", "spices", "Salt", ""],
+      ["Garlic powder", "spices", "Garlic powder", ""],
+      ["Sazon seasoning (if available)", "spices", "Sazon seasoning", ""]]],
+    ["Oil & Broth", [
+      ["Ghee", "oils", "Ghee", ""],
+      ["1 cup chicken broth mixed with chicken bouillon", [["broth", "Chicken broth", "1 cup"], ["broth", "Chicken bouillon", ""]]]]]
+  ],
+  steps: [
+    "Preheat the oven to 425°F.",
+    "Cook the rice according to package directions.",
+    "Season the chicken thighs with salt, garlic powder, and sazon (if available).",
+    ["Heat a large pot on medium-high and brown the chicken in ghee, uncovered.", "5–7 min per side"],
+    "Turn off the heat. Add the broth mixed with bouillon, plus the broccoli and mushrooms.",
+    ["Put the lid on and bake until the chicken is cooked through.", "20–25 min"]
+  ],
+  notes: ["One-pot comfort meal.", "Always use ghee, not olive oil.", "Mix the bouillon into the broth before adding it."],
+  source: "Cole's recipe (original oven method)"
+},
+{
+  id: "marry-me", icon: "pasta", title: "Marry Me Chicken Pasta",
+  desc: "Seared chicken thighs and farfalle in a creamy sun-dried tomato Parmesan sauce.",
+  serves: 8, time: "45 min",
+  groups: [
+    ["Chicken", [
+      ["6 boneless skinless chicken thighs (about 1 lb)", "meat", "Chicken thighs", "6"],
+      ["1½ tbsp smoked sweet paprika", "spices", "Smoked sweet paprika", "1.5 tbsp"],
+      ["2 tbsp Italian seasoning (for chicken)", "spices", "Italian seasoning", "2 tbsp"],
+      ["1½ tsp salt", "spices", "Salt", "1.5 tsp"],
+      ["½ tsp black pepper", "spices", "Black pepper", "0.5 tsp"],
+      ["2 tbsp sun-dried tomato oil", "canned", "Sun-dried tomatoes in oil", ""]]],
+    ["Pasta", [["24 oz farfalle pasta", "grains", "Farfalle pasta", "24 oz"]]],
+    ["Aromatics & Base", [
+      ["4 tbsp butter", "dairy", "Butter", "4 tbsp"],
+      ["4 tbsp dried shallots", "spices", "Dried shallots", "4 tbsp"],
+      ["4 tbsp minced garlic", "produce", "Garlic", "4 tbsp minced"],
+      ["2 tbsp minced onion", "spices", "Minced onion", "2 tbsp"],
+      ["4 tbsp tomato paste", "canned", "Tomato paste", "4 tbsp"]]],
+    ["Sauce", [
+      ["6 tbsp all-purpose flour (or gluten-free)", "baking", "All-purpose flour", "6 tbsp"],
+      ["4 cups chicken broth", "broth", "Chicken broth", "4 cup"],
+      ["2 cups heavy cream", "dairy", "Heavy cream", "2 cup"]]],
+    ["Add-ins", [
+      ["½ cup diced sun-dried tomatoes", "canned", "Sun-dried tomatoes in oil", "0.5 cup"],
+      ["2 cups fresh spinach, diced", "produce", "Fresh spinach", "2 cup"]]],
+    ["Cheese & Sauce Seasoning", [
+      ["2 cups shredded Parmesan cheese", "dairy", "Shredded Parmesan", "2 cup"],
+      ["2 tbsp Italian seasoning (for sauce)", "spices", "Italian seasoning", "2 tbsp"],
+      ["1 tsp smoked sweet paprika (for sauce)", "spices", "Smoked sweet paprika", "1 tsp"],
+      ["1 tsp salt (for sauce)", "spices", "Salt", "1 tsp"]]],
+    ["Garnish", [["¼ cup fresh basil, chopped", "produce", "Fresh basil", "0.25 cup"]]]
+  ],
+  steps: [
+    "Wash the chicken thighs and pat dry. Coat with 1½ tbsp paprika, 2 tbsp Italian seasoning, 1½ tsp salt, and the pepper.",
+    ["Heat 2 tbsp sun-dried tomato oil in a large skillet over medium heat. Sear the chicken until golden.", "3 min per side"],
+    ["Reduce the heat to medium-low, cover, and cook until the chicken reaches 165°F inside.", "6–10 min"],
+    "Meanwhile, boil the pasta according to package directions until al dente. Drain and set aside.",
+    ["Set the chicken aside to cool. In the same skillet, melt 4 tbsp butter and sauté the shallots, garlic, onion, sun-dried tomatoes, and 4 tbsp tomato paste with 2 tbsp Italian seasoning, 1 tsp paprika, and 1 tsp salt until fragrant. Stir in 6 tbsp flour.", "2 min"],
+    ["Add 4 cups broth, 2 cups cream, and the spinach. Simmer gently until the sauce thickens and the spinach wilts, then stir in 2 cups Parmesan until smooth.", "4–5 min"],
+    "Dice the cooled chicken into bite-sized pieces. Gently stir the chicken and pasta into the sauce until coated.",
+    "Garnish with ¼ cup fresh basil and serve."
+  ],
+  notes: ["Cook the pasta to al dente only, or it breaks apart when stirred in.", "Keep the sauce at a gentle simmer, never boiling, so it doesn't separate.", "Use a meat thermometer for the chicken."],
+  source: "Golden Grace Kitchen, scaled 2× (3 → 6 thighs)"
+},
+{
+  id: "meatballs", icon: "pot", title: "Calabrian Meatballs",
+  desc: "Pork, veal, and beef meatballs simmered in basil-garlic infused tomato sauce.",
+  serves: 4, time: "2 hr", extra: "About 16 meatballs",
+  groups: [
+    ["Sauce", [
+      ["10 fresh basil leaves", "produce", "Fresh basil", "10 leaf"],
+      ["½ cup extra-virgin olive oil", "oils", "Olive oil", "0.5 cup"],
+      ["2 garlic cloves, peeled and lightly smashed", "produce", "Garlic", "2 clove"],
+      ["1 tsp red-pepper flakes (optional)", "spices", "Red pepper flakes", "1 tsp"],
+      ["2 (28-oz) cans crushed tomatoes", "canned", "Crushed tomatoes (28-oz cans)", "2 can"],
+      ["2 tbsp tomato paste", "canned", "Tomato paste", "2 tbsp"],
+      ["1 tbsp kosher salt", "spices", "Kosher salt", "1 tbsp"],
+      ["1 tsp freshly ground black pepper", "spices", "Black pepper", "1 tsp"]]],
+    ["Meatballs", [
+      ["½ lb ground pork", "meat", "Ground pork", "0.5 lb"],
+      ["½ lb ground veal", "meat", "Ground veal", "0.5 lb"],
+      ["½ lb ground beef (preferably 15% fat)", "meat", "Ground beef (85/15)", "0.5 lb"],
+      ["1 cup finely grated Pecorino Romano, plus more for serving", "dairy", "Pecorino Romano", "1 cup"],
+      ["1 cup seasoned Italian bread crumbs", "baking", "Seasoned Italian breadcrumbs", "1 cup"],
+      ["½ cup whole milk", "dairy", "Whole milk", "0.5 cup"],
+      ["½ cup tomato sauce (reserved from the sauce), cooled", "skip"],
+      ["2 large eggs, beaten", "dairy", "Eggs", "2"],
+      ["1 tbsp chopped fresh parsley (optional)", "produce", "Fresh parsley", "1 tbsp"],
+      ["1 tbsp kosher salt", "spices", "Kosher salt", "1 tbsp"],
+      ["1 tsp freshly ground black pepper", "spices", "Black pepper", "1 tsp"]]]
+  ],
+  steps: [
+    [{ sub: "Infuse the oil", text: "Tear 5 basil leaves in half; save the rest. Warm the torn basil, olive oil, garlic, and red-pepper flakes in a small saucepan over very low heat. Don't let the garlic go past medium brown. Strain the oil and discard the solids." }, "10 min"],
+    { sub: "Build the sauce", text: "In a large pot, combine the crushed tomatoes, tomato paste, salt, and pepper with 2 cups water and the infused oil. Bring to a boil, then drop to a simmer. Take out ½ cup of sauce for the meatballs and let it cool." },
+    { sub: "Simmer", text: "Partially cover the pot and let the sauce simmer undisturbed while you make the meatballs." },
+    { sub: "Form the meatballs", text: "Hand-mix all the meatball ingredients, including the reserved sauce. The mixture will be soft. With wet hands, roll ¼-cup portions into balls about 2¼ inches wide, about 16 total." },
+    { sub: "Add to the sauce", text: "Carefully drop the meatballs into the simmering sauce. If the pot is crowded, shimmy it gently to settle them in an even layer. Don't stir." },
+    [{ sub: "Finish", text: "Partially cover and gently simmer until the meatballs are firm and cooked through (up to 2 hours). Serve with the sauce, the remaining basil chopped on top, and extra Pecorino." }, "1 hr"]
+  ],
+  notes: ["Makes about 16 meatballs and 7 cups of sauce.", "Never stir the meatballs in the sauce; they break apart.", "The infused oil is the soul of the dish. Don't skip it.", "Keep the three-meat mix (pork, veal, beef).", "Use seasoned bread crumbs, not plain."],
+  source: "New York Times, Anna Francese Gass"
+},
+{
+  id: "pot-roast", icon: "pot", title: "Classic Red Wine Pot Roast",
+  desc: "Chuck roast braised low and slow with red wine and rosemary, plus mushrooms, potatoes, and carrots.",
+  serves: 6, time: "About 4½ hr", extra: "Dutch oven · 300°F",
+  groups: [
+    ["Roast", [
+      ["3.5 lb boneless beef chuck roast", "meat", "Beef chuck roast", "3.5 lb"],
+      ["1 tbsp kosher salt (for the roast)", "spices", "Kosher salt", "1 tbsp"],
+      ["1 tsp black pepper, freshly ground", "spices", "Black pepper", "1 tsp"],
+      ["2 tbsp vegetable or avocado oil", "oils", "Vegetable oil", "2 tbsp"]]],
+    ["Vegetables", [
+      ["1 lb cremini (baby bella) mushrooms, quartered (halved if small)", "produce", "Mushrooms", "1 lb"],
+      ["2 large yellow onions, cut into wedges", "produce", "Onions", "2 whole"],
+      ["3 celery stalks, cut into 2-inch pieces", "produce", "Celery", "3 stalk"],
+      ["6 garlic cloves, smashed", "produce", "Garlic", "6 clove"],
+      ["1½ lb Yukon Gold potatoes, halved (quartered if large)", "produce", "Yukon Gold potatoes", "1.5 lb"],
+      ["5 medium carrots, peeled, cut into 2-inch chunks", "produce", "Carrots", "5"]]],
+    ["Braise", [
+      ["2 tbsp ketchup", "sauces", "Ketchup", "2 tbsp"],
+      ["2 tbsp all-purpose flour", "baking", "All-purpose flour", "2 tbsp"],
+      ["1½ cups dry red wine", "alcohol", "Dry red wine", "1.5 cup"],
+      ["2 cups beef stock", "broth", "Beef stock", "2 cup"],
+      ["2 fresh rosemary sprigs, tied with kitchen string (or 1 tsp dried, crumbled)", "produce", "Fresh rosemary", "2 sprig"]]],
+    ["Finish", [
+      ["1 tbsp cold butter (for the gravy)", "dairy", "Butter", "1 tbsp"],
+      ["2 tbsp fresh parsley, chopped", "produce", "Fresh parsley", "2 tbsp"]]]
+  ],
+  steps: [
+    [{ sub: "Season the roast", text: "Season the roast all over with the salt and pepper. Ideally do this the night before and leave it uncovered in the fridge; otherwise let it sit at room temperature before searing." }, "45 min"],
+    { sub: "Preheat", text: "Heat the oven to 300°F with a rack in the lower-middle position." },
+    [{ sub: "Sear", text: "Pat the roast very dry. Heat the oil in the Dutch oven over medium-high until shimmering. Sear 4–5 minutes per side, edges included, until deeply browned. Don't move it early. Transfer to a plate." }, "15 min"],
+    [{ sub: "Brown the mushrooms", text: "Add the mushrooms to the hot pot in a single layer (two batches if needed). Let them brown undisturbed, then stir and cook 2–3 minutes more. Salt only at the end. Move them to the plate with the roast." }, "6 min"],
+    [{ sub: "Soften the aromatics", text: "Lower the heat to medium. Add the onions and celery with a pinch of salt. Cook, stirring, until they start to brown, scraping up the browned bits." }, "6 min"],
+    [{ sub: "Ketchup and flour", text: "Stir in the garlic, ketchup, and flour. Cook until the ketchup darkens slightly and coats the vegetables." }, "2 min"],
+    [{ sub: "Deglaze", text: "Pour in the wine and scrape the bottom of the pot clean. Simmer until reduced by about half." }, "5 min"],
+    { sub: "Build the braise", text: "Add the beef stock and rosemary. Return the roast and its juices, leaving the mushrooms on the plate. The liquid should come about halfway up the meat; add a splash of water if needed. Bring to a simmer on the stove." },
+    [{ sub: "Braise", text: "Cover and move the pot to the oven. Flip the roast once halfway through." }, "2½ hr"],
+    [{ sub: "Add the vegetables", text: "Nestle the potatoes, carrots, and browned mushrooms around the roast, pushing them into the liquid. Add a pinch of salt. Cover and return to the oven until the meat is fork-tender. If it still resists a fork, give it another 30 minutes." }, "1 hr"],
+    [{ sub: "Rest", text: "Move the roast and vegetables to a platter and tent loosely with foil." }, "15 min"],
+    [{ sub: "Make the gravy", text: "Pull out the rosemary bundle and any loose needles. Skim the fat off the liquid. Simmer over medium-high until it lightly coats a spoon. Off the heat, swirl in the butter, then adjust salt and pepper." }, "10 min"],
+    { sub: "Serve", text: "Slice against the grain or pull into large chunks. Spoon the gravy over the meat and vegetables and finish with parsley." }
+  ],
+  notes: ["Rosemary replaces the thyme and bay leaves. Keep it to 2 sprigs; more turns the braise piney.", "Mushrooms go back in for the last hour so they stay meaty.", "Ketchup stands in for tomato paste 1:1 and makes the gravy slightly sweeter.", "Wine: a dry red you'd drink, such as Cabernet, Merlot, or Côtes du Rhône.", "Done when it pulls apart easily, about 195–205°F inside. If it's tough, it needs more time, not more heat.", "Make-ahead: refrigerate in the liquid, lift off the hardened fat, then reheat covered at 300°F."],
+  source: "Classic red wine braise with Cole's swaps: ketchup, mushrooms, rosemary (Oct 2026)"
+},
+{
+  id: "salmon-teriyaki", icon: "fish", title: "Salmon Teriyaki",
+  desc: "Garlic-ginger salmon finished with a honey-soy glaze, with rice and roasted broccoli.",
+  serves: 3, time: null, extra: "Broccoli at 420°F",
+  groups: [
+    ["Salmon", [
+      ["3 salmon fillets (skin on or off)", "meat", "Salmon fillets", "3"],
+      ["½ tsp garlic powder", "spices", "Garlic powder", "0.5 tsp"],
+      ["½ tsp ginger powder", "spices", "Ginger powder", "0.5 tsp"],
+      ["½ tsp salt", "spices", "Salt", "0.5 tsp"],
+      ["1 tbsp oil (for searing)", "oils", "Vegetable oil", "1 tbsp"]]],
+    ["Rice", [
+      ["¾ cup white rice", "grains", "White rice", "0.75 cup"],
+      ["1½ cups water", "skip"]]],
+    ["Teriyaki Sauce", [
+      ["¼ cup soy sauce", "sauces", "Soy sauce", "0.25 cup"],
+      ["3 tbsp honey", "sauces", "Honey", "3 tbsp"],
+      ["2 tsp sesame oil", "oils", "Sesame oil", "2 tsp"],
+      ["1 tsp red pepper flakes", "spices", "Red pepper flakes", "1 tsp"],
+      ["1 tsp garlic powder", "spices", "Garlic powder", "1 tsp"],
+      ["1 tsp ginger powder", "spices", "Ginger powder", "1 tsp"]]],
+    ["Broccoli", [
+      ["1 lb broccoli, cut into florets", "produce", "Broccoli", "1 lb"],
+      ["1½ tbsp olive oil", "oils", "Olive oil", "1.5 tbsp"],
+      ["1 tsp garlic powder", "spices", "Garlic powder", "1 tsp"]]]
+  ],
+  steps: [
+    "Preheat the oven to 420°F for the broccoli.",
+    ["Bring the water to a boil, stir in the rice, cover, and simmer on low until the water is absorbed. Rest covered 5 minutes, then fluff.", "18 min"],
+    ["Toss the broccoli with the olive oil and garlic powder, spread in a single layer on a sheet pan, and roast at 420°F.", "15 min"],
+    "While the broccoli roasts, whisk together the soy sauce, honey, sesame oil, red pepper flakes, garlic powder, and ginger powder. Set aside.",
+    "Pat the salmon dry and season all over with the garlic powder, ginger powder, and salt.",
+    ["Heat the oil in a skillet over medium-high. Add the salmon (skin side down if skin-on) and sauté without moving until golden.", "4 min"],
+    ["Flip and cook until the salmon flakes easily.", "3 min"],
+    ["Lower the heat to medium-low, pour in the teriyaki sauce, and spoon it over the salmon until it bubbles and thickens slightly. Serve over rice with the broccoli and extra sauce from the pan.", "1 min"]
+  ],
+  notes: ["The sauce goes in at the very end so the honey doesn't burn.", "Sauce is tweaked from Cole's eyeballed version: honey up to 3 tbsp; pepper flakes, garlic powder, and ginger powder cut to 1 tsp each. Use 2 tsp pepper flakes for more heat.", "Broccoli amounts (1 lb, 1½ tbsp oil, 1 tsp garlic powder) are estimates; adjust to how you make it."],
+  source: "Cole's recipe (Oct 2026)"
+},
+{
+  id: "lemon-pepper-wings", icon: "wing", title: "Lemon Pepper Wings",
+  desc: "Oven-baked crispy wings tossed in lemon pepper butter, cooked to 200°F for tender meat.",
+  serves: "3–4", time: "About 1 hr 20 min", extra: "Pull at 195–200°F",
+  groups: [
+    ["Protein", [["3 lbs wings, split into flats and drumettes", "meat", "Chicken wings", "3 lb"]]],
+    ["Dry Rub", [
+      ["1 tbsp aluminum-free baking powder (not baking soda)", "baking", "Baking powder (aluminum-free)", "1 tbsp"],
+      ["1½ tsp kosher salt", "spices", "Kosher salt", "1.5 tsp"],
+      ["1 tsp garlic powder", "spices", "Garlic powder", "1 tsp"]]],
+    ["Lemon Pepper Butter", [
+      ["4 tbsp unsalted butter, melted", "dairy", "Butter", "4 tbsp"],
+      ["1½–2 tbsp lemon pepper seasoning (salt-free if you can find it)", "spices", "Lemon pepper seasoning", "2 tbsp"],
+      ["Zest of 1 lemon plus 1 tbsp fresh lemon juice", "produce", "Lemons", "1"],
+      ["1 tsp coarse black pepper", "spices", "Black pepper", "1 tsp"],
+      ["Optional: a pinch of sugar or 1 tsp honey to balance the acid", "sauces", "Honey", ""]]]
+  ],
+  steps: [
+    [{ sub: "Dry the wings", text: "Pat the wings very dry with paper towels. If you have time, let them sit uncovered on a rack in the fridge for 1–4 hours or overnight. This makes the biggest difference in crispiness." }, "1–4 hr optional"],
+    { sub: "Season", text: "Toss the wings with the baking powder, salt, and garlic powder until each piece is evenly and lightly coated." },
+    { sub: "Set up the pan", text: "Line a sheet pan with foil and set a wire rack on top. Spray the rack, then arrange the wings skin-side up with space between them." },
+    [{ sub: "Low bake", text: "Bake on the lower-middle rack at 250°F to render out the fat." }, "30 min"],
+    [{ sub: "High bake", text: "Raise the oven to 425°F and bake until the skin is deep golden and crisp, flipping once about halfway through." }, "40–50 min"],
+    { sub: "Check the temperature", text: "Probe the thickest part of a drumette without touching the bone. Pull at 195–200°F. Flats get there first, so take them off early if needed. If the skin browns too fast before you hit temperature, drop the oven to 400°F." },
+    { sub: "Make the sauce", text: "While the wings finish, whisk the melted butter, lemon pepper, zest, juice, and black pepper together." },
+    { sub: "Toss and serve", text: "Toss the hot wings in the butter right away. Finish with a dusting of dry lemon pepper and more zest for a punchier flavor." }
+  ],
+  notes: ["Wings are safe at 165°F, but they get much more tender at 190–200°F as the connective tissue breaks down.", "Baking powder, not baking soda, is what crisps the skin.", "Use salt-free lemon pepper if you can, since the wings are already salted."],
+  source: "Oven method from your Oct 10 chat (not yet adjusted to your version)"
+},
+{
+  id: "seafood-casserole", icon: "fish", title: "Seafood Casserole",
+  desc: "Shrimp, rice, Rotel, and cream of mushroom baked together and topped with melted cheese.",
+  serves: null, time: null, extra: "350°F oven",
+  groups: [
+    ["Protein", [["1 bag of shrimp", "meat", "Shrimp", "1 bag"]]],
+    ["Rice", [["1½ cups of rice", "grains", "White rice", "1.5 cup"]]],
+    ["Sauce", [
+      ["2 cans of Rotel (one hot, one not hot)", [["canned", "Rotel (hot)", "1 can"], ["canned", "Rotel (original)", "1 can"]]],
+      ["2 cans of cream of mushroom", "canned", "Cream of mushroom soup", "2 can"]]],
+    ["Topping", [["Shredded cheese", "dairy", "Shredded cheese", ""]]]
+  ],
+  steps: [
+    "Cook the rice.",
+    "Cook the shrimp until almost done.",
+    "Mix the shrimp, rice, Rotel, and cream of mushroom.",
+    ["Put it in the oven at 350°F.", "25 min"],
+    "Take it out and cover with shredded cheese.",
+    ["Put it back in the oven.", "5 min"],
+    ["Take it out and let it rest.", "10 min"]
+  ],
+  notes: ["The shrimp only cooks to almost done on the stove because it finishes in the oven.", "Use one can of hot Rotel and one regular."],
+  source: "Cole's recipe (Oct 25)"
+},
+{
+  id: "reverse-sear-steak", icon: "steak", title: "Reverse Sear Steak",
+  desc: "Low oven to 115°F inside, then a fast sear in a piping hot cast iron.",
+  serves: null, time: null, extra: "225°F oven → cast iron",
+  groups: [
+    ["Protein", [["Steak", "meat", "Steak", ""]]]
+  ],
+  steps: [
+    ["Put the steak in the oven at 225°F until it reaches an internal temp of 115°F.", "Until 115°F inside"],
+    ["Sear it in a piping hot cast iron, 3 minutes max total.", "3 min max"]
+  ],
+  notes: [],
+  source: "Cole's recipe (Oct 25)"
+},
+{
+  id: "garlic-butter-shrimp-pasta", icon: "pasta", title: "Garlic Butter Shrimp Pasta",
+  desc: "Garlic-seasoned sautéed shrimp and spaghetti tossed in a fresh garlic, Parmesan, and butter mix.",
+  serves: 5, time: "25 min",
+  groups: [
+    ["Shrimp", [
+      ["1 lb frozen shrimp (1 pack), thawed, peeled and deveined", "meat", "Frozen shrimp", "1 lb"],
+      ["1 tsp garlic powder", "spices", "Garlic powder", "1 tsp"],
+      ["½ tsp salt", "spices", "Salt", "0.5 tsp"],
+      ["1 tbsp olive oil (for the pan)", "oils", "Olive oil", "1 tbsp"]]],
+    ["Pasta", [
+      ["1 lb spaghetti (1 box)", "grains", "Spaghetti", "1 lb"],
+      ["1 tbsp salt (for the pasta water)", "spices", "Salt", "1 tbsp"]]],
+    ["Garlic Butter", [
+      ["6 tbsp butter, softened (not melted)", "dairy", "Butter", "6 tbsp"],
+      ["4 cloves garlic, freshly grated", "produce", "Garlic", "4 clove"],
+      ["¾ cup freshly grated Parmesan, plus more to serve", "dairy", "Parmesan (block)", "0.75 cup"],
+      ["2 tbsp olive oil", "oils", "Olive oil", "2 tbsp"]]]
+  ],
+  steps: [
+    [{ sub: "Thaw the shrimp", text: "If they're still frozen, put the shrimp in a colander under cold running water until thawed. Pat them very dry so they sear instead of steam." }, "5–10 min"],
+    { sub: "Boil the water", text: "Bring a large pot of water to a boil and add the salt." },
+    { sub: "Make the garlic butter", text: "In a large bowl, mash the softened butter with the grated garlic, Parmesan, and olive oil into a paste. Leave it in the bowl; the pasta gets tossed right in it." },
+    [{ sub: "Cook the pasta", text: "Cook the spaghetti until al dente. Before draining, scoop out about 1 cup of the pasta water." }, "9–11 min"],
+    { sub: "Season the shrimp", text: "While the pasta cooks, toss the shrimp with the garlic powder and salt." },
+    [{ sub: "Sauté the shrimp", text: "Heat the olive oil in a large skillet over medium-high. Add the shrimp in one layer and cook until pink and just opaque, flipping once." }, "2 min per side"],
+    { sub: "Toss", text: "Drain the pasta and add it hot to the bowl of garlic butter with a splash (about ¼ cup) of pasta water. Toss until the butter melts into a glossy sauce, adding more pasta water a little at a time if it's dry or clumpy." },
+    { sub: "Serve", text: "Add the shrimp and any pan juices, toss once more, and top with extra Parmesan." }
+  ],
+  notes: ["The base is Cole's: shrimp seasoned with garlic powder and salt and sautéed; a mix of softened butter, fresh grated garlic, grated Parmesan, and olive oil; 1 lb frozen shrimp and a box of spaghetti.", "Amounts are Claude's suggestions since Cole doesn't measure, along with the oil for the pan, salting the pasta water, and using pasta water to loosen the sauce. Adjust after the first time you make it.", "The hot pasta melts the butter mix on its own, so the raw grated garlic mellows without burning.", "Shrimp go rubbery fast. Pull them as soon as they turn pink and curl into a loose C."],
+  source: "Cole's recipe (Oct 29), amounts estimated"
+},
+{
+  id: "gumbo", icon: "pot", title: "Tony's Easy Gumbo",
+  desc: "Chicken and sausage gumbo with the holy trinity and instant roux, over rice.",
+  serves: "8–10", time: null, extra: "Stockpot",
+  groups: [
+    ["Vegetables", [
+      ["1 bell pepper, chopped", "produce", "Bell pepper", "1"],
+      ["1 large onion, chopped", "produce", "Onions", "1 large"],
+      ["3 ribs celery, chopped", "produce", "Celery", "3 stalk"],
+      ["¼ tsp minced garlic", "produce", "Garlic", "0.25 tsp minced"]]],
+    ["Roux & Liquid", [
+      ["1 cup Tony Chachere's Instant Roux Mix", "baking", "Tony Chachere's Instant Roux Mix", "1 cup"],
+      ["10 cups cool water (2 for the roux, 8 added after)", "skip"],
+      ["Cooking spray", "oils", "Cooking spray", ""]]],
+    ["Chicken & Sausage", [
+      ["2–3 lbs chicken pieces", "meat", "Chicken pieces", "3 lb"],
+      ["½ lb smoked sausage, sliced", "meat", "Smoked sausage", "0.5 lb"]]],
+    ["Seasoning & To Serve", [
+      ["Tony Chachere's Original Creole Seasoning, to taste", "spices", "Tony Chachere's Creole Seasoning", ""],
+      ["Steamed rice", "grains", "White rice", ""],
+      ["Green onions, chopped", "produce", "Spring onions", ""],
+      ["Filé", "spices", "Filé powder", ""]]]
+  ],
+  steps: [
+    { sub: "Sauté the vegetables", text: "Coat a stockpot with cooking spray and sauté the bell pepper, onion, celery, and garlic until soft." },
+    { sub: "Make the roux", text: "In the same pot, over medium heat, whisk the 1 cup roux mix with 2 cups of the cool water. Bring to a boil. Once it starts to thicken, take it off the heat and keep stirring until well mixed." },
+    { sub: "Add the water", text: "Add the remaining 8 cups of water." },
+    { sub: "Add the meat", text: "Add the chicken and sausage, bring to a boil, then reduce the heat. Simmer until the chicken is tender." },
+    { sub: "Season", text: "Season to taste with Tony Chachere's Creole Seasoning." },
+    { sub: "Serve", text: "Ladle the gumbo over steamed rice and garnish with chopped green onions and filé." }
+  ],
+  notes: ["Store the roux mix in a cool, dry place."],
+  source: "Tony Chachere's Instant Roux Mix can (Tony's Easy Gumbo)"
+},
+{
+  id: "chicken-potatoes", icon: "pot", title: "Chicken & Potatoes",
+  desc: "Chicken baked over sliced potatoes, both seasoned with olive oil, garlic powder, paprika, and garden rosemary.",
+  serves: null, time: "About 45 min", extra: "375°F oven",
+  groups: [
+    ["Main", [
+      ["Chicken", "meat", "Chicken", ""],
+      ["Potatoes, sliced ¼–½ inch thick", "produce", "Potatoes", ""]]],
+    ["Seasoning (for both)", [
+      ["Olive oil", "oils", "Olive oil", ""],
+      ["Salt", "spices", "Salt", ""],
+      ["Garlic powder", "spices", "Garlic powder", ""],
+      ["Paprika", "spices", "Paprika", ""],
+      ["Fresh rosemary from the garden, cut small", "skip"]]]
+  ],
+  steps: [
+    "Preheat the oven to 375°F.",
+    "Slice the potatoes ¼–½ inch thick and season with olive oil, salt, garlic powder, paprika, and rosemary (cut small).",
+    "Place the potatoes in a casserole dish in a single layer, as much as possible.",
+    "Season the chicken the same way and place it on top of the potatoes in a single layer.",
+    ["Cover and bake.", "30 min"],
+    ["Remove the cover and bake a little longer.", "10 min"],
+    ["Optional, for crispier chicken: turn the broiler on high and check after 2 minutes, then every minute after that, for up to 5 minutes total.", "2–5 min"]
+  ],
+  notes: ["Season the chicken and potatoes the same way.", "Watch the broiler closely; it goes from crisp to burnt fast.", "The rosemary comes from the garden, so it isn't added to the shopping list."],
+  source: "Francesca's recipe (Dec 1)"
+}
+];
+
+/* Recipe categories: the browse grid and prev/next both follow this order */
+const RCATS = [["chicken", "Chicken", "wing"], ["pasta", "Pasta & Stews", "pasta"], ["seafood", "Seafood", "fish"], ["redmeat", "Red Meat", "burger"]];
+const CAT_OF = {
+  "chicken-rice-beans": "chicken", "arroz-con-pollo": "chicken", "lemon-pepper-wings": "chicken", "chicken-potatoes": "chicken",
+  "marry-me": "pasta", "garlic-butter-shrimp-pasta": "pasta", "gumbo": "pasta",
+  "trout": "seafood", "etouffee": "seafood", "salmon-teriyaki": "seafood", "seafood-casserole": "seafood",
+  "burgers": "redmeat", "korean-beef": "redmeat", "reverse-sear-steak": "redmeat", "meatballs": "redmeat", "pot-roast": "redmeat"
+};
+RECIPES.forEach((r) => { r.cat = CAT_OF[r.id] || "redmeat"; });
+const catOrder = (k) => RCATS.findIndex((c) => c[0] === k);
+RECIPES.sort((a, b) => catOrder(a.cat) - catOrder(b.cat));
+const catLabel = (k) => (RCATS.find((c) => c[0] === k) || [, ""])[1];
+const catIcon = (k, w) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w || 1.8}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[(RCATS.find((c) => c[0] === k) || [])[2]]}</svg>`;
+
+/* ---------- helpers ---------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const ingText = (el) => Array.isArray(el) ? el[0] : el;
+const ingShop = (el) => {
+  if (!Array.isArray(el) || el[1] === "skip" || el.length < 2) return [];
+  if (Array.isArray(el[1])) return el[1];
+  return [[el[1], el[2], el[3] || ""]];
+};
+function stepParts(s) {
+  let timer = null, body = s;
+  if (Array.isArray(s)) { body = s[0]; timer = s[1]; }
+  if (typeof body === "string") body = { text: body };
+  return { sub: body.sub || null, text: body.text, timer };
+}
+const shortTitle = (t) => t.replace(/ with .*/, "");
+
+/* ---------- state ---------- */
+const checked = {};
+let idx = 0, tab = "recipes";
+let shopRecipes = store.get("shopRecipes", []);
+let shopDone = store.get("shopDone", []);
+shopRecipes = shopRecipes.filter((id) => id === "household" || RECIPES.some((r) => r.id === id));
+/* Household reminder + Slack settings (shared via the page database when available) */
+const SELF_DM = { id: "U06G2LKRC69", name: "Your Slack DM" };
+const TRIGGER_FALLBACK = "trig_012QjHiLQJCtGAeJxCbU474o";
+const HH_GROUPS = ["Baby", "Pet", "Paper Goods", "Cleaning", "Other"];
+function guessGroup(name) {
+  const n = name.toLowerCase();
+  if (/diaper|wipe|baby|formula|distilled|pacifier|bottle/.test(n)) return "Baby";
+  if (/dog|cat|pet|litter|treat|kibble/.test(n)) return "Pet";
+  if (/toilet|paper|tissue|napkin|towel/.test(n)) return "Paper Goods";
+  if (/detergent|soap|clean|bleach|sponge|trash|dishwasher|wipes/.test(n)) return "Cleaning";
+  return "Other";
+}
+const normItems = (arr) => (arr || []).map((x) => typeof x === "string" ? { name: x, group: guessGroup(x) } : { name: x.name, group: HH_GROUPS.includes(x.group) ? x.group : "Other" });
+const itemNames = (arr) => normItems(arr).map((x) => x.name);
+function groupItems(arr) { const items = normItems(arr); return HH_GROUPS.map((g) => [g, items.filter((x) => x.group === g).map((x) => x.name)]).filter(([, l]) => l.length); }
+const fixState = (s) => ({ ...s, items: normItems(s.items) });
+const REM_DEFAULT = { triggerId: TRIGGER_FALLBACK, items: normItems(["Toilet paper", "Paper towels"]), repeat: "monthly", day: 1, time: "09:00", destId: SELF_DM.id, destName: SELF_DM.name, enabled: true };
+let remState = { ...REM_DEFAULT };
+let slackDest = store.get("slackDest", { ...SELF_DM });
+
+$("sub").textContent = `${RECIPES.length} recipes · tap an ingredient or step to check it off`;
+
+/* ---------- recipe view ---------- */
+function renderCard() {
+  const r = RECIPES[idx];
+  const done = checked[r.id] || (checked[r.id] = new Set());
+  const pills = [catLabel(r.cat)];
+  if (r.serves) pills.push(`Serves ${r.serves}`);
+  pills.push(`${r.steps.length} steps`);
+  if (r.time) pills.push(r.time);
+  if (r.extra) pills.push(r.extra);
+  const inList = shopRecipes.includes(r.id);
+
+  const groups = r.groups.map(([name, items], g) => {
+    const allDone = items.every((_, i) => done.has(`i${g}-${i}`));
+    return `
+    <div class="group"><h4>${esc(name)}<button type="button" class="markall${allDone ? " done" : ""}" data-g="${g}">${allDone ? "Undo" : "Mark all"}</button></h4><ul>${items.map((it, i) => {
+      const k = `i${g}-${i}`;
+      return `<li><button type="button" class="ing" data-k="${k}" aria-pressed="${done.has(k)}">${esc(ingText(it))}</button></li>`;
+    }).join("")}</ul></div>`;
+  }).join("");
+
+  const steps = r.steps.map((s, i) => {
+    const p = stepParts(s), k = `s${i}`;
+    return `<li><button type="button" class="step" data-k="${k}" aria-pressed="${done.has(k)}">
+      <span class="num">${i + 1}</span>
+      <span>${p.sub ? `<span class="sub">${esc(p.sub)}</span>` : ""}${esc(p.text)}${p.timer ? `<br><span class="timer">${esc(p.timer)}</span>` : ""}</span>
+    </button></li>`;
+  }).join("");
+
+  const card = $("card");
+  card.innerHTML = `
+    <header class="head">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[r.icon]}</svg></div>
+      <div class="head-text">
+        <h2>${esc(r.title)}</h2>
+        <p class="desc">${esc(r.desc)}</p>
+        <div class="meta">${pills.map((p) => `<span class="pill">${esc(p)}</span>`).join("")}</div>
+        <button type="button" class="pillbtn addlist${inList ? " on" : ""}" id="addList">${inList ? "✓ On shopping list" : "+ Add to shopping list"}</button>
+      </div>
+    </header>
+    <div class="body">
+      <section><h3 class="label">Ingredients</h3><div class="groups">${groups}</div></section>
+      <section><h3 class="label">Instructions <span class="hint">tap a step when it's done</span></h3><ol class="steps">${steps}</ol></section>
+    </div>
+    <section class="notes">
+      <h3 class="label">Notes</h3>
+      ${r.notes.length ? `<ul>${r.notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+      <p class="source">Source: ${esc(r.source)}</p>
+    </section>`;
+  card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+
+  document.querySelectorAll("#browse button").forEach((b) => b.setAttribute("aria-current", +b.dataset.i === idx));
+  document.querySelectorAll("#dots button").forEach((b, i) => b.setAttribute("aria-current", i === idx));
+  $("count").textContent = `${idx + 1} / ${RECIPES.length}`;
+  try { history.replaceState(null, "", "#" + r.id); } catch (e) {}
+  store.set("lastRecipe", r.id);
+}
+
+function go(i, scroll) {
+  idx = (i + RECIPES.length) % RECIPES.length;
+  if (tab !== "recipes") setTab("recipes");
+  renderCard();
+  if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+$("browse").innerHTML = RCATS.map(([k, label]) => {
+  const list = RECIPES.map((r, i) => [r, i]).filter(([r]) => r.cat === k);
+  return `<div class="bcat"><h3>${catIcon(k)}${esc(label)}<span>${list.length}</span></h3><ul>${list.map(([r, i]) => `<li><button type="button" data-i="${i}">${esc(shortTitle(r.title))}</button></li>`).join("")}</ul></div>`;
+}).join("");
+$("dots").innerHTML = RECIPES.map((r, i) => `<button type="button" data-i="${i}" aria-label="${esc(r.title)}"></button>`).join("");
+$("browse").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  go(+b.dataset.i, false);
+  if (window.matchMedia("(max-width: 779px)").matches) $("card").scrollIntoView({ behavior: "smooth", block: "start" });
+});
+$("dots").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) go(+b.dataset.i, true); });
+$("prev").addEventListener("click", () => go(idx - 1, true));
+$("next").addEventListener("click", () => go(idx + 1, true));
+
+$("card").addEventListener("click", (e) => {
+  if (e.target.closest("#addList")) { toggleShopRecipe(RECIPES[idx].id); renderCard(); return; }
+  const mk = e.target.closest(".markall");
+  if (mk) {
+    const set = checked[RECIPES[idx].id], g = mk.dataset.g;
+    const btns = [...mk.closest(".group").querySelectorAll(".ing")];
+    const allOn = btns.every((x) => x.getAttribute("aria-pressed") === "true");
+    btns.forEach((x) => { x.setAttribute("aria-pressed", !allOn); allOn ? set.delete(x.dataset.k) : set.add(x.dataset.k); });
+    mk.textContent = allOn ? "Mark all" : "Undo"; mk.classList.toggle("done", !allOn);
+    return;
+  }
+  const b = e.target.closest(".ing, .step");
+  if (!b) return;
+  const set = checked[RECIPES[idx].id];
+  const on = b.getAttribute("aria-pressed") !== "true";
+  b.setAttribute("aria-pressed", on);
+  on ? set.add(b.dataset.k) : set.delete(b.dataset.k);
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.target.closest("input, textarea")) return;
+  if (tab !== "recipes") return;
+  if (e.key === "ArrowLeft") go(idx - 1, true);
+  if (e.key === "ArrowRight") go(idx + 1, true);
+});
+
+let sx = 0, sy = 0;
+$("card").addEventListener("touchstart", (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+$("card").addEventListener("touchend", (e) => {
+  const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+  if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(idx + (dx < 0 ? 1 : -1), true);
+}, { passive: true });
+
+/* ---------- search ---------- */
+function searchRecipes(q) {
+  const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
+  if (!terms.length) return [];
+  return RECIPES.map((r, i) => {
+    const ings = r.groups.flatMap(([, items]) => items.map(ingText));
+    const hay = [r.title, r.desc, r.source, ...ings, ...r.notes, ...r.steps.map((s) => stepParts(s).text)].join(" \n ").toLowerCase();
+    if (!terms.every((t) => hay.includes(t))) return null;
+    const titleHit = terms.some((t) => r.title.toLowerCase().includes(t));
+    const ingHits = ings.filter((x) => terms.some((t) => x.toLowerCase().includes(t)));
+    return { i, r, score: (titleHit ? 10 : 0) + ingHits.length, ingHits };
+  }).filter(Boolean).sort((a, b) => b.score - a.score);
+}
+function highlight(text, q) {
+  let out = esc(text);
+  q.toLowerCase().split(/\s+/).filter(Boolean).forEach((t) => {
+    const re = new RegExp("(" + t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + ")", "ig");
+    out = out.replace(re, "<mark>$1</mark>");
+  });
+  return out;
+}
+function renderSearch() {
+  const q = $("q").value.trim();
+  $("qclear").hidden = !q;
+  const box = $("results");
+  const filterShop = tab === "shop";
+  if (filterShop) { box.hidden = true; renderChoose(); return; }
+  if (!q) { box.hidden = true; box.innerHTML = ""; return; }
+  const hits = searchRecipes(q);
+  box.hidden = false;
+  box.innerHTML = hits.length ? hits.map((h) => `
+    <button type="button" data-i="${h.i}">
+      <strong>${highlight(h.r.title, q)}</strong>
+      <small>${h.ingHits.length ? "Uses: " + h.ingHits.slice(0, 3).map((x) => highlight(x, q)).join(" · ") : esc(h.r.desc)}</small>
+    </button>`).join("") : `<p>No recipes match "${esc(q)}".</p>`;
+}
+$("q").addEventListener("input", renderSearch);
+$("q").addEventListener("keydown", (e) => {
+  if (e.key === "Escape") { $("q").value = ""; renderSearch(); }
+  if (e.key === "Enter" && tab === "recipes") { const first = $("results").querySelector("button"); if (first) first.click(); }
+});
+$("qclear").addEventListener("click", () => { $("q").value = ""; renderSearch(); $("q").focus(); });
+$("results").addEventListener("click", (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  $("q").value = ""; renderSearch(); go(+b.dataset.i, true);
+});
+
+/* ---------- tabs ---------- */
+function setTab(t) {
+  tab = t;
+  $("tabRecipes").setAttribute("aria-selected", t === "recipes");
+  $("tabShop").setAttribute("aria-selected", t === "shop");
+  $("viewRecipes").hidden = t !== "recipes";
+  $("viewShop").hidden = t !== "shop";
+  $("nav").hidden = t !== "recipes";
+  $("wrap").classList.toggle("no-nav", t !== "recipes");
+  $("q").placeholder = t === "shop" ? "Filter recipes to add (e.g. salmon, chicken)" : "Search recipes or ingredients (e.g. chicken thighs, ghee)";
+  if (t === "shop") { renderShop(); try { history.replaceState(null, "", "#shopping"); } catch (e) {} }
+  else renderCard();
+  renderSearch();
+}
+$("tabRecipes").addEventListener("click", () => setTab("recipes"));
+$("tabShop").addEventListener("click", () => setTab("shop"));
+
+/* ---------- shopping list ---------- */
+function toggleShopRecipe(id) {
+  shopRecipes = shopRecipes.includes(id) ? shopRecipes.filter((x) => x !== id) : [...shopRecipes, id];
+  store.set("shopRecipes", shopRecipes);
+  updateBadge();
+}
+function updateBadge() {
+  const b = $("shopBadge");
+  b.hidden = !shopRecipes.length;
+  b.textContent = shopRecipes.length;
+}
+
+const FRACS = [[0.125, "⅛"], [0.25, "¼"], [0.333, "⅓"], [0.375, "⅜"], [0.5, "½"], [0.625, "⅝"], [0.667, "⅔"], [0.75, "¾"], [0.875, "⅞"]];
+function fmtNum(n) {
+  const whole = Math.floor(n + 1e-6), frac = n - whole;
+  if (frac < 0.04) return String(whole);
+  for (const [v, s] of FRACS) if (Math.abs(frac - v) < 0.04) return (whole ? whole : "") + s;
+  return String(Math.round(n * 10) / 10);
+}
+const NO_PLURAL = new Set(["tbsp", "tsp", "oz", "whole"]);
+function fmtUnit(u, n) {
+  if (!u) return "";
+  const [first, ...rest] = u.split(" ");
+  let w = first;
+  if (n > 1 && !NO_PLURAL.has(first)) w = first === "leaf" ? "leaves" : first.endsWith("s") ? first : first + "s";
+  return " " + [w, ...rest].join(" ");
+}
+const TSP = { tsp: 1, tbsp: 3, cup: 48 };
+function fmtAmounts(units) {
+  // units: { unit: total }. Combine plain volume units into one measure.
+  const parts = [];
+  const vol = Object.keys(units).filter((u) => u in TSP);
+  if (vol.length) {
+    const tsp = vol.reduce((s, u) => s + units[u] * TSP[u], 0);
+    const near = (a, b) => Math.abs(a - b) < 0.01;
+    const isMult = (n, m) => near(n / m, Math.round(n / m));
+    const spoons = (t) => { // tbsp (to the half) + leftover tsp
+      const tb = Math.floor((t + 0.01) / 1.5) * 0.5, rest = t - tb * 3;
+      return (tb ? fmtNum(tb) + " tbsp" : "") + (rest > 0.01 ? (tb ? " + " : "") + fmtNum(rest) + " tsp" : "");
+    };
+    if ((tsp >= 24 || vol.includes("cup")) && isMult(tsp, 6)) parts.push(fmtNum(tsp / 48) + fmtUnit("cup", tsp / 48));
+    else if (tsp >= 48) { const c = Math.round((tsp / 48) * 8) / 8; parts.push("about " + fmtNum(c) + fmtUnit("cup", c)); }
+    else if (tsp >= 3) parts.push(spoons(tsp));
+    else parts.push(fmtNum(tsp) + " tsp");
+  }
+  Object.keys(units).filter((u) => !(u in TSP)).forEach((u) => parts.push(fmtNum(units[u]) + fmtUnit(u, units[u])));
+  return parts.join(" + ");
+}
+
+function buildList() {
+  const items = new Map();
+  if (shopRecipes.includes("household")) {
+    normItems(remState.items).forEach(({ name, group }) => {
+      const key = "hh:" + group + "|" + name;
+      if (!items.has(key)) items.set(key, { cat: "hh:" + group, name, units: {}, loose: true, from: new Set(["Household restock"]) });
+    });
+  }
+  shopRecipes.forEach((id) => {
+    const r = RECIPES.find((x) => x.id === id);
+    if (!r) return;
+    r.groups.forEach(([, list]) => list.forEach((el) => ingShop(el).forEach(([cat, name, amt]) => {
+      const key = cat + "|" + name;
+      if (!items.has(key)) items.set(key, { cat, name, units: {}, loose: false, from: new Set() });
+      const it = items.get(key);
+      it.from.add(shortTitle(r.title));
+      const m = String(amt || "").match(/^([\d.]+)\s*(.*)$/);
+      if (m) { const u = m[2].trim(); it.units[u] = (it.units[u] || 0) + parseFloat(m[1]); }
+      else it.loose = true;
+    })));
+  });
+  const byCat = [...CATS.filter(([k]) => k !== "household"), ...HH_GROUPS.map((g) => ["hh:" + g, g])].map(([k, label]) => ({ k, label, items: [...items.values()].filter((i) => i.cat === k).sort((a, b) => a.name.localeCompare(b.name)) })).filter((c) => c.items.length);
+  byCat.forEach((c) => c.items.forEach((i) => {
+    const a = fmtAmounts(i.units);
+    i.amount = a ? (i.loose ? a + " + more" : a) : "";
+    if (c.k.startsWith("hh:")) i.amount = "";
+    i.key = c.k + "|" + i.name;
+  }));
+  return byCat;
+}
+
+function renderChoose() {
+  const q = $("q").value.trim();
+  const show = q ? new Set(searchRecipes(q).map((h) => h.r.id)) : null;
+  const hhMatch = !q || "household restock ".concat(itemNames(remState.items).join(" ")).toLowerCase().includes(q.toLowerCase());
+  const household = hhMatch ? `<div class="choose-cat"><h3>Household</h3><div class="choose">
+      <button type="button" data-id="household" aria-pressed="${shopRecipes.includes("household")}">
+        <span class="box">${CHECK}</span>
+        <span class="t">Household restock<span class="s">${esc(groupItems(remState.items).map(([g]) => g).join(" · ") || "No items yet")}</span></span>
+      </button></div></div>` : "";
+  $("choose").innerHTML = household + RCATS.map(([k, label]) => {
+    const list = RECIPES.filter((r) => r.cat === k && (!show || show.has(r.id)));
+    if (!list.length) return "";
+    return `<div class="choose-cat"><h3>${catIcon(k)}${esc(label)}</h3><div class="choose">${list.map((r) => `
+      <button type="button" data-id="${r.id}" aria-pressed="${shopRecipes.includes(r.id)}">
+        <span class="box">${CHECK}</span>
+        <span class="t">${esc(shortTitle(r.title))}<span class="s">${r.serves ? "Serves " + esc(r.serves) : catLabel(r.cat)}</span></span>
+      </button>`).join("")}</div></div>`;
+  }).join("");
+  if (!$("choose").innerHTML) $("choose").innerHTML = `<p class="empty">No recipes match "${esc(q)}".</p>`;
+  $("pickCount").textContent = shopRecipes.length ? `${shopRecipes.length} selected` : "Nothing selected yet";
+}
+
+function renderShop() {
+  renderChoose();
+  const cats = buildList();
+  const box = $("shopList");
+  if (!cats.length) { box.innerHTML = `<p class="empty">Pick one or more recipes above and the ingredients show up here, combined and sorted by store section.</p>`; return; }
+  box.innerHTML = `<div class="cats">${cats.map((c) => {
+    const allDone = c.items.every((i) => shopDone.includes(i.key));
+    const left = c.items.filter((i) => !shopDone.includes(i.key)).length;
+    return `
+    <div class="cat${allDone ? " alldone" : ""}"><h3>${esc(c.label)} <span>${allDone ? "done" : left + " left"}</span><button type="button" class="markall${allDone ? " done" : ""}" data-cat="${esc(c.k)}">${allDone ? "Undo" : "Mark all"}</button></h3><ul>${c.items.map((i) => `
+      <li><button type="button" class="item" data-key="${esc(i.key)}" aria-pressed="${shopDone.includes(i.key)}">
+        <span class="box">${CHECK}</span>
+        <span><span class="name">${esc(i.name)}</span><span class="from">${esc([...i.from].join(", "))}</span></span>
+        <span class="amt">${esc(i.amount)}</span>
+      </button></li>`).join("")}</ul></div>`;
+  }).join("")}</div>`;
+}
+
+$("choose").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-id]"); if (!b) return;
+  toggleShopRecipe(b.dataset.id);
+  renderShop();
+});
+$("shopList").addEventListener("click", (e) => {
+  const mk = e.target.closest(".markall");
+  if (mk) {
+    const cat = buildList().find((c) => c.k === mk.dataset.cat);
+    if (!cat) return;
+    const keys = cat.items.map((i) => i.key);
+    const allOn = keys.every((k) => shopDone.includes(k));
+    shopDone = allOn ? shopDone.filter((k) => !keys.includes(k)) : [...new Set([...shopDone, ...keys])];
+    store.set("shopDone", shopDone);
+    renderShop();
+    return;
+  }
+  const b = e.target.closest(".item"); if (!b) return;
+  const k = b.dataset.key;
+  shopDone = shopDone.includes(k) ? shopDone.filter((x) => x !== k) : [...shopDone, k];
+  store.set("shopDone", shopDone);
+  renderShop();
+});
+$("clearList").addEventListener("click", () => {
+  shopRecipes = []; shopDone = [];
+  store.set("shopRecipes", []); store.set("shopDone", []);
+  updateBadge(); renderShop(); toast("List cleared");
+});
+function listText(md) {
+  const cats = buildList();
+  if (!cats.length) return "";
+  const names = shopRecipes.map((id) => id === "household" ? "Household restock" : shortTitle((RECIPES.find((r) => r.id === id) || {}).title || ""));
+  let text = (md ? "**Shopping list**: " : "Shopping list: ") + names.join(", ") + "\n";
+  cats.forEach((c) => {
+    const left = c.items.filter((i) => !shopDone.includes(i.key));
+    if (!left.length) return;
+    text += "\n" + (md ? "**" + c.label + "**" : c.label.toUpperCase()) + "\n" + left.map((i) => "- " + i.name + (i.amount ? " (" + i.amount + ")" : "")).join("\n") + "\n";
+  });
+  return text;
+}
+$("copyList").addEventListener("click", () => {
+  const text = listText(false);
+  if (!text) { toast("Pick a recipe first"); return; }
+  const fallback = () => {
+    let ta = document.querySelector(".copyfail");
+    if (!ta) { ta = document.createElement("textarea"); ta.className = "copyfail"; ta.readOnly = true; ta.setAttribute("aria-label", "Shopping list text"); $("shopList").after(ta); }
+    ta.value = text; ta.focus(); ta.select();
+    toast("Select the text below to copy");
+  };
+  try { navigator.clipboard.writeText(text).then(() => toast("Copied. Paste it into Notes."), fallback); } catch (e) { fallback(); }
+});
+
+let toastTimer;
+function toast(msg) {
+  let t = document.querySelector(".toast");
+  if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 2200);
+}
+
+/* ---------- connectors: Slack + scheduled reminder ---------- */
+let mcp = null, db = null, remDraft = null, remDirty = false;
+function mcpMsg(e, server) {
+  const code = (e && e.code) || "upstream_error";
+  switch (code) {
+    case "needs_reauth": return `Reconnect ${server} in claude.ai Settings → Connectors, then try again.`;
+    case "server_not_connected": return `Add ${server} in claude.ai Settings → Connectors to use this.`;
+    case "selection_required": return `Choose which ${server} connector to use when claude.ai asks, then try again.`;
+    case "not_in_manifest": case "approval_required": case "not_granted": return `${server} isn't allowed for this page yet. Allow it when claude.ai asks, or turn it on in this page's Permissions menu.`;
+    case "blocked_by_policy": return `Your organization blocks this ${server} action.`;
+    case "tool_error": return `${server} reported a problem: ${String(e.message || "").slice(0, 200)}`;
+    case "capability_disabled": case "capability_removed": return `${server} isn't available in this view. Open the page in claude.ai.`;
+    default: return `${server} didn't answer. Check whether it went through before trying again.`;
+  }
+}
+function setStatus(el, msg, kind) { el.textContent = msg; el.className = "status" + (kind ? " " + kind : ""); }
+
+// Destination picker (Your DM or a channel), used by the list and the reminder
+function destPicker(box, getDest, setDest) {
+  const draw = () => {
+    const d = getDest();
+    box.innerHTML = `<div class="dest-now"><span>To: <strong>${esc(d.name)}</strong></span><button type="button" class="linkbtn" data-act="change">Change</button></div>
+      <div class="dest-pick" hidden>
+        <form class="row" data-act="search"><input class="txt" type="text" placeholder="Search Slack channels" aria-label="Search Slack channels" autocomplete="off"><button class="pillbtn" type="submit">Search</button></form>
+        <ul class="dest-results"><li><button type="button" data-id="${SELF_DM.id}" data-name="${esc(SELF_DM.name)}">${esc(SELF_DM.name)}<small>just you</small></button></li></ul>
+        <p class="status"></p>
+      </div>`;
+  };
+  draw();
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.act === "change") { const p = box.querySelector(".dest-pick"); p.hidden = !p.hidden; if (!p.hidden) box.querySelector("input").focus(); return; }
+    if (b.dataset.id) { setDest({ id: b.dataset.id, name: b.dataset.name }); draw(); }
+  });
+  box.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = box.querySelector("input"), st = box.querySelector(".dest-pick .status");
+    const words = input.value.trim().replace(/^#/, "").split(/\s+/).filter(Boolean);
+    if (!words.length || !mcp) return;
+    setStatus(st, "Searching…");
+    try {
+      const res = await mcp.callTool("Slack", "slack_search_channels", { keywords: words, natural_language_query: words.join(" "), channel_types: "public_channel,private_channel", limit: 10, response_format: "concise" });
+      const p = res.payload;
+      const raw = typeof p === "string" ? p : (p && typeof p.results === "string" ? p.results : JSON.stringify(p || ""));
+      const found = [...raw.matchAll(/#([^\s()]+)\s*\(([CG][A-Z0-9]+)\)/g)].map((m) => ({ name: "#" + m[1], id: m[2] }));
+      const ul = box.querySelector(".dest-results");
+      ul.innerHTML = `<li><button type="button" data-id="${SELF_DM.id}" data-name="${esc(SELF_DM.name)}">${esc(SELF_DM.name)}<small>just you</small></button></li>` +
+        found.map((c) => `<li><button type="button" data-id="${esc(c.id)}" data-name="${esc(c.name)}">${esc(c.name)}</button></li>`).join("");
+      setStatus(st, found.length ? "Tap a channel to use it." : `No channels match "${words.join(" ")}".`);
+    } catch (err) { setStatus(st, mcpMsg(err, "Slack"), "err"); }
+  });
+  return draw;
+}
+
+const drawSlackDest = destPicker($("slackDest"), () => slackDest, (d) => {
+  slackDest = d; store.set("slackDest", d);
+  if (db) db.doc("settings/slack").set({ destId: d.id, destName: d.name }).catch(() => {});
+});
+$("slackOpen").addEventListener("click", () => { $("slackBox").hidden = !$("slackBox").hidden; });
+let sending = false;
+$("slackSend").addEventListener("click", async () => {
+  const st = $("slackStatus");
+  const text = listText(true);
+  if (!text) { setStatus(st, "Pick a recipe first.", "err"); return; }
+  if (!mcp || sending) return;
+  sending = true; $("slackSend").disabled = true; setStatus(st, "Sending…");
+  try {
+    const res = await mcp.callTool("Slack", "slack_send_message", { channel_id: slackDest.id, message: text });
+    const raw = JSON.stringify(res.payload || "");
+    const link = (raw.match(/https:\/\/[^\s"\\]*slack\.com\/archives\/[^\s"\\]+/) || [])[0];
+    st.className = "status ok";
+    st.innerHTML = `Sent to ${esc(slackDest.name)}.` + (link ? ` <a href="${esc(link)}" target="_blank" rel="noopener">Open in Slack</a>` : "");
+  } catch (err) { setStatus(st, mcpMsg(err, "Slack"), "err"); }
+  sending = false; $("slackSend").disabled = false;
+});
+
+// Reminder: schedule helpers
+const DOW = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const ordinal = (n) => n + ([, "st", "nd", "rd"][(n % 100 >> 3) ^ 1 && n % 10] || "th");
+function runTime(t) { // shift on-the-hour/half-hour times 19 min earlier (busy minutes), except midnight
+  let [h, m] = String(t || "09:00").split(":").map(Number);
+  if ((m === 0 || m === 30) && !(h === 0 && m === 0)) { m -= 19; if (m < 0) { m += 60; h = (h + 23) % 24; } }
+  return { h, m };
+}
+const fmtClock = ({ h, m }) => `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+function cronFor(s) {
+  const { h, m } = runTime(s.time);
+  return s.repeat === "weekly" ? `CRON_TZ=America/New_York ${m} ${h} * * ${s.day}` : `CRON_TZ=America/New_York ${m} ${h} ${s.day} * *`;
+}
+function promptFor(s) {
+  return `Household restock reminder for Cole. Using the Slack tool slack_send_message, send this exact message to channel_id ${s.destId} (${s.destName}):\n\nRestock reminder:\n${groupItems(s.items).map(([g, l]) => "- " + g + ": " + l.join(", ").toLowerCase()).join("\n")}\nShopping list: https://claude.ai/artifact/4ZBsrZDhzzLS4SUgiThLFG#shopping\n\nIf the Slack tool is unavailable or the send fails, reply with that same reminder text as your final message instead. Do nothing else.`;
+}
+function describe(s) {
+  const when = s.repeat === "weekly" ? `every ${DOW[s.day]}` : `on the ${ordinal(s.day)} of every month`;
+  const g = groupItems(s.items);
+  const n = normItems(s.items).length;
+  return `${n ? n + " items (" + g.map(([x]) => x).join(", ") + ")" : "No items"} → ${s.destName}, ${when} around ${fmtClock(runTime(s.time))}.`;
+}
+
+function fillDays(repeat, day) {
+  const sel = $("remDay");
+  sel.innerHTML = repeat === "weekly" ? DOW.map((d, i) => `<option value="${i}">${d}</option>`).join("") : Array.from({ length: 28 }, (_, i) => `<option value="${i + 1}">${ordinal(i + 1)}</option>`).join("");
+  sel.value = String(day);
+  if (!sel.value) sel.value = repeat === "weekly" ? "1" : "1";
+}
+function renderRemSummary() {
+  $("remOnOff").textContent = remState.enabled ? "On" : "Off";
+  $("remOnOff").className = "onoff" + (remState.enabled ? " on" : "");
+  $("remSummary").textContent = (remState.enabled ? "Sends " : "Paused: ") + describe(remState);
+}
+function renderRemForm() {
+  remDraft = JSON.parse(JSON.stringify(remState)); remDirty = false;
+  $("remRepeat").value = remDraft.repeat; fillDays(remDraft.repeat, remDraft.day);
+  $("remTime").value = remDraft.time; $("remEnabled").checked = !!remDraft.enabled;
+  drawRemItems(); drawRemDest();
+}
+function drawRemItems() {
+  const items = remDraft.items;
+  $("remItems").className = "remgroups";
+  $("remItems").innerHTML = items.length ? HH_GROUPS.map((g) => {
+    const list = items.map((it, i) => [it, i]).filter(([it]) => it.group === g);
+    if (!list.length) return "";
+    return `<div class="remgroup"><h4>${esc(g)}</h4><div class="chips">${list.map(([it, i]) => `<span class="chip">${esc(it.name)}<button type="button" data-i="${i}" aria-label="Remove ${esc(it.name)}">×</button></span>`).join("")}</div></div>`;
+  }).join("") : `<span class="status">No items yet. Add one below.</span>`;
+}
+const drawRemDest = destPicker($("remDest"), () => ({ id: (remDraft || remState).destId, name: (remDraft || remState).destName }), (d) => { remDraft.destId = d.id; remDraft.destName = d.name; remDirty = true; });
+$("remItems").addEventListener("click", (e) => { const b = e.target.closest("button"); if (!b) return; remDraft.items.splice(+b.dataset.i, 1); remDirty = true; drawRemItems(); });
+$("remAddForm").addEventListener("submit", (e) => {
+  e.preventDefault(); const v = $("remAdd").value.trim(); if (!v) return;
+  if (!remDraft.items.some((x) => x.name.toLowerCase() === v.toLowerCase())) remDraft.items.push({ name: v, group: $("remGroup").value || guessGroup(v) });
+  $("remAdd").value = ""; $("remGroup").value = ""; remDirty = true; drawRemItems();
+});
+$("remRepeat").addEventListener("change", () => { remDraft.repeat = $("remRepeat").value; remDraft.day = 1; fillDays(remDraft.repeat, 1); remDirty = true; });
+$("remDay").addEventListener("change", () => { remDraft.day = +$("remDay").value; remDirty = true; });
+$("remTime").addEventListener("change", () => { remDraft.time = $("remTime").value || "09:00"; remDirty = true; });
+$("remEnabled").addEventListener("change", () => { remDraft.enabled = $("remEnabled").checked; remDirty = true; });
+
+let remBusy = false;
+$("remSave").addEventListener("click", async () => {
+  const st = $("remStatus");
+  if (!mcp || remBusy) return;
+  if (!remDraft.items.length) { setStatus(st, "Add at least one item first.", "err"); return; }
+  remBusy = true; $("remSave").disabled = true; setStatus(st, "Saving…");
+  const next = { ...remDraft };
+  try {
+    await mcp.callTool("Claude Code Remote", "update_trigger", { trigger_id: next.triggerId, cron_expression: cronFor(next), prompt: promptFor(next), enabled: !!next.enabled });
+    remState = next; remDirty = false;
+    if (db) { try { await db.doc("settings/reminder").set(next); } catch (e) { setStatus(st, "Schedule updated, but this page couldn't save the settings. They'll show the old values until you save again.", "err"); } }
+    store.set("remState", next);
+    renderRemSummary(); renderChoose();
+    if (!st.classList.contains("err")) setStatus(st, "Saved. " + describe(next), "ok");
+  } catch (err) { setStatus(st, mcpMsg(err, "Scheduled tasks"), "err"); }
+  remBusy = false; $("remSave").disabled = false;
+});
+$("remTest").addEventListener("click", async () => {
+  const st = $("remStatus");
+  if (!mcp || remBusy) return;
+  if (remDirty) { setStatus(st, "Save your changes first so the test uses them.", "err"); return; }
+  remBusy = true; $("remTest").disabled = true; setStatus(st, "Starting a test run…");
+  try {
+    await mcp.callTool("Claude Code Remote", "fire_trigger", { trigger_id: remState.triggerId });
+    setStatus(st, `Test started. The reminder should reach ${remState.destName} in a minute or two.`, "ok");
+  } catch (err) { setStatus(st, mcpMsg(err, "Scheduled tasks"), "err"); }
+  remBusy = false; $("remTest").disabled = false;
+});
+
+// Boot connectors and shared settings
+remState = fixState({ ...REM_DEFAULT, ...store.get("remState", {}) });
+renderRemSummary();
+(async () => {
+  try { mcp = await window.claude?.use("mcp"); } catch (e) { mcp = null; }
+  try { db = await window.claude?.use("db"); } catch (e) { db = null; }
+  if (mcp) { $("slackOpen").hidden = false; $("remForm").hidden = false; renderRemForm(); }
+  else $("remSummary").textContent = describe(remState) + " Open this page in claude.ai to change it.";
+  if (db) {
+    db.doc("settings/reminder").onSnapshot((snap) => {
+      if (!snap.exists) return;
+      remState = fixState({ ...REM_DEFAULT, ...snap.data() });
+      store.set("remState", remState);
+      renderRemSummary();
+      if (mcp && !remDirty) renderRemForm();
+      if (tab === "shop") renderShop();
+    }, () => {});
+    db.doc("settings/slack").onSnapshot((snap) => {
+      if (!snap.exists) return;
+      const d = snap.data();
+      if (d.destId) { slackDest = { id: d.destId, name: d.destName || d.destId }; store.set("slackDest", slackDest); drawSlackDest(); }
+    }, () => {});
+  }
+})();
+
+/* ---------- keep screen on ---------- */
+let lock = null;
+const wake = $("wake");
+if ("wakeLock" in navigator) {
+  wake.hidden = false;
+  const setUI = (on) => { wake.setAttribute("aria-pressed", on); $("wakeLbl").textContent = on ? "Screen stays on" : "Keep screen on"; };
+  async function acquire() {
+    try { lock = await navigator.wakeLock.request("screen"); setUI(true); lock.addEventListener("release", () => { if (!document.hidden) { lock = null; setUI(false); } }); }
+    catch (e) { lock = null; setUI(false); $("wakeLbl").textContent = "Screen lock unavailable"; }
+  }
+  wake.addEventListener("click", async () => {
+    if (lock) { const l = lock; lock = null; await l.release().catch(() => {}); setUI(false); }
+    else acquire();
+  });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && wake.getAttribute("aria-pressed") === "true" && (!lock || lock.released)) acquire(); });
+}
+
+/* ---------- start ---------- */
+(function start() {
+  updateBadge();
+  let id = (location.hash || "").slice(1);
+  if (id === "shopping") { setTab("shop"); return; }
+  if (!id) id = store.get("lastRecipe", "");
+  const i = RECIPES.findIndex((r) => r.id === id);
+  idx = i >= 0 ? i : 0;
+  setTab("recipes");
+})();
+</script>
+
+</body></html>
