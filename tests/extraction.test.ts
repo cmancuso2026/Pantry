@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
-import { createClaudeExtractor, semanticProblems, type ExtractContext } from "../src/server/extract/claude";
+import { createClaudeExtractor, jsonFromReply, semanticProblems, type ExtractContext } from "../src/server/extract/claude";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
 import { extractionSchema, extractionWireSchema, fromWire, type ExtractionOutput, type ExtractionWire } from "../src/server/extract/schema";
 import { extractionToDraft } from "../src/server/extract/to-draft";
@@ -36,11 +36,12 @@ function toWire(o: ExtractionOutput): ExtractionWire {
 const wireFixture = () => extractionWireSchema(vocab).parse(toWire(parsedFixture()));
 
 function fakeClient(...responses: Array<() => unknown>) {
-  const parse = vi.fn();
+  const parse = vi.fn(); // the messages.create mock (name kept for the assertions below)
   responses.forEach((r) => parse.mockImplementationOnce(async () => r()));
-  return { client: { beta: { messages: { parse } } } as unknown as Anthropic, parse };
+  return { client: { beta: { messages: { create: parse } } } as unknown as Anthropic, parse };
 }
-const ok = () => ({ stop_reason: "end_turn", parsed_output: wireFixture(), usage: { input_tokens: 1200, output_tokens: 800 }, model: "claude-opus-5-5" });
+const reply = (text: string, stop_reason = "end_turn") => ({ stop_reason, content: [{ type: "text", text }], usage: { input_tokens: 1200, output_tokens: 800 }, model: "claude-opus-5-5" });
+const ok = () => reply(JSON.stringify(wireFixture()));
 
 describe("Claude extractor", () => {
   it("sends images + text with the faithfulness prompt, structured output, and the configured model", async () => {
@@ -49,8 +50,9 @@ describe("Claude extractor", () => {
     const res = await extract({ images: [{ data: Buffer.from("img"), contentType: "image/jpeg" }], text: "1 cup rice" }, ctx);
     const req = parse.mock.calls[0]![0];
     expect(req.model).toBe("my-model");
-    expect(req.output_config.effort).toBe("medium");
-    expect(req.output_config.format).toBeDefined();
+    expect(req.output_config).toEqual({ effort: "medium" }); // no constrained format: its grammar was rejected as too large
+    expect(req.system).toContain("Reply with only one JSON object");
+    expect(req.system).toContain('"missingFields"');
     expect(req.system).toContain("Transcribe; do not improve");
     expect(req.system).toContain("Never fill gaps from general cooking knowledge");
     expect(req.system).toContain("- chicken: Chicken");
@@ -61,25 +63,23 @@ describe("Claude extractor", () => {
   });
 
   it("retries once with the validation errors, then succeeds", async () => {
-    const { client, parse } = fakeClient(() => {
-      throw new Anthropic.AnthropicError("Failed to parse structured output: bad");
-    }, ok);
+    const { client, parse } = fakeClient(() => reply("Here is the recipe: {not json"), ok);
     const res = await createClaudeExtractor(client, "m")({ images: [], text: "x" }, ctx);
     expect(parse).toHaveBeenCalledTimes(2);
     const retryText = parse.mock.calls[1]![0].messages[0].content.at(-1).text;
     expect(retryText).toContain("failed validation");
-    expect(retryText).toContain("Failed to parse structured output");
+    expect(retryText).toContain("not a single valid JSON object");
     expect(res.meta.attempts).toBe(2);
   });
 
   it("gives up after the retry (caller falls back to manual entry)", async () => {
-    const bad = () => ({ ...ok(), parsed_output: { ...wireFixture(), steps: [] } });
+    const bad = () => reply(JSON.stringify({ ...wireFixture(), steps: [] }));
     const { client } = fakeClient(bad, bad);
     await expect(createClaudeExtractor(client, "m")({ images: [], text: "x" }, ctx)).rejects.toThrow(/didn't validate: steps/);
   });
 
   it("surfaces refusals without retrying", async () => {
-    const { client, parse } = fakeClient(() => ({ ...ok(), stop_reason: "refusal", parsed_output: null }));
+    const { client, parse } = fakeClient(() => reply("", "refusal"));
     await expect(createClaudeExtractor(client, "m")({ images: [], text: "x" }, ctx)).rejects.toThrow(/declined/);
     expect(parse).toHaveBeenCalledTimes(1);
   });
@@ -91,6 +91,19 @@ describe("Claude extractor", () => {
     const objects: { properties?: object; required?: string[] }[] = [];
     JSON.parse(json, (_k, v) => (v && typeof v === "object" && "properties" in v ? (objects.push(v), v) : v));
     for (const o of objects) expect(o.required?.sort()).toEqual(Object.keys(o.properties!).sort());
+  });
+
+  it("retries with the schema problems when the JSON has the wrong shape", async () => {
+    const { client, parse } = fakeClient(() => reply(JSON.stringify({ ...wireFixture(), title: null })), ok);
+    const res = await createClaudeExtractor(client, "m")({ images: [], text: "x" }, ctx);
+    expect(parse.mock.calls[1]![0].messages[0].content.at(-1).text).toContain("title");
+    expect(res.output).toEqual(parsedFixture());
+  });
+
+  it("reads the JSON even inside a code fence or with words around it", () => {
+    expect(jsonFromReply('```json\n{"a":1}\n```')).toEqual({ a: 1 });
+    expect(jsonFromReply('Sure: {"a":{"b":2}} done')).toEqual({ a: { b: 2 } });
+    expect(() => jsonFromReply("no json here")).toThrow();
   });
 
   it("turns the API's empty values back into null (missing), changing nothing else", async () => {

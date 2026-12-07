@@ -1,10 +1,13 @@
 /**
  * Claude (vision) extraction: photos / text / fetched page → ExtractionOutput.
- * Structured outputs constrain the JSON; Zod validates it. On a validation failure
- * it retries once with the errors; after that the caller falls back to manual entry.
+ * The model is asked for plain JSON matching the wire schema (given in the system
+ * prompt) and Zod validates it here. Constrained structured outputs were dropped:
+ * the API rejected this schema's grammar as too large. On a parse or validation
+ * failure it retries once with the errors; after that the caller falls back to
+ * manual entry.
  */
 import Anthropic from "@anthropic-ai/sdk";
-import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { z } from "zod/v4";
 import { extractionWireSchema, fromWire, type ExtractionOutput, type ExtractionVocab } from "./schema";
 import { systemPrompt } from "./prompt";
 import type { Category, StoreCategory } from "@/lib/recipe/schema";
@@ -105,9 +108,25 @@ export function semanticProblems(o: ExtractionOutput): string[] {
   return problems;
 }
 
+/** The JSON object in a reply: tolerates a ```json fence or a sentence around it. */
+export function jsonFromReply(text: string): unknown {
+  const fenced = text.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const body = fenced ? fenced[1]! : text;
+  const start = body.indexOf("{");
+  const end = body.lastIndexOf("}");
+  if (start < 0 || end < start) throw new SyntaxError("no JSON object in the reply");
+  return JSON.parse(body.slice(start, end + 1));
+}
+
+const issuesOf = (e: z.ZodError) => e.issues.slice(0, 12).map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`);
+
 export function createClaudeExtractor(client: Anthropic, model: string): Extractor {
   return async (inputs, ctx) => {
     const schema = extractionWireSchema(vocabOf(ctx));
+    const system =
+      systemPrompt(ctx) +
+      "\n\nReply with only one JSON object (no prose, no code fence) that matches this JSON Schema exactly. Include every property; use \"\" (or 0 for qty) where the source gives no value.\n" +
+      JSON.stringify(z.toJSONSchema(schema));
     const content = userContent(inputs);
     const started = Date.now();
     let inputTokens = 0;
@@ -118,48 +137,48 @@ export function createClaudeExtractor(client: Anthropic, model: string): Extract
         attempt > 1
           ? [{ type: "text", text: `Your previous output failed validation:\n- ${lastProblems.join("\n- ")}\nReturn a corrected result. The faithfulness rules still apply.` }]
           : [];
-      try {
-        const res = await client.beta.messages.parse({
-          model,
-          max_tokens: 16000,
-          betas: ["server-side-fallback-2026-07-01"],
-          fallbacks: "default",
-          output_config: { effort: "medium", format: betaZodOutputFormat(schema) },
-          system: systemPrompt(ctx),
-          messages: [{ role: "user", content: [...content, ...retryNote] }],
-        });
-        inputTokens += res.usage.input_tokens;
-        outputTokens += res.usage.output_tokens;
-        if (res.stop_reason === "refusal") {
-          throw new ExtractionError("The AI declined to read this input. Enter the recipe manually.", { model, attempts: attempt, inputTokens, outputTokens });
-        }
-        if (res.stop_reason === "max_tokens") {
-          lastProblems = ["the output was cut off (too long); keep every field but be concise in nothing except your reasoning"];
-          continue;
-        }
-        const parsed = res.parsed_output ? fromWire(res.parsed_output) : null;
-        if (!parsed) {
-          lastProblems = ["no structured output was returned"];
-          continue;
-        }
-        const problems = semanticProblems(parsed);
-        if (problems.length) {
-          lastProblems = problems;
-          continue;
-        }
-        return {
-          output: parsed,
-          meta: { model: res.model, attempts: attempt, latencyMs: Date.now() - started, inputTokens, outputTokens, engine: "claude" },
-        };
-      } catch (e) {
-        if (e instanceof ExtractionError) throw e;
-        if (e instanceof Anthropic.APIError) throw e; // transport/API errors: the SDK already retried
-        if (e instanceof Anthropic.AnthropicError) {
-          lastProblems = [e.message]; // structured-output parse/validation failure
-          continue;
-        }
-        throw e;
+      // Transport/API errors propagate: the SDK already retried them.
+      const res = await client.beta.messages.create({
+        model,
+        max_tokens: 16000,
+        betas: ["server-side-fallback-2026-07-01"],
+        fallbacks: "default",
+        output_config: { effort: "medium" },
+        system,
+        messages: [{ role: "user", content: [...content, ...retryNote] }],
+      });
+      inputTokens += res.usage.input_tokens;
+      outputTokens += res.usage.output_tokens;
+      if (res.stop_reason === "refusal") {
+        throw new ExtractionError("The AI declined to read this input. Enter the recipe manually.", { model, attempts: attempt, inputTokens, outputTokens });
       }
+      if (res.stop_reason === "max_tokens") {
+        lastProblems = ["the output was cut off (too long); keep every field but be concise in nothing except your reasoning"];
+        continue;
+      }
+      const text = res.content.flatMap((b) => (b.type === "text" ? [b.text] : [])).join("");
+      let raw: unknown;
+      try {
+        raw = jsonFromReply(text);
+      } catch (e) {
+        lastProblems = [`the reply was not a single valid JSON object (${(e as Error).message})`];
+        continue;
+      }
+      const checked = schema.safeParse(raw);
+      if (!checked.success) {
+        lastProblems = issuesOf(checked.error);
+        continue;
+      }
+      const parsed = fromWire(checked.data);
+      const problems = semanticProblems(parsed);
+      if (problems.length) {
+        lastProblems = problems;
+        continue;
+      }
+      return {
+        output: parsed,
+        meta: { model: res.model, attempts: attempt, latencyMs: Date.now() - started, inputTokens, outputTokens, engine: "claude" },
+      };
     }
     throw new ExtractionError(`The AI's answer didn't validate: ${lastProblems.join("; ")}`, {
       model,
