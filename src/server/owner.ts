@@ -1,38 +1,33 @@
 /**
- * Phase 1 interim owner gate (replaced by magic-link auth + roles in Phase 2).
- * Entering OWNER_KEY at /unlock sets an httpOnly cookie holding an HMAC
- * (keyed by AUTH_SECRET) so the key itself is never stored client-side.
+ * Request-scoped viewer lookup (session cookie → user + role).
+ * Replaces the Phase 1 OWNER_KEY gate.
  */
-import crypto from "node:crypto";
 import { cookies } from "next/headers";
+import { cache } from "react";
+import { prisma } from "./db";
 import { env } from "./env";
+import { SESSION_COOKIE, userForSession, type SessionUser } from "./auth";
 
-export const OWNER_COOKIE = "pantry_owner";
-
-function token(): string | null {
-  const secret = process.env.AUTH_SECRET;
-  const key = process.env.OWNER_KEY;
-  if (!secret || !key) return null;
-  return crypto.createHmac("sha256", secret).update("owner:" + key).digest("base64url");
+export type ViewerRole = "Owner" | "Editor" | "Viewer";
+export interface Viewer {
+  user: SessionUser | null;
+  role: ViewerRole;
 }
 
-function safeEqual(a: string, b: string) {
-  const x = Buffer.from(a);
-  const y = Buffer.from(b);
-  return x.length === y.length && crypto.timingSafeEqual(x, y);
-}
+const DEMO_USER: SessionUser = { id: "demo-owner", email: "demo@example.invalid", name: "Demo visitor", role: "Owner" };
 
-export function checkOwnerKey(candidate: string): string | null {
-  const key = process.env.OWNER_KEY;
-  const t = token();
-  if (!key || !t) return null;
-  return safeEqual(candidate, key) ? t : null;
-}
+export const getViewer = cache(async (): Promise<Viewer> => {
+  if (env.demo) return { user: DEMO_USER, role: "Owner" }; // SPEC §10: every demo visitor is the Owner
+  const token = (await cookies()).get(SESSION_COOKIE)?.value;
+  const user = await userForSession(prisma, token);
+  return { user, role: user?.role ?? "Viewer" };
+});
 
 export async function isOwner(): Promise<boolean> {
-  if (env.demo) return true; // SPEC §10: every demo visitor is the Owner (sandboxed in Phase 3)
-  const t = token();
-  if (!t) return false;
-  const c = (await cookies()).get(OWNER_COOKIE)?.value;
-  return !!c && safeEqual(c, t);
+  return (await getViewer()).role === "Owner";
+}
+
+export async function isEditorOrOwner(): Promise<boolean> {
+  const r = (await getViewer()).role;
+  return r === "Owner" || r === "Editor";
 }

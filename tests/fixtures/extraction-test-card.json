@@ -1,0 +1,50 @@
+{
+  "isRecipe": true,
+  "title": { "value": "TEST Card Rice", "p": "verbatim", "c": 0.95 },
+  "description": { "value": null, "p": "verbatim", "c": 1 },
+  "serves": { "value": "4", "p": "verbatim", "c": 0.9 },
+  "time": { "value": null, "p": "verbatim", "c": 1 },
+  "extra": { "value": null, "p": "verbatim", "c": 1 },
+  "sourceLabel": { "value": null, "p": "verbatim", "c": 1 },
+  "sourceUrl": null,
+  "categoryId": { "value": "chicken", "p": "inferred", "c": 0.6 },
+  "icon": { "value": "bowl", "p": "inferred", "c": 0.7 },
+  "groupingInferred": true,
+  "groups": [
+    {
+      "name": { "value": "Carbs", "p": "inferred", "c": 0.8 },
+      "ingredients": [
+        {
+          "displayText": { "value": "1 cup test rice", "p": "verbatim", "c": 0.95 },
+          "shopping": [{ "storeCategory": "grains", "item": "Test rice", "qty": 1, "unit": "cup" }],
+          "shoppingConfidence": 0.9
+        },
+        {
+          "displayText": { "value": "2 cups water", "p": "verbatim", "c": 0.9 },
+          "shopping": [],
+          "shoppingConfidence": 0.95
+        }
+      ]
+    },
+    {
+      "name": { "value": "Seasonings", "p": "inferred", "c": 0.8 },
+      "ingredients": [
+        {
+          "displayText": { "value": "1/2 tsp test salt", "p": "normalized", "c": 0.4 },
+          "shopping": [{ "storeCategory": "spices", "item": "Test salt", "qty": 0.5, "unit": "tsp" }],
+          "shoppingConfidence": 0.5
+        }
+      ]
+    }
+  ],
+  "steps": [
+    { "subtitle": { "value": null, "p": "verbatim", "c": 1 }, "text": { "value": "Rinse the test rice.", "p": "verbatim", "c": 0.9 }, "timer": { "value": null, "p": "verbatim", "c": 1 } },
+    { "subtitle": { "value": null, "p": "verbatim", "c": 1 }, "text": { "value": "Bake covered until done.", "p": "verbatim", "c": 0.8 }, "timer": { "value": null, "p": "verbatim", "c": 1 } }
+  ],
+  "notes": [{ "value": "Test note from the card.", "p": "verbatim", "c": 0.6 }],
+  "missingFields": [
+    { "path": "extra", "label": "Oven temperature isn't on the card" },
+    { "path": "steps.1.timer", "label": "Baking time isn't on the card" }
+  ],
+  "unreadable": [{ "text": "a smudged word after 'salt'", "where": "ingredient 3" }]
+}

@@ -7,7 +7,7 @@ export default async function setup() {
   execSync("npx prisma migrate deploy", { stdio: "pipe", env: { ...process.env, DATABASE_URL: url } });
   const db = new PrismaClient({ datasources: { db: { url } } });
   await db.$executeRawUnsafe(
-    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","HouseholdItem","Reminder","Setting" CASCADE`,
+    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","HouseholdItem","Reminder","Setting","Media","Submission","LoginToken","Session","User" CASCADE`,
   );
   await seedDatabase(db, { log: false });
 }
