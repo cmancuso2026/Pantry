@@ -51,10 +51,17 @@ export async function requestLogin(
 ): Promise<{ sent: boolean }> {
   const email = normalizeEmail(rawEmail);
   const user = await eligibleUser(db, email);
-  if (!user) return { sent: false };
+  // The visitor always sees the same answer; the reason goes to the server log only (no email address).
+  if (!user) {
+    console.warn(JSON.stringify({ evt: "auth.link_skipped", reason: process.env.OWNER_EMAIL ? "not_a_user" : "owner_email_not_set" }));
+    return { sent: false };
+  }
   // At most 5 links per email per 15 minutes.
   const recent = await db.loginToken.count({ where: { email, createdAt: { gt: new Date(Date.now() - TOKEN_MINUTES * 60_000) } } });
-  if (recent >= 5) return { sent: false };
+  if (recent >= 5) {
+    console.warn(JSON.stringify({ evt: "auth.link_skipped", reason: "too_many_links_try_in_15_min" }));
+    return { sent: false };
+  }
   const token = randomToken();
   await db.loginToken.create({ data: { id: sha256(token), email, expiresAt: new Date(Date.now() + TOKEN_MINUTES * 60_000) } });
   const link = `${appUrl}/signin/confirm?token=${encodeURIComponent(token)}`;
