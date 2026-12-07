@@ -24,6 +24,7 @@ export const sendMail: Mailer = async (m) => {
     console.warn(JSON.stringify({ evt: "mail.no_server", subject: m.subject, text: m.text }));
     return;
   }
-  transport ??= nodemailer.createTransport(server);
+  // Fail fast (instead of nodemailer's 2-minute default) when the host blocks SMTP.
+  transport ??= nodemailer.createTransport({ url: server, connectionTimeout: 10_000, greetingTimeout: 10_000, socketTimeout: 20_000 });
   await transport.sendMail({ from: process.env.EMAIL_FROM || "Pantry <no-reply@localhost>", to: m.to, subject: m.subject, text: m.text });
 };
