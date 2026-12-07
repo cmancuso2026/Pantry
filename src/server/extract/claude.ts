@@ -5,7 +5,7 @@
  */
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { extractionSchema, type ExtractionOutput, type ExtractionVocab } from "./schema";
+import { extractionWireSchema, fromWire, type ExtractionOutput, type ExtractionVocab } from "./schema";
 import { systemPrompt } from "./prompt";
 import type { Category, StoreCategory } from "@/lib/recipe/schema";
 
@@ -107,7 +107,7 @@ export function semanticProblems(o: ExtractionOutput): string[] {
 
 export function createClaudeExtractor(client: Anthropic, model: string): Extractor {
   return async (inputs, ctx) => {
-    const schema = extractionSchema(vocabOf(ctx));
+    const schema = extractionWireSchema(vocabOf(ctx));
     const content = userContent(inputs);
     const started = Date.now();
     let inputTokens = 0;
@@ -137,7 +137,7 @@ export function createClaudeExtractor(client: Anthropic, model: string): Extract
           lastProblems = ["the output was cut off (too long); keep every field but be concise in nothing except your reasoning"];
           continue;
         }
-        const parsed = res.parsed_output;
+        const parsed = res.parsed_output ? fromWire(res.parsed_output) : null;
         if (!parsed) {
           lastProblems = ["no structured output was returned"];
           continue;

@@ -3,7 +3,8 @@ import path from "node:path";
 import Anthropic from "@anthropic-ai/sdk";
 import { describe, expect, it, vi } from "vitest";
 import { createClaudeExtractor, semanticProblems, type ExtractContext } from "../src/server/extract/claude";
-import { extractionSchema } from "../src/server/extract/schema";
+import { betaZodOutputFormat } from "@anthropic-ai/sdk/helpers/beta/zod";
+import { extractionSchema, extractionWireSchema, fromWire, type ExtractionOutput, type ExtractionWire } from "../src/server/extract/schema";
 import { extractionToDraft } from "../src/server/extract/to-draft";
 import { systemPrompt } from "../src/server/extract/prompt";
 import { needsReview } from "../src/lib/recipe/draft";
@@ -13,14 +14,33 @@ import { LEGACY, ROOT } from "./helpers";
 const seed = buildSeedFile(LEGACY);
 const ctx: ExtractContext = { categories: seed.categories, iconIds: Object.keys(seed.icons), storeCategories: seed.storeCategories };
 const fixture = JSON.parse(fs.readFileSync(path.join(ROOT, "tests/fixtures/extraction-test-card.json"), "utf8"));
-const parsedFixture = () => extractionSchema({ categoryIds: ["chicken", "pasta", "seafood", "redmeat"], iconIds: Object.keys(seed.icons) as [string, ...string[]], storeCategoryIds: seed.storeCategories.map((c) => c.id) as [string, ...string[]] }).parse(fixture);
+const vocab = { categoryIds: ["chicken", "pasta", "seafood", "redmeat"] as [string, ...string[]], iconIds: Object.keys(seed.icons) as [string, ...string[]], storeCategoryIds: seed.storeCategories.map((c) => c.id) as [string, ...string[]] };
+const parsedFixture = () => extractionSchema(vocab).parse(fixture);
+
+/** The same answer as the API now sends it: "" and qty 0 instead of null. */
+function toWire(o: ExtractionOutput): ExtractionWire {
+  const nf = <T extends { value: string | null }>(f: T) => ({ ...f, value: f.value ?? "" });
+  return {
+    ...o,
+    title: nf(o.title),
+    description: nf(o.description),
+    serves: nf(o.serves),
+    time: nf(o.time),
+    extra: nf(o.extra),
+    sourceLabel: nf(o.sourceLabel),
+    sourceUrl: o.sourceUrl ?? "",
+    groups: o.groups.map((g) => ({ ...g, ingredients: g.ingredients.map((i) => ({ ...i, shopping: i.shopping.map((l) => ({ ...l, qty: l.qty ?? 0, unit: l.unit ?? "" })) })) })),
+    steps: o.steps.map((st) => ({ ...st, subtitle: nf(st.subtitle), timer: nf(st.timer) })),
+  };
+}
+const wireFixture = () => extractionWireSchema(vocab).parse(toWire(parsedFixture()));
 
 function fakeClient(...responses: Array<() => unknown>) {
   const parse = vi.fn();
   responses.forEach((r) => parse.mockImplementationOnce(async () => r()));
   return { client: { beta: { messages: { parse } } } as unknown as Anthropic, parse };
 }
-const ok = () => ({ stop_reason: "end_turn", parsed_output: parsedFixture(), usage: { input_tokens: 1200, output_tokens: 800 }, model: "claude-opus-5-5" });
+const ok = () => ({ stop_reason: "end_turn", parsed_output: wireFixture(), usage: { input_tokens: 1200, output_tokens: 800 }, model: "claude-opus-5-5" });
 
 describe("Claude extractor", () => {
   it("sends images + text with the faithfulness prompt, structured output, and the configured model", async () => {
@@ -53,7 +73,7 @@ describe("Claude extractor", () => {
   });
 
   it("gives up after the retry (caller falls back to manual entry)", async () => {
-    const bad = () => ({ ...ok(), parsed_output: { ...parsedFixture(), steps: [] } });
+    const bad = () => ({ ...ok(), parsed_output: { ...wireFixture(), steps: [] } });
     const { client } = fakeClient(bad, bad);
     await expect(createClaudeExtractor(client, "m")({ images: [], text: "x" }, ctx)).rejects.toThrow(/didn't validate: steps/);
   });
@@ -62,6 +82,29 @@ describe("Claude extractor", () => {
     const { client, parse } = fakeClient(() => ({ ...ok(), stop_reason: "refusal", parsed_output: null }));
     await expect(createClaudeExtractor(client, "m")({ images: [], text: "x" }, ctx)).rejects.toThrow(/declined/);
     expect(parse).toHaveBeenCalledTimes(1);
+  });
+
+  it("the format sent to the API has no nullable/union fields and nothing optional", () => {
+    const json = JSON.stringify((betaZodOutputFormat(extractionWireSchema(vocab)) as unknown as { schema: unknown }).schema);
+    expect(json).not.toMatch(/anyOf|oneOf|"type":\[|"null"/);
+    // Every object lists all of its properties as required.
+    const objects: { properties?: object; required?: string[] }[] = [];
+    JSON.parse(json, (_k, v) => (v && typeof v === "object" && "properties" in v ? (objects.push(v), v) : v));
+    for (const o of objects) expect(o.required?.sort()).toEqual(Object.keys(o.properties!).sort());
+  });
+
+  it("turns the API's empty values back into null (missing), changing nothing else", async () => {
+    const res = await createClaudeExtractor(fakeClient(ok).client, "m")({ images: [], text: "x" }, ctx);
+    expect(res.output).toEqual(parsedFixture());
+    expect(fromWire(toWire(parsedFixture()))).toEqual(parsedFixture());
+    const w = wireFixture();
+    w.serves.value = "   ";
+    w.groups[0]!.ingredients[0]!.shopping[0]!.unit = "";
+    w.groups[0]!.ingredients[0]!.shopping[0]!.qty = 0;
+    const o = fromWire(w);
+    expect(o.serves.value).toBeNull();
+    expect(o.groups[0]!.ingredients[0]!.shopping[0]).toMatchObject({ qty: null, unit: null });
+    expect(o.title.value).toBe(w.title.value);
   });
 
   it("semantic checks catch empty recipes and bad quantities", () => {
