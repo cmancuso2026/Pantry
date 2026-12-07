@@ -8,8 +8,7 @@ import type { AppData } from "@/lib/types";
 
 export const DATA_TAG = "pantry-data";
 
-export const getAppData = unstable_cache(
-  async (): Promise<AppData> => {
+async function loadAppData(): Promise<AppData> {
     const [recipes, categories, storeCategories, icons, household, media, tags, recipeTags, views] = await Promise.all([
       listRecipes(prisma),
       prisma.category.findMany({ orderBy: { position: "asc" } }),
@@ -41,7 +40,8 @@ export const getAppData = unstable_cache(
       recipeTags: byRecipe,
       views,
     };
-  },
-  ["app-data-v3"],
-  { revalidate: 300, tags: [DATA_TAG] },
-);
+}
+
+/** Cached for everyone in production; per visitor (no shared cache) in the demo. */
+export const getAppData: () => Promise<AppData> =
+  process.env.DEMO_MODE === "true" ? loadAppData : unstable_cache(loadAppData, ["app-data-v3"], { revalidate: 300, tags: [DATA_TAG] });

@@ -1,3 +1,4 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import type { ZodError } from "zod";
 import { getViewer, type Viewer, type ViewerRole } from "./owner";
@@ -59,4 +60,13 @@ export async function handle(fn: () => Promise<Response>): Promise<Response> {
 
 export async function readJson(req: Request): Promise<unknown> {
   return req.json().catch(() => null);
+}
+
+/** Cron endpoints: `Authorization: Bearer $CRON_SECRET`. */
+export function cronAuthorized(req: Request) {
+  const secret = process.env.CRON_SECRET;
+  const got = req.headers.get("authorization") ?? "";
+  if (!secret) return false;
+  const want = `Bearer ${secret}`;
+  return got.length === want.length && crypto.timingSafeEqual(Buffer.from(got), Buffer.from(want));
 }

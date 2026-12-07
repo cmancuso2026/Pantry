@@ -17,7 +17,11 @@
     "db:seed": "tsx prisma/seed.ts",
     "cron:reminder": "node scripts/cron-reminder.mjs",
     "test": "vitest run",
-    "test:e2e": "playwright test --trace off"
+    "test:e2e": "playwright test --trace off",
+    "db:seed-demo": "tsx prisma/seed-demo.ts --yes-wipe-demo",
+    "cron:demo-reset": "node scripts/cron-demo-reset.mjs",
+    "test:e2e:demo": "playwright test -c playwright.demo.config.ts --trace off",
+    "demo:card": "tsx scripts/gen-demo-card.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

@@ -428,3 +428,15 @@ input.txt, select.txt { width: 100%; min-width: 0; }
 }
 .wrap[data-layout] > * { min-width: 0; }
 .vfield + .formgrid { margin-top: 16px; }
+
+/* Demo (SPEC §10) */
+.demobar { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; justify-content: space-between; background: #FCEBC4; color: var(--ink); border-bottom: 1px solid #E8CF94; padding: 10px max(16px, env(safe-area-inset-left, 0px)); font-size: 0.9rem; }
+.demobar p { margin: 0; max-width: 760px; }
+.demobar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.demobar button { font: 600 0.85rem var(--body); color: var(--ink); background: #fff; border: 1px solid #E8CF94; border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+.tour { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(90px + env(safe-area-inset-bottom, 0px)); z-index: 30; width: min(360px, calc(100vw - 32px)); background: var(--paper); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; box-shadow: 0 12px 32px rgba(44, 24, 16, 0.18); }
+.tour h2 { font: 600 1.15rem var(--display); margin: 2px 0 6px; }
+.tour p { margin: 0 0 12px; font-size: 0.93rem; color: var(--ink-soft); }
+.tour .tour-count { font: 700 0.72rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin: 0; }
+.tour .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tour-target { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }

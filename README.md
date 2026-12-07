@@ -38,11 +38,12 @@ npm run dev
 ```bash
 npm test                         # Vitest: migration, shopping parity, reminder, auth, extraction, submissions (DB pantry_test)
 npm run build && npm run test:e2e   # Playwright key flows (uses DB pantry_e2e, port 3100)
+npm run test:e2e:demo            # Demo mode: two visitors at once, reset, tour (DB pantry_demo_e2e, port 3200)
 node tests/visual/compare.mjs    # pixel-diff every card vs the legacy page (app running on :3000)
 ```
 
 Test databases default to `postgresql://postgres@localhost:5432/pantry_test` and `…/pantry_e2e`
-(override with `TEST_DATABASE_URL` / `E2E_DATABASE_URL`). The suites truncate them, so never point them at real data.
+and `…/pantry_demo_e2e` (override with `TEST_DATABASE_URL` / `E2E_DATABASE_URL` / `DEMO_E2E_DATABASE_URL`). The suites truncate them, so never point them at real data.
 
 ## Deploying to Railway
 
@@ -58,3 +59,37 @@ Test databases default to `postgresql://postgres@localhost:5432/pantry_test` and
    `SLACK_OWNER_DM_ID` is your Slack user ID (the bot DMs you).
 5. **Cutover:** once the cron service is live, turn off the old Claude scheduled task that sends the reminder today,
    or you'll get two reminders.
+
+## Demo deployment
+
+The public demo is a **separate Railway service with its own Postgres**, running the same code with
+`DEMO_MODE=true`. It never connects to the production database, bucket, Slack, or email.
+
+- **Every visitor is the Owner.** A banner explains that changes are sandboxed, offers a 4-step tour and
+  a "Reset my demo" button.
+- **Per-visitor sandbox.** The demo database's `public` schema is a read-only template. Each visitor gets a
+  cookie and their own Postgres schema (`demo_<id>`), built on first request by replaying the migrations and
+  copying the template. Sandboxes expire 24 hours after creation; the nightly cron drops all of them; at most
+  `DEMO_MAX_SANDBOXES` (500) are kept, dropping the least recently used first.
+- **Template content** (`npm run db:seed-demo`): the 16 recipes from `prisma/seed/recipes.json`, with three held
+  back so they arrive as suggestions instead, plus 7 queued suggestions made only from those same recipes:
+  typed text, a photo of a handwritten card (`prisma/seed/demo/`, rendered from the recipe text by
+  `npm run demo:card`), a web import missing its oven temperature, two one-field edits, a duplicate and an
+  incomplete one. Submitters have obviously fake names.
+- **Turned off:** Slack (a preview is shown), email, the reminder cron, managing editors. Live AI reading
+  is limited to 3 per visitor and `DEMO_DAILY_AI_BUDGET_USD` per day; past that, the draft is left empty for
+  the visitor to fill in.
+
+Setup:
+
+1. Add a second **Postgres** and a **web service** from this repo. Variables: `DEMO_MODE=true` (needed at build
+   time too), `DATABASE_URL` (the demo Postgres), `APP_URL`, `ANTHROPIC_API_KEY` (a separate, low-limit key),
+   `DEMO_DAILY_AI_BUDGET_USD`, `CRON_SECRET`, and a volume at `MEDIA_DIR` or a separate bucket. Leave
+   `SLACK_*`, `EMAIL_SERVER` and `OWNER_EMAIL` unset.
+2. In the demo service's settings, **override the pre-deploy command** from `railway.json` with
+   `npm run db:deploy && npm run db:seed-demo` (the demo seed refuses to run unless `DEMO_MODE=true`;
+   it wipes and rebuilds the template).
+3. **Demo cron service:** start command `npm run cron:demo-reset`, schedule `0 8 * * *` (nightly, UTC),
+   variables `APP_URL` and `CRON_SECRET` matching the demo web service.
+4. Postgres connections: each active visitor uses up to `DEMO_CONNECTIONS_PER_SANDBOX` (2), for at most
+   `DEMO_MAX_SANDBOX_CLIENTS` (25) visitors at once, so keep the database's `max_connections` above ~60.

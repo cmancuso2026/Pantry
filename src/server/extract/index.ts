@@ -22,5 +22,20 @@ export function getExtractor(): Extractor {
   const fixture = process.env.PANTRY_FAKE_AI_FIXTURE;
   if (fixture) cached = fixtureExtractor(fixture);
   else cached = createClaudeExtractor(new Anthropic({ timeout: 5 * 60_000 }), process.env.ANTHROPIC_MODEL || "claude-opus-5-5");
+  if (process.env.DEMO_MODE === "true") cached = demoWrapped(cached);
   return cached;
+}
+
+/** Demo: per-visitor and daily limits (loaded lazily; the demo modules are server-only). */
+function demoWrapped(inner: Extractor): Extractor {
+  return async (inputs, ctx) => {
+    const [{ demoLimitedExtractor }, { demoSandboxes }, { currentSandboxId }] = await Promise.all([import("../demo/ai"), import("../demo"), import("../demo/sandbox")]);
+    const limited = demoLimitedExtractor(inner, {
+      base: demoSandboxes().base,
+      sandboxId: currentSandboxId,
+      dailyBudgetUsd: Number(process.env.DEMO_DAILY_AI_BUDGET_USD ?? 5),
+      pricing: { input: Number(process.env.DEMO_AI_USD_PER_MTOK_INPUT ?? 4), output: Number(process.env.DEMO_AI_USD_PER_MTOK_OUTPUT ?? 20) },
+    });
+    return limited(inputs, ctx);
+  };
 }

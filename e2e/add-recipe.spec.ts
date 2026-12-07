@@ -123,8 +123,14 @@ test("owner invites an editor and can turn off direct publishing", async ({ page
   await expect(row).toContainText("Removed");
   const box = page.getByRole("checkbox");
   await expect(box).toBeChecked();
-  await box.uncheck();
-  await page.reload();
-  await expect(page.getByRole("checkbox")).not.toBeChecked();
-  await page.getByRole("checkbox").check();
+  const saved = () => page.waitForResponse((r) => r.url().endsWith("/api/admin/settings") && r.request().method() === "PUT");
+  try {
+    await Promise.all([saved(), box.uncheck()]);
+    await page.reload();
+    await expect(page.getByRole("checkbox")).not.toBeChecked();
+    await Promise.all([saved(), page.getByRole("checkbox").check()]);
+  } finally {
+    // Shared setting: never leave it off for the tests that follow.
+    await db.setting.deleteMany({ where: { key: "editorsPublishDirectly" } });
+  }
 });

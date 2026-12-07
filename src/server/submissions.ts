@@ -20,7 +20,7 @@ export const MAX_PHOTOS = 10;
 export interface RawInputs {
   text: string | null;
   url: string | null;
-  fetched?: { finalUrl: string; title: string | null; jsonLd: unknown; text: string; htmlKey: string } | null;
+  fetched?: { finalUrl: string; title: string | null; jsonLd: unknown; text: string; htmlKey: string | null } | null;
   fetchError?: string | null;
 }
 
