@@ -1,0 +1,119 @@
+"use client";
+
+import type { RecipeSnapshot } from "@/lib/recipe/schema";
+import { Icon } from "./Icon";
+
+interface Props {
+  recipe: RecipeSnapshot;
+  categoryLabel: string;
+  iconPaths: string | undefined;
+  done: Set<string>;
+  inList: boolean;
+  onToggle: (key: string) => void;
+  onMarkAll: (keys: string[]) => void;
+  onToggleList: () => void;
+}
+
+/** The flip card. Markup and classes mirror the legacy renderCard() so the legacy CSS applies unchanged. */
+export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, onToggle, onMarkAll, onToggleList }: Props) {
+  const pills = [categoryLabel];
+  if (r.serves) pills.push(`Serves ${r.serves}`);
+  pills.push(`${r.steps.length} steps`);
+  if (r.time) pills.push(r.time);
+  if (r.extra) pills.push(r.extra);
+
+  return (
+    <article className="card" id="card" aria-live="polite" key={r.id} data-recipe={r.id}>
+      <header className="head">
+        <div className="icon">
+          <Icon paths={iconPaths} />
+        </div>
+        <div className="head-text">
+          <h2>{r.title}</h2>
+          <p className="desc">{r.description}</p>
+          <div className="meta">
+            {pills.map((p, i) => (
+              <span className="pill" key={i}>
+                {p}
+              </span>
+            ))}
+          </div>
+          <button type="button" className={`pillbtn addlist${inList ? " on" : ""}`} id="addList" onClick={onToggleList}>
+            {inList ? "✓ On shopping list" : "+ Add to shopping list"}
+          </button>
+        </div>
+      </header>
+      <div className="body">
+        <section>
+          <h3 className="label">Ingredients</h3>
+          <div className="groups">
+            {r.groups.map((g, gi) => {
+              const keys = g.ingredients.map((_, i) => `i${gi}-${i}`);
+              const allDone = keys.every((k) => done.has(k));
+              return (
+                <div className="group" key={gi}>
+                  <h4>
+                    {g.name}
+                    <button type="button" className={`markall${allDone ? " done" : ""}`} data-g={gi} onClick={() => onMarkAll(keys)}>
+                      {allDone ? "Undo" : "Mark all"}
+                    </button>
+                  </h4>
+                  <ul>
+                    {g.ingredients.map((ing, i) => {
+                      const k = `i${gi}-${i}`;
+                      return (
+                        <li key={k}>
+                          <button type="button" className="ing" data-k={k} aria-pressed={done.has(k)} onClick={() => onToggle(k)}>
+                            {ing.displayText}
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+        <section>
+          <h3 className="label">
+            Instructions <span className="hint">tap a step when it&apos;s done</span>
+          </h3>
+          <ol className="steps">
+            {r.steps.map((s, i) => {
+              const k = `s${i}`;
+              return (
+                <li key={k}>
+                  <button type="button" className="step" data-k={k} aria-pressed={done.has(k)} onClick={() => onToggle(k)}>
+                    <span className="num">{i + 1}</span>
+                    <span>
+                      {s.subtitle ? <span className="sub">{s.subtitle}</span> : null}
+                      {s.text}
+                      {s.timer ? (
+                        <>
+                          <br />
+                          <span className="timer">{s.timer}</span>
+                        </>
+                      ) : null}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </div>
+      <section className="notes">
+        <h3 className="label">Notes</h3>
+        {r.notes.length ? (
+          <ul>
+            {r.notes.map((n, i) => (
+              <li key={i}>{n}</li>
+            ))}
+          </ul>
+        ) : null}
+        <p className="source">{`Source: ${r.sourceLabel}`}</p>
+      </section>
+    </article>
+  );
+}

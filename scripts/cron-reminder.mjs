@@ -1,0 +1,14 @@
+/**
+ * Railway cron service entry point (schedule: every 15 minutes).
+ * Asks the web service to send the household reminder if it is due.
+ * Needs APP_URL (the web service's URL) and CRON_SECRET.
+ */
+const url = `${(process.env.APP_URL || "").replace(/\/$/, "")}/api/cron/reminder`;
+if (!process.env.APP_URL || !process.env.CRON_SECRET) {
+  console.error("APP_URL and CRON_SECRET are required");
+  process.exit(1);
+}
+const res = await fetch(url, { method: "POST", headers: { Authorization: `Bearer ${process.env.CRON_SECRET}` } });
+const body = await res.text();
+console.log(JSON.stringify({ evt: "cron.reminder", status: res.status, body: body.slice(0, 500) }));
+process.exit(res.ok ? 0 : 1);
