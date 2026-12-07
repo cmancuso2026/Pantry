@@ -1,4 +1,4 @@
-import type { Category, HouseholdItem, RecipeSnapshot, StoreCategory } from "./recipe/schema";
+import type { Category, RecipeSnapshot, StoreCategory } from "./recipe/schema";
 import type { ViewConfig } from "./views";
 
 export interface AppData {
@@ -6,7 +6,6 @@ export interface AppData {
   categories: Category[];
   storeCategories: StoreCategory[];
   icons: Record<string, string>;
-  household: HouseholdItem[];
   /** Original photos per recipe id (only recipes that have them). */
   originals: Record<string, { id: string; width: number; height: number }[]>;
   tags: { id: string; label: string }[];

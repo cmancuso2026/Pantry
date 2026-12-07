@@ -137,8 +137,9 @@ describe("migration", () => {
     expect((await db.storeCategory.findMany({ orderBy: { position: "asc" } })).map((c) => [c.id, c.label])).toEqual(legacy.CATS);
     const icons = Object.fromEntries((await db.icon.findMany()).map((i) => [i.id, i.svg]));
     expect(icons).toEqual(legacy.ICONS);
-    const hh = await db.householdItem.findMany({ orderBy: { position: "asc" } });
-    expect(hh.map((h) => ({ name: h.name, group: h.group }))).toEqual(legacy.REM_DEFAULT.items);
+    const hh = await db.shopItem.findMany({ orderBy: { position: "asc" } });
+    expect(hh.map((h) => ({ name: h.name, group: h.section.replace(/^hh:/, "") }))).toEqual(legacy.REM_DEFAULT.items);
+    expect(hh.every((h) => h.section.startsWith("hh:"))).toBe(true);
     expect(hh.map((h) => h.name)).toEqual(["Toilet paper", "Paper towels"]);
   });
 });

@@ -2,19 +2,17 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { prisma } from "./db";
 import { listRecipes } from "./recipes";
-import { getHousehold } from "./household";
 import { listViews } from "./views";
 import type { AppData } from "@/lib/types";
 
 export const DATA_TAG = "pantry-data";
 
 async function loadAppData(): Promise<AppData> {
-    const [recipes, categories, storeCategories, icons, household, media, tags, recipeTags, views] = await Promise.all([
+    const [recipes, categories, storeCategories, icons, media, tags, recipeTags, views] = await Promise.all([
       listRecipes(prisma),
       prisma.category.findMany({ orderBy: { position: "asc" } }),
       prisma.storeCategory.findMany({ orderBy: { position: "asc" } }),
       prisma.icon.findMany(),
-      getHousehold(prisma),
       prisma.media.findMany({
         where: { kind: "source", recipe: { status: "Published" } },
         orderBy: [{ recipeId: "asc" }, { position: "asc" }],
@@ -33,7 +31,6 @@ async function loadAppData(): Promise<AppData> {
       categories,
       storeCategories,
       icons: Object.fromEntries(icons.map((i) => [i.id, i.svg])),
-      household,
       originals,
       tags,
       recipeTags: byRecipe,

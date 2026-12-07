@@ -126,12 +126,25 @@ model RecipeRevision {
   @@index([recipeId, createdAt])
 }
 
-model HouseholdItem {
+/// Quick-add catalog: things bought that aren't from a recipe (merged from the old
+/// HouseholdItem). section is a StoreCategory id or "hh:<group>" (Baby, Pet, Paper Goods, Cleaning, Other).
+model ShopItem {
   id        String   @id @default(cuid())
-  name      String   @unique
-  group     String // Baby | Pet | Paper Goods | Cleaning | Other
+  name      String
+  key       String   @unique // lowercase, trimmed name
+  section   String
   position  Int      @default(0)
   createdAt DateTime @default(now())
+}
+
+/// The one shared household shopping list (signed-in users and the Slack bot).
+/// recipes: [{ id, factor }], items: [{ name, section }], checked: [list key].
+model ShoppingList {
+  id        String   @id @default("household")
+  recipes   Json     @default("[]")
+  items     Json     @default("[]")
+  checked   Json     @default("[]")
+  updatedAt DateTime @updatedAt
 }
 
 /// Small shared settings (e.g. default Slack destination for the shopping list).

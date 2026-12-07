@@ -34,8 +34,9 @@ export async function seedDatabase(db = new PrismaClient(), opts: { log?: boolea
       await saveRecipe(db, r, { reason: IMPORT_REASON });
       created++;
     }
-    if ((await db.householdItem.count()) === 0) {
-      await db.householdItem.createMany({ data: file.household.items.map((x, i) => ({ ...x, position: i })) });
+    // Legacy household defaults become the first quick-add items (only on an empty catalog).
+    if ((await db.shopItem.count()) === 0) {
+      await db.shopItem.createMany({ data: file.household.items.map((x, i) => ({ name: x.name, key: x.name.trim().toLowerCase(), section: "hh:" + x.group, position: i })) });
     }
     if (log) console.log(`Seed complete: ${created} recipes imported, ${file.recipes.length - created} already present.`);
   } finally {

@@ -19,7 +19,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 
 export async function seedDemoTemplate(db: PrismaClient, storage: Storage) {
   await db.$executeRawUnsafe(
-    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","HouseholdItem","Setting","Media","Submission","LoginToken","Session","User","RecipeTag","Tag","DisplayView" CASCADE`,
+    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","ShopItem","ShoppingList","Setting","Media","Submission","LoginToken","Session","User","RecipeTag","Tag","DisplayView" CASCADE`,
   );
   await seedDatabase(db, { log: false });
   await db.user.create({ data: DEMO_OWNER });

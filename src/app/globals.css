@@ -438,3 +438,18 @@ input.txt, select.txt { width: 100%; min-width: 0; }
 .tour .tour-count { font: 700 0.72rem var(--body); text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent); margin: 0; }
 .tour .actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .tour-target { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 12px; }
+
+/* Phase 4: servings + added items on the shopping list */
+.servings { display: grid; gap: 6px; margin: 0 0 14px; padding: 10px 12px; background: var(--tint); border-radius: 12px; }
+.srow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+.srow .sname { flex: 1 1 160px; min-width: 0; font-weight: 600; }
+.srow select.txt { width: auto; padding-block: 6px; }
+.stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--paper); border: 1px solid var(--line); border-radius: 999px; padding: 2px; }
+.stepper button { width: 32px; height: 32px; border: 0; border-radius: 999px; background: none; color: var(--accent-deep); font: 700 1.1rem var(--body); cursor: pointer; }
+.stepper button:disabled { color: var(--done); cursor: default; }
+.stepper .sval { min-width: 82px; text-align: center; font-variant-numeric: tabular-nums; font-size: 0.95rem; }
+.sremove { border: 0; background: none; color: var(--accent-deep); font-size: 1.2rem; line-height: 1; padding: 4px 8px; border-radius: 999px; cursor: pointer; }
+.cat li.editing { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.itemedit { display: inline-flex; align-items: center; gap: 4px; }
+.itemedit select.txt { width: auto; max-width: 150px; padding-block: 4px; font-size: 0.9rem; }
+#addItemForm .txt[type="text"] { flex: 1 1 200px; min-width: 0; }

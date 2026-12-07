@@ -73,36 +73,76 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
   await expect(garlic).toHaveAttribute("aria-pressed", "true");
   await page.reload();
   await expect(page.locator('.item[data-key="produce|Garlic"]')).toHaveAttribute("aria-pressed", "true");
-  await page.locator('#choose button[data-id="household"]').click();
-  await expect(page.locator('.cat[data-cat="hh:Paper Goods"]')).toContainText("Toilet paper");
+  // Servings: burgers serve 5; one more serving scales the buns 5 → 6.
+  await expect(page.locator('.item[data-key="bakery|Burger buns"] .amt')).toHaveText("5");
+  await page.getByRole("button", { name: "More servings of Homemade Beef Burgers" }).click();
+  await expect(page.locator('#servings [data-recipe="burgers"] .sval')).toHaveText("serves 6");
+  await expect(page.locator('.item[data-key="bakery|Burger buns"] .amt')).toHaveText("6");
+  // A recipe without a single serving number gets a multiplier instead.
+  await page.locator('#choose button[data-id="gumbo"]').click();
+  await page.getByLabel("Amount of Tony's Easy Gumbo").selectOption("2");
+  // Your own item, typed (no quick-add list when not signed in).
+  await expect(page.locator("#quickItems")).toHaveCount(0);
+  await page.locator("#addItem").fill("Trash bags");
+  await page.locator("#addItemForm button").click();
+  await expect(page.locator('.item[data-key="hh:Cleaning|Trash bags"] .from')).toHaveText("Added");
+  await expect(page.locator("#shopBadge")).toHaveText("5");
+  await page.reload();
+  await expect(page.locator('#servings [data-recipe="burgers"] .sval')).toHaveText("serves 6");
+  await expect(page.locator('.item[data-key="hh:Cleaning|Trash bags"]')).toBeVisible();
   await expect(page.locator("#slackOpen")).toHaveCount(0); // not signed in
   await page.locator("#clearList").click();
-  await expect(page.locator("#shopList")).toContainText("Pick one or more recipes above");
+  await expect(page.locator("#shopList")).toContainText("Pick recipes or add your own items above");
   await expect(page.locator("#shopBadge")).toBeHidden();
 });
 
-test("owner sign-in gates household item edits", async ({ page, request }) => {
-  const denied = await request.put("/api/household", { data: {}, headers: { Origin: "http://localhost:3100" } });
-  expect(denied.status()).toBe(401);
-  await page.goto("/shopping");
-  await expect(page.locator("#hhPanel")).toHaveCount(0); // not signed in
+test("signed in, the list is shared between devices; quick-add items are remembered", async ({ page, browser, request }) => {
+  const origin = { Origin: "http://localhost:3100" };
+  expect((await request.get("/api/list")).status()).toBe(401);
+  expect((await request.patch("/api/list", { data: { ops: [{ op: "clear" }] }, headers: origin })).status()).toBe(401);
+
   await signIn(page, OWNER_EMAIL, "Owner");
+  await page.request.patch("/api/list", { data: { ops: [{ op: "clear" }] }, headers: origin });
   await page.goto("/shopping");
-  await page.locator("#hhAdd").fill("Dog food");
-  await page.locator("#hhAddForm button").click();
-  await page.locator("#hhSave").click();
-  await expect(page.locator("#hhStatus")).toContainText("Saved. 3 items.");
+  // The legacy household items are the first quick-add items.
+  await expect(page.locator("#quickItems")).toContainText("Toilet paper");
+  await page.locator('#quickItems [data-quick="toilet paper"]').click();
+  await expect(page.locator('#quickItems [data-quick="toilet paper"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator('#choose button[data-id="burgers"]').click();
+  await page.locator("#addItem").fill("Pantry test bouillon, pantry test rice");
+  await page.locator("#addItemForm button").click();
+  await expect(page.locator('#quickItems [data-quick="pantry test rice"]')).toBeVisible(); // remembered
+  await page.locator('.item[data-key="bakery|Burger buns"]').click();
+
+  // Another device (its own session) sees the same list.
+  const other = await (await browser.newContext()).newPage();
+  await signIn(other, OWNER_EMAIL, "Owner");
+  await other.goto("/shopping");
+  await expect(other.locator('.item[data-key="hh:Paper Goods|Toilet paper"]')).toBeVisible();
+  await expect(other.locator('.item[data-key="bakery|Burger buns"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(other.locator("#shopList")).toContainText("Pantry test bouillon");
+  // A change there shows up here when the page is focused again.
+  await other.getByRole("button", { name: "Edit added items" }).click();
+  await other.getByRole("button", { name: "Remove Pantry test rice" }).click();
+  await expect(other.locator("#shopList")).not.toContainText("Pantry test rice");
   await page.reload();
-  await page.locator('#choose button[data-id="household"]').click();
-  await expect(page.locator('.cat[data-cat="hh:Pet"]')).toContainText("Dog food");
-  // restore defaults for the other project
-  await page.getByRole("button", { name: "Remove Dog food" }).click();
-  await page.locator("#hhSave").click();
-  await expect(page.locator("#hhStatus")).toContainText("Saved. 2 items.");
+  await expect(page.locator("#shopList")).not.toContainText("Pantry test rice");
+  await other.context().close();
+
+  // Forget the test items from the quick-add list and clear up.
+  await page.locator("#editQuick").click();
+  await page.getByRole("button", { name: "Forget Pantry test rice" }).click();
+  await page.getByRole("button", { name: "Forget Pantry test bouillon" }).click();
+  await page.locator("#editQuick").click();
+  await expect(page.locator('#quickItems [data-quick="pantry test rice"]')).toHaveCount(0);
   await page.locator("#clearList").click();
+  await expect(page.locator("#shopBadge")).toBeHidden();
+  await page.reload();
+  await expect(page.locator("#shopBadge")).toBeHidden();
 });
 
-test("the reminder endpoints are gone", async ({ request }) => {
+test("the reminder and household endpoints are gone", async ({ request }) => {
   expect((await request.post("/api/cron/reminder", { headers: { Authorization: "Bearer e2e-cron" } })).status()).toBe(404);
   expect((await request.post("/api/reminder/test")).status()).toBe(404);
+  expect((await request.get("/api/household")).status()).toBe(404);
 });

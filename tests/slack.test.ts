@@ -1,40 +1,6 @@
-/** Household restock items + the Slack client (HTTP stubbed). */
-import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { getHousehold, saveHousehold } from "../src/server/household";
+/** The Slack client (HTTP stubbed). */
+import { describe, expect, it, vi } from "vitest";
 import { sendSlack, toSlackMrkdwn } from "../src/server/slack";
-import { seedDatabase } from "../prisma/seed";
-import { testDb, wipe } from "./helpers";
-
-const db = testDb();
-afterAll(() => db.$disconnect());
-
-describe("household items", () => {
-  beforeEach(async () => {
-    await wipe(db);
-    await seedDatabase(testDb(), { log: false });
-  });
-
-  it("seeds the legacy defaults and saves edits in order", async () => {
-    expect(await getHousehold(db)).toEqual([
-      { name: "Toilet paper", group: "Paper Goods" },
-      { name: "Paper towels", group: "Paper Goods" },
-    ]);
-    await saveHousehold(db, [
-      { name: "Diapers", group: "Baby" },
-      { name: "Toilet paper", group: "Paper Goods" },
-    ]);
-    expect(await getHousehold(db)).toEqual([
-      { name: "Diapers", group: "Baby" },
-      { name: "Toilet paper", group: "Paper Goods" },
-    ]);
-  });
-
-  it("re-running the seed doesn't overwrite saved items", async () => {
-    await saveHousehold(db, [{ name: "Dog food", group: "Pet" }]);
-    await seedDatabase(testDb(), { log: false });
-    expect(await getHousehold(db)).toEqual([{ name: "Dog food", group: "Pet" }]);
-  });
-});
 
 describe("Slack client", () => {
   it("posts to the owner DM by default and fetches a permalink", async () => {

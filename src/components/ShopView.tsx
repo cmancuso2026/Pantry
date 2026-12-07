@@ -2,32 +2,36 @@
 
 import { useMemo, useState } from "react";
 import type { AppData, Me } from "@/lib/types";
-import { buildList, groupItems, HOUSEHOLD_ID, listText, shortTitle } from "@/lib/shopping";
+import { ADDED_LABEL, buildList, fmtNum, guessSection, listText, MULTIPLIERS, sectionOptions, servesNumber, servingsLabel, shortTitle } from "@/lib/shopping";
+import { factorsOf } from "@/lib/list";
 import { searchRecipes } from "@/lib/search";
 import { CheckIcon, Icon } from "./Icon";
-import { useLocalState } from "./useLocalState";
 import { useToast } from "./Toast";
 import { DestPicker, type Dest } from "./DestPicker";
-import { HouseholdPanel } from "./HouseholdPanel";
-import type { HouseholdItem } from "@/lib/recipe/schema";
+import type { useShoppingList } from "./useShoppingList";
 
 interface Props {
   data: AppData;
   me: Me | null;
   q: string;
-  shopRecipes: string[];
-  setShopRecipes: (fn: string[] | ((p: string[]) => string[])) => void;
-  toggleShopRecipe: (id: string) => void;
+  shop: ReturnType<typeof useShoppingList>;
   catIconPaths: (k: string) => string | undefined;
 }
 
 type SlackStatus = { msg: string; kind?: "ok" | "err"; link?: string; preview?: string } | null;
 
-export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopRecipe, catIconPaths }: Props) {
+export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
   const { recipes, categories, storeCategories } = data;
   const toast = useToast();
-  const [shopDone, setShopDone] = useLocalState<string[]>("shopDone", []);
-  const [household, setHousehold] = useState<HouseholdItem[]>(data.household);
+  const { list, catalog, change, forget } = shop;
+  const shopRecipes = list.recipes.map((r) => r.id).filter((id) => recipes.some((r) => r.id === id));
+  const shopDone = list.checked;
+  const factors = factorsOf(list);
+  const sections = useMemo(() => sectionOptions(storeCategories), [storeCategories]);
+  const [newItem, setNewItem] = useState("");
+  const [newSection, setNewSection] = useState("");
+  const [editQuick, setEditQuick] = useState(false);
+  const [editAdded, setEditAdded] = useState(false);
   const [slackOpen, setSlackOpen] = useState(false);
   const [slackDest, setSlackDest] = useState<Dest | null>(null);
   const [slackStatus, setSlackStatus] = useState<SlackStatus>(null);
@@ -35,25 +39,28 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
 
   const dest: Dest = slackDest ?? me?.slackDest ?? { id: null, name: "Your Slack DM" };
-  const cats = useMemo(() => buildList(shopRecipes, recipes, storeCategories, household), [shopRecipes, recipes, storeCategories, household]);
+  const cats = useMemo(
+    () => buildList(shopRecipes, recipes, storeCategories, [], { factors, extras: list.items }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shopRecipes.join(","), JSON.stringify(factors), list.items, recipes, storeCategories],
+  );
+  const added = new Set(list.items.map((i) => i.name.trim().toLowerCase()));
+  const textOpts = { factors, addedCount: list.items.length };
 
   const query = q.trim();
   const show = query ? new Set(searchRecipes(recipes, query).map((h) => h.r.id)) : null;
-  const hhMatch =
-    !query ||
-    "household restock "
-      .concat(household.map((x) => x.name).join(" "))
-      .toLowerCase()
-      .includes(query.toLowerCase());
 
-  const toggleDone = (k: string) => setShopDone((d) => (d.includes(k) ? d.filter((x) => x !== k) : [...d, k]));
-  const markCat = (keys: string[]) =>
-    setShopDone((d) => (keys.every((k) => d.includes(k)) ? d.filter((k) => !keys.includes(k)) : [...new Set([...d, ...keys])]));
+  const toggleDone = (k: string) => change({ op: "toggleChecked", key: k });
+  const markCat = (keys: string[]) => change({ op: "setChecked", keys, on: !keys.every((k) => shopDone.includes(k)) });
+  const addItems = (names: string[], section?: string) => {
+    const items = names.map((n) => n.trim()).filter(Boolean).map((name) => ({ name, section: section || guessSection(name, catalog, recipes) }));
+    if (items.length) change({ op: "addItems", items });
+  };
 
   const copy = () => {
-    const text = listText(false, cats, shopRecipes, recipes, shopDone);
+    const text = listText(false, cats, shopRecipes, recipes, shopDone, textOpts);
     if (!text) {
-      toast("Pick a recipe first");
+      toast("Add something to the list first");
       return;
     }
     const fallback = () => {
@@ -68,9 +75,9 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
   };
 
   const sendSlack = async () => {
-    const text = listText(true, cats, shopRecipes, recipes, shopDone);
+    const text = listText(true, cats, shopRecipes, recipes, shopDone, textOpts);
     if (!text) {
-      setSlackStatus({ msg: "Pick a recipe first.", kind: "err" });
+      setSlackStatus({ msg: "Add something to the list first.", kind: "err" });
       return;
     }
     if (sending) return;
@@ -92,7 +99,7 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
     setSending(false);
   };
 
-  const anyChoice = hhMatch || categories.some((c) => recipes.some((r) => r.categoryId === c.id && (!show || show.has(r.id))));
+  const anyChoice = categories.some((c) => recipes.some((r) => r.categoryId === c.id && (!show || show.has(r.id))));
 
   return (
     <div id="viewShop" className="shop">
@@ -102,22 +109,6 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
           <p id="pickCount">{shopRecipes.length ? `${shopRecipes.length} selected` : "Nothing selected yet"}</p>
         </div>
         <div id="choose">
-          {hhMatch ? (
-            <div className="choose-cat">
-              <h3>Household</h3>
-              <div className="choose">
-                <button type="button" data-id={HOUSEHOLD_ID} aria-pressed={shopRecipes.includes(HOUSEHOLD_ID)} onClick={() => toggleShopRecipe(HOUSEHOLD_ID)}>
-                  <span className="box">
-                    <CheckIcon />
-                  </span>
-                  <span className="t">
-                    Household restock
-                    <span className="s">{groupItems(household).map(([g]) => g).join(" · ") || "No items yet"}</span>
-                  </span>
-                </button>
-              </div>
-            </div>
-          ) : null}
           {categories.map((c) => {
             const list = recipes.filter((r) => r.categoryId === c.id && (!show || show.has(r.id)));
             if (!list.length) return null;
@@ -129,7 +120,7 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
                 </h3>
                 <div className="choose">
                   {list.map((r) => (
-                    <button type="button" key={r.id} data-id={r.id} aria-pressed={shopRecipes.includes(r.id)} onClick={() => toggleShopRecipe(r.id)}>
+                    <button type="button" key={r.id} data-id={r.id} aria-pressed={shopRecipes.includes(r.id)} onClick={() => change({ op: "toggleRecipe", id: r.id })}>
                       <span className="box">
                         <CheckIcon />
                       </span>
@@ -147,9 +138,75 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
         </div>
       </section>
 
+      <section className="panel" id="addPanel">
+        <div className="panel-head">
+          <h2>2. Add your own items</h2>
+          {catalog.length ? (
+            <button className="pillbtn" type="button" id="editQuick" aria-pressed={editQuick} onClick={() => setEditQuick((e) => !e)}>
+              {editQuick ? "Done" : "Edit"}
+            </button>
+          ) : null}
+        </div>
+        <form
+          className="row"
+          id="addItemForm"
+          onSubmit={(e) => {
+            e.preventDefault();
+            // "salt, pepper and chicken bouillon" adds three items; a single name is added as typed.
+            const parts = newItem.includes(",") ? newItem.split(/,|\band\b/i) : [newItem];
+            addItems(parts, newSection || undefined);
+            setNewItem("");
+            setNewSection("");
+          }}
+        >
+          <input className="txt" id="addItem" type="text" placeholder="Add an item (e.g. chicken bouillon)" autoComplete="off" aria-label="Item to add" value={newItem} onChange={(e) => setNewItem(e.target.value)} />
+          <select className="txt" id="addSection" aria-label="Store section" value={newSection} onChange={(e) => setNewSection(e.target.value)}>
+            <option value="">Auto section</option>
+            {sections.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <button className="pillbtn" type="submit">
+            Add
+          </button>
+        </form>
+        {catalog.length ? (
+          <>
+            <p className="empty" style={{ margin: "12px 0 8px", fontSize: ".9rem" }}>
+              {editQuick ? "Tap × to take an item off this quick-add list." : "Tap to put on the list; tap again to take it off."}
+            </p>
+            <div className="chips" id="quickItems">
+              {catalog.map((c) =>
+                editQuick ? (
+                  <span className="chip" key={c.key}>
+                    {c.name}
+                    <button type="button" aria-label={`Forget ${c.name}`} onClick={() => forget(c.name)}>
+                      ×
+                    </button>
+                  </span>
+                ) : (
+                  <button
+                    type="button"
+                    className="fchip"
+                    key={c.key}
+                    data-quick={c.key}
+                    aria-pressed={added.has(c.key)}
+                    onClick={() => (added.has(c.key) ? change({ op: "removeItems", names: [c.name] }) : change({ op: "addItems", items: [{ name: c.name, section: c.section }] }))}
+                  >
+                    {c.name}
+                  </button>
+                ),
+              )}
+            </div>
+          </>
+        ) : null}
+      </section>
+
       <section className="panel">
         <div className="panel-head">
-          <h2>2. Your list</h2>
+          <h2>3. Your list</h2>
           <div className="list-actions">
             <button className="pillbtn" type="button" id="copyList" onClick={copy}>
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -171,8 +228,7 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
               type="button"
               id="clearList"
               onClick={() => {
-                setShopRecipes([]);
-                setShopDone([]);
+                change({ op: "clear" });
                 toast("List cleared");
               }}
             >
@@ -208,12 +264,62 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
             {slackStatus?.preview ? <pre className="preview">{slackStatus.preview}</pre> : null}
           </div>
         ) : null}
+        {shop.error ? (
+          <p className="status err" role="alert" style={{ marginBottom: 12 }}>
+            {shop.error}
+          </p>
+        ) : null}
+        {shopRecipes.length ? (
+          <div className="servings" id="servings">
+            {shopRecipes.map((id) => {
+              const r = recipes.find((x) => x.id === id)!;
+              const f = factors[id] ?? 1;
+              const n = servesNumber(r.serves);
+              return (
+                <div className="srow" key={id} data-recipe={id}>
+                  <span className="sname">{shortTitle(r.title)}</span>
+                  {n ? (
+                    <span className="stepper">
+                      <button type="button" aria-label={`Fewer servings of ${shortTitle(r.title)}`} disabled={n * f <= 1} onClick={() => change({ op: "setFactor", id, factor: Math.max(1, Math.round(n * f) - 1) / n })}>
+                        −
+                      </button>
+                      <span className="sval" aria-live="polite">
+                        {servingsLabel(r.serves, f)}
+                      </span>
+                      <button type="button" aria-label={`More servings of ${shortTitle(r.title)}`} disabled={n * f >= n * 20} onClick={() => change({ op: "setFactor", id, factor: (Math.round(n * f) + 1) / n })}>
+                        +
+                      </button>
+                    </span>
+                  ) : (
+                    <select className="txt" aria-label={`Amount of ${shortTitle(r.title)}`} value={String(f)} onChange={(e) => change({ op: "setFactor", id, factor: Number(e.target.value) })}>
+                      {[...new Set([...MULTIPLIERS, f])].sort((a, b) => a - b).map((m) => (
+                        <option key={m} value={m}>
+                          {fmtNum(m)}× {r.serves ? `(serves ${r.serves} at 1×)` : ""}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                  <button type="button" className="sremove" aria-label={`Take ${shortTitle(r.title)} off the list`} onClick={() => change({ op: "toggleRecipe", id })}>
+                    ×
+                  </button>
+                </div>
+              );
+            })}
+          </div>
+        ) : null}
+        {list.items.length ? (
+          <div className="row" style={{ justifyContent: "flex-end", marginBottom: 8 }}>
+            <button className="pillbtn" type="button" id="editAdded" aria-pressed={editAdded} onClick={() => setEditAdded((e) => !e)}>
+              {editAdded ? "Done editing" : "Edit added items"}
+            </button>
+          </div>
+        ) : null}
         <p className="empty" style={{ marginBottom: 12, fontSize: ".9rem" }}>
           Tap an item to cross it off once it&apos;s in the cart or you already have it. Copy and Slack skip crossed-off items.
         </p>
         <div id="shopList">
           {!cats.length ? (
-            <p className="empty">Pick one or more recipes above and the ingredients show up here, combined and sorted by store section.</p>
+            <p className="empty">Pick recipes or add your own items above; they show up here, combined and sorted by store section.</p>
           ) : (
             <div className="cats">
               {cats.map((c) => {
@@ -229,20 +335,37 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
                       </button>
                     </h3>
                     <ul>
-                      {c.items.map((i) => (
-                        <li key={i.key}>
-                          <button type="button" className="item" data-key={i.key} aria-pressed={shopDone.includes(i.key)} onClick={() => toggleDone(i.key)}>
-                            <span className="box">
-                              <CheckIcon />
-                            </span>
-                            <span>
-                              <span className="name">{i.name}</span>
-                              <span className="from">{i.from.join(", ")}</span>
-                            </span>
-                            <span className="amt">{i.amount}</span>
-                          </button>
-                        </li>
-                      ))}
+                      {c.items.map((i) => {
+                        const mine = i.from.includes(ADDED_LABEL) ? list.items.find((x) => x.name.trim().toLowerCase() === i.name.toLowerCase()) : undefined;
+                        return (
+                          <li key={i.key} className={mine && editAdded ? "editing" : undefined}>
+                            <button type="button" className="item" data-key={i.key} aria-pressed={shopDone.includes(i.key)} onClick={() => toggleDone(i.key)}>
+                              <span className="box">
+                                <CheckIcon />
+                              </span>
+                              <span>
+                                <span className="name">{i.name}</span>
+                                <span className="from">{i.from.join(", ")}</span>
+                              </span>
+                              <span className="amt">{i.amount}</span>
+                            </button>
+                            {mine && editAdded ? (
+                              <span className="itemedit">
+                                <select className="txt" aria-label={`Section for ${mine.name}`} value={mine.section} onChange={(e) => change({ op: "setSection", name: mine.name, section: e.target.value })}>
+                                  {sections.map((sc) => (
+                                    <option key={sc.id} value={sc.id}>
+                                      {sc.label}
+                                    </option>
+                                  ))}
+                                </select>
+                                <button type="button" className="sremove" aria-label={`Remove ${mine.name}`} onClick={() => change({ op: "removeItems", names: [mine.name] })}>
+                                  ×
+                                </button>
+                              </span>
+                            ) : null}
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
                 );
@@ -255,7 +378,6 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
         ) : null}
       </section>
 
-      <HouseholdPanel me={me} items={household} onSaved={setHousehold} />
     </div>
   );
 }

@@ -7,7 +7,7 @@ import { shortTitle } from "@/lib/shopping";
 import { RecipeCard } from "./RecipeCard";
 import { ShopView } from "./ShopView";
 import { Icon } from "./Icon";
-import { useLocalState } from "./useLocalState";
+import { useShoppingList } from "./useShoppingList";
 import { ToastProvider } from "./Toast";
 import { WakeButton } from "./WakeButton";
 import type { ViewOptions } from "@/lib/views";
@@ -41,8 +41,9 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
   const [tab, setTabState] = useState<Tab>(initialTab);
   const [q, setQ] = useState("");
   const [checked, setChecked] = useState<Record<string, string[]>>({});
-  const [shopRecipes, setShopRecipes] = useLocalState<string[]>("shopRecipes", []);
   const [me, setMe] = useState<Me | null>(null);
+  const [meLoaded, setMeLoaded] = useState(false);
+  const shop = useShoppingList(me, meLoaded);
   const qRef = useRef<HTMLInputElement>(null);
   const cardWrap = useRef<HTMLDivElement>(null);
 
@@ -53,7 +54,8 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
     fetch("/api/me")
       .then((r) => (r.ok ? r.json() : null))
       .then(setMe)
-      .catch(() => setMe(null));
+      .catch(() => setMe(null))
+      .finally(() => setMeLoaded(true));
   }, []);
 
   // Legacy start(): honour #id / #shopping, else the last recipe viewed.
@@ -143,7 +145,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
       keys.forEach((k) => (allOn ? s.delete(k) : s.add(k)));
       return { ...c, [recipe.id]: [...s] };
     });
-  const toggleShopRecipe = (id: string) => setShopRecipes((l) => (l.includes(id) ? l.filter((x) => x !== id) : [...l, id]));
+  const toggleShopRecipe = (id: string) => shop.change({ op: "toggleRecipe", id });
 
   const hits = tab === "recipes" && q.trim() ? searchRecipes(recipes, q.trim()) : null;
   const pickResult = (i: number) => {
@@ -151,7 +153,8 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
     go(i, true);
   };
 
-  const validShop = shopRecipes.filter((id) => id === "household" || recipes.some((r) => r.id === id));
+  const validShop = shop.list.recipes.map((r) => r.id).filter((id) => recipes.some((r) => r.id === id));
+  const shopCount = validShop.length + shop.list.items.length;
 
   return (
     <ToastProvider>
@@ -233,8 +236,8 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
             </button>
             <button type="button" role="tab" id="tabShop" aria-selected={tab === "shop"} onClick={() => setTab("shop")} hidden={view?.options.showShopping === false}>
               Shopping list{" "}
-              <span className="badge" id="shopBadge" hidden={!validShop.length}>
-                {validShop.length}
+              <span className="badge" id="shopBadge" hidden={!shopCount}>
+                {shopCount}
               </span>
             </button>
           </div>
@@ -328,7 +331,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
         </div>
 
         {tab === "shop" ? (
-          <ShopView data={data} me={me} q={q} shopRecipes={validShop} setShopRecipes={setShopRecipes} toggleShopRecipe={toggleShopRecipe} catIconPaths={catIconPaths} />
+          <ShopView data={data} me={me} q={q} shop={shop} catIconPaths={catIconPaths} />
         ) : null}
       </div>
 

@@ -83,11 +83,22 @@ interface Acc {
   from: Set<string>;
 }
 
+/** Label shown under items Cole added himself (typed, quick-add or Slack). */
+export const ADDED_LABEL = "Added";
+
+export interface BuildOptions {
+  /** Servings factor per recipe id (default 1). Amounts are qty × factor; unmeasured stays unmeasured. */
+  factors?: Record<string, number>;
+  /** Items added to the list that aren't from a recipe. section: a store category id or "hh:<group>". */
+  extras?: { name: string; section: string }[];
+}
+
 export function buildList(
   selected: string[],
   recipes: RecipeSnapshot[],
   storeCategories: StoreCategory[],
   household: HouseholdItem[],
+  opts: BuildOptions = {},
 ): ListCategory[] {
   const items = new Map<string, Acc>();
   if (selected.includes(HOUSEHOLD_ID)) {
@@ -108,7 +119,7 @@ export function buildList(
           it.from.add(shortTitle(r.title));
           if (qty !== null) {
             const u = unit ?? "";
-            it.units[u] = (it.units[u] || 0) + qty;
+            it.units[u] = (it.units[u] || 0) + qty * (opts.factors?.[id] ?? 1);
           } else it.loose = true;
         }),
       ),
@@ -118,6 +129,17 @@ export function buildList(
     ...[...storeCategories].sort((a, b) => a.position - b.position).filter((c) => c.id !== "household").map((c): [string, string] => [c.id, c.label]),
     ...HOUSEHOLD_GROUPS.map((g): [string, string] => ["hh:" + g, g]),
   ];
+  // Added items join a recipe line with the same name in the same section (shown as "+ more"),
+  // otherwise they're listed on their own. An unknown section falls back to "Other".
+  const known = new Set(sections.map(([k]) => k));
+  for (const x of opts.extras ?? []) {
+    const cat = known.has(x.section) ? x.section : "hh:Other";
+    const match = [...items.values()].find((i) => i.cat === cat && i.name.toLowerCase() === x.name.trim().toLowerCase());
+    if (match) {
+      match.loose = true;
+      match.from.add(ADDED_LABEL);
+    } else items.set(cat + "|" + x.name.trim(), { cat, name: x.name.trim(), units: {}, loose: true, from: new Set([ADDED_LABEL]) });
+  }
   return sections
     .map(([k, label]) => ({
       k,
@@ -144,11 +166,16 @@ export function listText(
   selected: string[],
   recipes: RecipeSnapshot[],
   done: string[],
+  opts: { factors?: Record<string, number>; addedCount?: number } = {},
 ): string {
   if (!cats.length) return "";
-  const names = selected.map((id) =>
-    id === HOUSEHOLD_ID ? HOUSEHOLD_LABEL : shortTitle(recipes.find((r) => r.id === id)?.title ?? ""),
-  );
+  const names = selected.map((id) => {
+    if (id === HOUSEHOLD_ID) return HOUSEHOLD_LABEL;
+    const r = recipes.find((x) => x.id === id);
+    const f = opts.factors?.[id] ?? 1;
+    return shortTitle(r?.title ?? "") + (f !== 1 && r ? ` (${servingsLabel(r.serves, f)})` : "");
+  });
+  if (opts.addedCount) names.push(`${opts.addedCount} added item${opts.addedCount === 1 ? "" : "s"}`);
   let text = (md ? "**Shopping list**: " : "Shopping list: ") + names.join(", ") + "\n";
   cats.forEach((c) => {
     const left = c.items.filter((i) => !done.includes(i.key));
@@ -177,4 +204,50 @@ export function groupItems(items: HouseholdItem[]): [string, string[]][] {
   return HOUSEHOLD_GROUPS.map((g): [string, string[]] => [g, items.filter((x) => x.group === g).map((x) => x.name)]).filter(
     ([, l]) => l.length,
   );
+}
+
+/** The recipe's serving count when it's a single number ("4"); null for ranges ("3–4") or none. */
+export function servesNumber(serves: string | null | undefined): number | null {
+  const m = serves?.trim().match(/^(\d+(?:\.\d+)?)$/);
+  const n = m ? Number(m[1]) : NaN;
+  return n > 0 ? n : null;
+}
+
+/** Multipliers offered when a recipe has no single serving number. */
+export const MULTIPLIERS = [0.5, 1, 1.5, 2, 3];
+
+/** "serves 8" for numeric recipes, "2×" otherwise. */
+export function servingsLabel(serves: string | null | undefined, factor: number): string {
+  const n = servesNumber(serves);
+  return n ? `serves ${fmtNum(n * factor)}` : `${fmtNum(factor)}×`;
+}
+
+/**
+ * Section for a new added item: the catalog's own entry, else the store section the same
+ * item name has in any recipe, else the legacy household keyword rules, else "Other".
+ */
+export function guessSection(
+  name: string,
+  catalog: { key: string; section: string }[],
+  recipes: RecipeSnapshot[],
+): string {
+  const key = name.trim().toLowerCase();
+  const own = catalog.find((c) => c.key === key);
+  if (own) return own.section;
+  const counts = new Map<string, number>();
+  for (const r of recipes)
+    for (const g of r.groups)
+      for (const i of g.ingredients)
+        for (const l of i.shopping) if (l.item.trim().toLowerCase() === key) counts.set(l.storeCategory, (counts.get(l.storeCategory) ?? 0) + 1);
+  const best = [...counts.entries()].sort((a, b) => b[1] - a[1])[0];
+  if (best) return best[0];
+  return "hh:" + guessGroup(name);
+}
+
+/** All sections an added item can go in: store categories (store-walk order) then household groups. */
+export function sectionOptions(storeCategories: StoreCategory[]): { id: string; label: string }[] {
+  return [
+    ...[...storeCategories].sort((a, b) => a.position - b.position).filter((c) => c.id !== "household").map((c) => ({ id: c.id, label: c.label })),
+    ...HOUSEHOLD_GROUPS.map((g) => ({ id: "hh:" + g, label: g })),
+  ];
 }
