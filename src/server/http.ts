@@ -37,3 +37,26 @@ export async function requireOwnerMutation(req: Request): Promise<NextResponse |
 }
 
 export const zodMessage = (e: ZodError) => e.issues.map((i) => `${i.path.join(".") || "input"}: ${i.message}`).join("; ");
+
+/**
+ * Wraps a route body: maps known service errors to clean JSON responses and
+ * logs anything unexpected without leaking details to the client.
+ */
+export async function handle(fn: () => Promise<Response>): Promise<Response> {
+  try {
+    return await fn();
+  } catch (e) {
+    const { SubmissionError } = await import("./submissions");
+    const { ImageError } = await import("./images");
+    const { ZodError } = await import("zod");
+    if (e instanceof SubmissionError) return error(e.message, e.status);
+    if (e instanceof ImageError) return error(e.message, 400);
+    if (e instanceof ZodError) return error(zodMessage(e), 400);
+    console.error(JSON.stringify({ evt: "route_error", message: (e as Error).message }));
+    return error("Something went wrong.", 500);
+  }
+}
+
+export async function readJson(req: Request): Promise<unknown> {
+  return req.json().catch(() => null);
+}

@@ -12,6 +12,8 @@ export interface AppData {
 
 export interface Me {
   owner: boolean;
+  role: "Owner" | "Editor" | "Viewer";
+  user: { name: string | null; email: string } | null;
   slackConfigured: boolean;
   demo: boolean;
   slackDest: { id: string | null; name: string };
