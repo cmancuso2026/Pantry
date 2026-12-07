@@ -4,7 +4,9 @@ export const env = {
     return process.env.DEMO_MODE === "true";
   },
   get appUrl() {
-    return (process.env.APP_URL || "http://localhost:3000").replace(/\/$/, "");
+    const raw = (process.env.APP_URL || "http://localhost:3000").trim().replace(/\/+$/, "");
+    // Accept "example.up.railway.app" as well as "https://example.up.railway.app".
+    return /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
   },
   get tz() {
     return process.env.APP_TIMEZONE || "America/New_York";

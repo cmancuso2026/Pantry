@@ -3,7 +3,8 @@
  * Asks the web service to send the household reminder if it is due.
  * Needs APP_URL (the web service's URL) and CRON_SECRET.
  */
-const url = `${(process.env.APP_URL || "").replace(/\/$/, "")}/api/cron/reminder`;
+const base = (process.env.APP_URL || "").trim().replace(/\/+$/, "");
+const url = `${/^https?:\/\//i.test(base) ? base : `https://${base}`}/api/cron/reminder`;
 if (!process.env.APP_URL || !process.env.CRON_SECRET) {
   console.error("APP_URL and CRON_SECRET are required");
   process.exit(1);

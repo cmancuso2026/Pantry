@@ -3,7 +3,8 @@
  * Demo service only: asks the demo web service to drop every visitor sandbox.
  * Needs APP_URL (the web service's URL) and CRON_SECRET.
  */
-const url = `${(process.env.APP_URL || "").replace(/\/$/, "")}/api/cron/demo-reset`;
+const base = (process.env.APP_URL || "").trim().replace(/\/+$/, "");
+const url = `${/^https?:\/\//i.test(base) ? base : `https://${base}`}/api/cron/demo-reset`;
 if (!process.env.APP_URL || !process.env.CRON_SECRET) {
   console.error("APP_URL and CRON_SECRET are required");
   process.exit(1);
