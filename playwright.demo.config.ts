@@ -26,7 +26,8 @@ export default defineConfig({
       CRON_SECRET: "demo-cron",
       APP_URL: `http://localhost:${PORT}`,
       SLACK_BOT_TOKEN: "",
-      SLACK_OWNER_DM_ID: "",
+      SLACK_OWNER_DM_ID: "UDEMOOWNER",
+      SLACK_SIGNING_SECRET: "e2e-slack",
     },
   },
 });

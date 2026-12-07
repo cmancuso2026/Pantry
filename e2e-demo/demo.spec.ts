@@ -118,3 +118,7 @@ test("the nightly reset needs the cron secret and drops every sandbox", async ({
   await a.goto("/admin/review");
   await expect(queueRows(a)).toHaveCount(7);
 });
+
+test("Slack messages are switched off in the demo", async ({ request }) => {
+  expect((await request.post("/api/slack/events", { data: { type: "url_verification", challenge: "x" } })).status()).toBe(404);
+});

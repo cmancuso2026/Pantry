@@ -14,6 +14,9 @@ export async function signIn(page: Page, email: string, role: "Owner" | "Editor"
   await db.user.upsert({ where: { email }, create: { email, role, name: name ?? null }, update: { disabled: false } });
   const token = crypto.randomBytes(24).toString("base64url");
   await db.loginToken.create({ data: { id: crypto.createHash("sha256").update(token).digest("hex"), email, expiresAt: new Date(Date.now() + 10 * 60_000) } });
+  // Each test sign-in looks like its own client, so the whole suite stays under the
+  // app's per-IP sign-in limit (20 per 15 minutes).
+  await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.0.${crypto.randomInt(256)}.${crypto.randomInt(256)}` });
   await page.goto(`/signin/confirm?token=${token}`);
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/admin$/);

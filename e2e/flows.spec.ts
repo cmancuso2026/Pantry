@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { OWNER_EMAIL, signIn } from "./helpers";
 
@@ -138,6 +139,40 @@ test("signed in, the list is shared between devices; quick-add items are remembe
   await page.locator("#clearList").click();
   await expect(page.locator("#shopBadge")).toBeHidden();
   await page.reload();
+  await expect(page.locator("#shopBadge")).toBeHidden();
+});
+
+test("a Slack DM to the bot adds to the shared list", async ({ page, request }) => {
+  const post = (payload: unknown, signed = true) => {
+    const body = JSON.stringify(payload);
+    const ts = String(Math.floor(Date.now() / 1000));
+    const sig = "v0=" + createHmac("sha256", "e2e-slack").update(`v0:${ts}:${body}`).digest("hex");
+    return request.post("/api/slack/events", {
+      data: body,
+      headers: { "Content-Type": "application/json", "X-Slack-Request-Timestamp": ts, "X-Slack-Signature": signed ? sig : "v0=bad" },
+    });
+  };
+  expect((await post({ type: "url_verification", challenge: "abc" }, false)).status()).toBe(401);
+  const ok = await post({ type: "url_verification", challenge: "abc" });
+  expect(await ok.json()).toEqual({ challenge: "abc" });
+
+  await signIn(page, OWNER_EMAIL, "Owner");
+  await page.request.patch("/api/list", { data: { ops: [{ op: "clear" }] }, headers: { Origin: "http://localhost:3100" } });
+  const dm = (user: string, text: string) => post({ type: "event_callback", event: { type: "message", channel_type: "im", channel: "D1", user, text } });
+  expect((await dm("USOMEONEELSE", "add Pantry slack stranger")).status()).toBe(200);
+  expect((await dm("UE2EOWNER", "add Pantry slack milk and pantry slack eggs to the list")).status()).toBe(200);
+  await expect(async () => {
+    await page.goto("/shopping");
+    await expect(page.locator("#shopList")).toContainText("Pantry slack eggs", { timeout: 1000 });
+  }).toPass();
+  await expect(page.locator("#shopList")).toContainText("Pantry slack milk");
+  await expect(page.locator("#shopList")).not.toContainText("stranger");
+
+  // Clean up the shared list and the remembered quick-add items.
+  await page.locator("#editQuick").click();
+  await page.getByRole("button", { name: "Forget Pantry slack milk" }).click();
+  await page.getByRole("button", { name: "Forget Pantry slack eggs" }).click();
+  await page.locator("#clearList").click();
   await expect(page.locator("#shopBadge")).toBeHidden();
 });
 

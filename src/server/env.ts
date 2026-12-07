@@ -14,6 +14,9 @@ export const env = {
   get slackToken() {
     return process.env.SLACK_BOT_TOKEN || "";
   },
+  get slackSigningSecret() {
+    return process.env.SLACK_SIGNING_SECRET || "";
+  },
   get slackOwnerDm() {
     return process.env.SLACK_OWNER_DM_ID || "";
   },

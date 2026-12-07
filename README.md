@@ -38,7 +38,7 @@ npm run dev
 ## Tests
 
 ```bash
-npm test                         # Vitest: migration, shopping parity, household + Slack, auth, extraction, submissions (DB pantry_test)
+npm test                         # Vitest: migration, shopping parity, shopping list, Slack, auth, extraction, submissions (DB pantry_test)
 npm run build && npm run test:e2e   # Playwright key flows (uses DB pantry_e2e, port 3100)
 npm run test:e2e:demo            # Demo mode: two visitors at once, reset, tour (DB pantry_demo_e2e, port 3200)
 node tests/visual/compare.mjs    # pixel-diff every card vs the legacy page (app running on :3000)
@@ -55,13 +55,16 @@ and `…/pantry_demo_e2e` (override with `TEST_DATABASE_URL` / `E2E_DATABASE_URL
    Variables: `DATABASE_URL` (reference the Postgres one), `APP_URL` (the service's public URL),
    `APP_TIMEZONE=America/New_York`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `OWNER_EMAIL` (optional),
    `EMAIL_SERVER` + `EMAIL_FROM` (optional, editors only), `ANTHROPIC_API_KEY`,
-   `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`, and either the `STORAGE_*` bucket settings or a Railway volume mounted
+   `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`, `SLACK_SIGNING_SECRET`, and either the `STORAGE_*` bucket settings or a Railway volume mounted
    at `MEDIA_DIR` (photos must survive redeploys).
-3. Slack app: bot scopes `chat:write`, `channels:read`, `groups:read`; turn on the App Home Messages tab; invite the
-   bot to any channel it should post in. `SLACK_OWNER_DM_ID` is your Slack member ID (the bot DMs you).
+3. Slack app: bot scopes `chat:write`, `channels:read`, `groups:read`, `im:history`; App Home Messages tab on, with
+   users allowed to message the app; Event Subscriptions on, request URL `<APP_URL>/api/slack/events`, bot event
+   `message.im`. Invite the bot to any channel it should post in. `SLACK_OWNER_DM_ID` is your Slack member ID (the
+   bot DMs you, and only your DMs change the list). `SLACK_SIGNING_SECRET` is under Basic Information → App
+   Credentials.
 
-There is no scheduled household reminder (removed at Cole's request); household items are edited on the shopping
-page and added to a list with "Household restock".
+The shopping list is shared on the server for signed-in users. DM the bot "add milk and eggs", "remove eggs" or
+"list". Quick-add items (the old household items) are remembered on the shopping page.
 
 ## Demo deployment
 
