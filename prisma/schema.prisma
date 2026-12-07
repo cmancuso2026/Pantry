@@ -61,6 +61,7 @@ model Recipe {
   steps     Step[]
   revisions RecipeRevision[]
   media     Media[]
+  tags      RecipeTag[]
 
   @@index([categoryId, position])
 }
@@ -229,11 +230,22 @@ model Submission {
   decidedById        String?
   decidedAt          DateTime?
   publishedRecipeId  String?
+  /// When the submission was sent to the Owner's review queue (suggestions; Editors when review is required)
+  sentAt             DateTime?
+  /// Suggesters have no account: SHA-256 of each private key given out (browser cookie, emailed "make changes" link)
+  suggesterKeyHashes String[]
+  /// SHA-256 of the client IP (rate limiting only)
+  ipHash             String?
+  /// For edits: the revision the suggestion was based on (detects later changes)
+  baseRevisionId     String?
+  /// Message from the submitter to the reviewer
+  submitterNote      String?
   createdAt          DateTime         @default(now())
   updatedAt          DateTime         @updatedAt
   media              Media[]
 
   @@index([status, createdAt])
+  @@index([ipHash, createdAt])
 }
 
 enum MediaKind {
@@ -258,4 +270,50 @@ model Media {
 
   @@index([recipeId])
   @@index([submissionId])
+}
+
+/// Owner-managed labels for saved views ("Weeknight", "Francesca's"). Not part of recipe content/revisions.
+model Tag {
+  id       String      @id // slug
+  label    String
+  position Int         @default(0)
+  recipes  RecipeTag[]
+}
+
+model RecipeTag {
+  recipeId String
+  recipe   Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  tagId    String
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([recipeId, tagId])
+  @@index([tagId])
+}
+
+enum Layout {
+  flip
+  cook
+  gallery
+  list
+  print
+}
+
+/// Saved views (SPEC §8): /v/[slug]
+model DisplayView {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  layout    Layout
+  /// { categories?: string[], tags?: string[], maxMinutes?: number, source?: string, ingredient?: string }
+  filter    Json
+  /// "collection" | "title" | "time" | "newest"
+  sort      String   @default("collection")
+  /// { showNotes: boolean, showSource: boolean, showShopping: boolean }
+  options   Json
+  /// Light-palette accent key (see src/lib/views.ts), or null for the default rust
+  accent    String?
+  isDefault Boolean  @default(false)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

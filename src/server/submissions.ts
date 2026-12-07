@@ -8,7 +8,7 @@ import crypto from "node:crypto";
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { DraftSchema, draftToSnapshot, emptyDraftRecipe, slugify, type Draft, type DraftRecipe } from "../lib/recipe/draft";
 import type { SessionUser } from "./auth";
-import { saveRecipe } from "./recipes";
+import { getRecipe, saveRecipe } from "./recipes";
 import type { Storage } from "./storage";
 import { processImage } from "./images";
 import { ExtractionError, type ExtractContext, type Extractor, type ImageInput } from "./extract/claude";
@@ -62,15 +62,31 @@ async function extractContext(db: PrismaClient): Promise<ExtractContext> {
   return { categories, iconIds: icons.map((i) => i.id), storeCategories };
 }
 
-export async function createSubmission(
+export interface Submitter {
+  name: string;
+  email: string | null;
+  userId: string | null;
+}
+export const submitterOf = (u: SessionUser): Submitter => ({ name: u.name || u.email, email: u.email, userId: u.id });
+
+export interface SubmissionInput {
+  photos: Buffer[];
+  text: string | null;
+  url: string | null;
+}
+
+/** Validates inputs, stores the originals, and creates the Submission (extraction runs separately). */
+export async function insertSubmission(
   db: PrismaClient,
   storage: Storage,
-  by: SessionUser,
-  input: { photos: Buffer[]; text: string | null; url: string | null },
+  submitter: Submitter,
+  input: SubmissionInput,
+  extra: Partial<Prisma.SubmissionUncheckedCreateInput> & { requireInput?: boolean } = {},
 ): Promise<string> {
+  const { requireInput = true, ...data } = extra;
   const text = input.text?.trim() || null;
   const url = input.url?.trim() || null;
-  if (!input.photos.length && !text && !url) throw new SubmissionError("Add a photo, some text, or a link.");
+  if (requireInput && !input.photos.length && !text && !url) throw new SubmissionError("Add a photo, some text, or a link.");
   if (input.photos.length > MAX_PHOTOS) throw new SubmissionError(`Up to ${MAX_PHOTOS} photos per recipe.`);
   if (text && text.length > 50_000) throw new SubmissionError("That text is too long (50,000 characters max).");
   // Process every photo before storing anything, so a bad file fails the whole submission cleanly.
@@ -79,11 +95,12 @@ export async function createSubmission(
   const sub = await db.submission.create({
     data: {
       type: "NewRecipe",
-      submitterName: by.name || by.email,
-      submitterEmail: by.email,
-      submitterUserId: by.id,
+      submitterName: submitter.name,
+      submitterEmail: submitter.email,
+      submitterUserId: submitter.userId,
       rawInputs: raw as unknown as Prisma.InputJsonValue,
       extraction: { status: "pending" } satisfies ExtractionState,
+      ...data,
     },
   });
   for (const [i, img] of processed.entries()) {
@@ -94,6 +111,10 @@ export async function createSubmission(
     });
   }
   return sub.id;
+}
+
+export async function createSubmission(db: PrismaClient, storage: Storage, by: SessionUser, input: SubmissionInput): Promise<string> {
+  return insertSubmission(db, storage, submitterOf(by), input);
 }
 
 /** Runs (or re-runs) extraction for a submission. Never throws: failures become a manual-entry draft. */
@@ -181,7 +202,12 @@ async function uniqueId(db: PrismaClient, title: string) {
 
 export type PublishResult = { status: "published"; recipeId: string } | { status: "submitted_for_review" } | { status: "invalid"; problems: string[] };
 
-export async function publishSubmission(db: PrismaClient, id: string, viewer: SessionUser, draft: Draft): Promise<PublishResult> {
+export interface PublishOptions {
+  /** Owner changed the submitted draft before approving ("Approve with changes"). */
+  withChanges?: boolean;
+}
+
+export async function publishSubmission(db: PrismaClient, id: string, viewer: SessionUser, draft: Draft, opts: PublishOptions = {}): Promise<PublishResult> {
   const sub = await loadSubmissionFor(db, id, viewer);
   assertOpen(sub.status);
   const d = DraftSchema.parse(draft);
@@ -192,19 +218,27 @@ export async function publishSubmission(db: PrismaClient, id: string, viewer: Se
   if (!categoryOk || !iconOk) return { status: "invalid", problems: ["Pick a category and an icon."] };
 
   await db.submission.update({ where: { id }, data: { proposed: d as unknown as Prisma.InputJsonValue } });
-  if (viewer.role !== "Owner" && !(await editorsPublishDirectly(db))) {
-    await db.submission.update({ where: { id }, data: { submittedForReview: true } });
+  // Editors: edits to recipes they didn't add always go to the Owner; new recipes do when the setting says so.
+  const needsOwner =
+    viewer.role !== "Owner" && (sub.type === "EditRecipe" ? !(await canEditRecipe(db, viewer, sub.targetRecipeId)) || !(await editorsPublishDirectly(db)) : !(await editorsPublishDirectly(db)));
+  if (needsOwner) {
+    await db.submission.update({ where: { id }, data: { submittedForReview: true, sentAt: sub.sentAt ?? new Date(), status: "Pending" } });
     return { status: "submitted_for_review" };
   }
+  if (sub.type === "EditRecipe") return applyEdit(db, sub, viewer, d, opts);
 
   const recipeId = await uniqueId(db, d.recipe.title);
   const maxPos = await db.recipe.aggregate({ _max: { position: true } });
   const built = draftToSnapshot(d.recipe, { id: recipeId, position: (maxPos._max.position ?? -1) + 1, status: "Published" });
   if (!built.ok) return { status: "invalid", problems: built.problems };
   const how = sub.media.length ? "photo" : (sub.rawInputs as unknown as RawInputs).url ? "link" : "text";
+  const who = sub.submitterUserId ? "" : "suggested ";
   await saveRecipe(db, built.snapshot, {
     authorId: viewer.id,
-    reason: sub.submitterUserId === viewer.id ? `Added from ${how} by ${viewer.name || viewer.email}` : `Added from ${how} by ${sub.submitterName}; approved by ${viewer.name || viewer.email}`,
+    reason:
+      sub.submitterUserId === viewer.id
+        ? `Added from ${how} by ${viewer.name || viewer.email}`
+        : `Added from ${how} ${who}by ${sub.submitterName}; approved${opts.withChanges ? " with changes" : ""} by ${viewer.name || viewer.email}`,
   });
   await db.recipe.update({ where: { id: recipeId }, data: { createdById: sub.submitterUserId } });
   await db.media.updateMany({ where: { submissionId: id }, data: { recipeId } });
@@ -213,6 +247,33 @@ export async function publishSubmission(db: PrismaClient, id: string, viewer: Se
     data: { status: "Approved", decidedById: viewer.id, decidedAt: new Date(), publishedRecipeId: recipeId, submittedForReview: false },
   });
   return { status: "published", recipeId };
+}
+
+async function canEditRecipe(db: PrismaClient, viewer: SessionUser, recipeId: string | null) {
+  if (!recipeId) return false;
+  if (viewer.role === "Owner") return true;
+  const r = await db.recipe.findUnique({ where: { id: recipeId }, select: { createdById: true } });
+  return !!r && r.createdById === viewer.id;
+}
+
+/** Applies an approved edit to its recipe (same id, position and status), through saveRecipe. */
+async function applyEdit(db: PrismaClient, sub: { id: string; targetRecipeId: string | null; submitterName: string; submitterUserId: string | null }, viewer: SessionUser, d: Draft, opts: PublishOptions): Promise<PublishResult> {
+  const target = sub.targetRecipeId ? await getRecipe(db, sub.targetRecipeId) : null;
+  if (!target) return { status: "invalid", problems: ["The recipe this edit is for no longer exists."] };
+  const built = draftToSnapshot(d.recipe, { id: target.id, position: target.position, status: target.status });
+  if (!built.ok) return { status: "invalid", problems: built.problems };
+  const me = viewer.name || viewer.email;
+  const reason =
+    sub.submitterUserId === viewer.id
+      ? `Edited by ${me}`
+      : `Edit ${sub.submitterUserId ? "proposed" : "suggested"} by ${sub.submitterName}; approved${opts.withChanges ? " with changes" : ""} by ${me}`;
+  if (JSON.stringify(built.snapshot) !== JSON.stringify(target)) await saveRecipe(db, built.snapshot, { authorId: viewer.id, reason });
+  // Photos attached to an edit suggestion stay with the submission (they're supporting material, not the recipe's originals).
+  await db.submission.update({
+    where: { id: sub.id },
+    data: { status: "Approved", decidedById: viewer.id, decidedAt: new Date(), publishedRecipeId: target.id, submittedForReview: false },
+  });
+  return { status: "published", recipeId: target.id };
 }
 
 export async function discardSubmission(db: PrismaClient, id: string, viewer: SessionUser) {

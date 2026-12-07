@@ -12,6 +12,6 @@ export function testDb() {
 /** Deletes all rows (keeps schema). */
 export async function wipe(db: PrismaClient) {
   await db.$executeRawUnsafe(
-    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","HouseholdItem","Reminder","Setting","Media","Submission","LoginToken","Session","User" CASCADE`,
+    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","HouseholdItem","Reminder","Setting","Media","Submission","LoginToken","Session","User","RecipeTag","Tag","DisplayView" CASCADE`,
   );
 }
