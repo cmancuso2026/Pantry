@@ -38,7 +38,7 @@ npm run dev
 ## Tests
 
 ```bash
-npm test                         # Vitest: migration, shopping parity, reminder, auth, extraction, submissions (DB pantry_test)
+npm test                         # Vitest: migration, shopping parity, household + Slack, auth, extraction, submissions (DB pantry_test)
 npm run build && npm run test:e2e   # Playwright key flows (uses DB pantry_e2e, port 3100)
 npm run test:e2e:demo            # Demo mode: two visitors at once, reset, tour (DB pantry_demo_e2e, port 3200)
 node tests/visual/compare.mjs    # pixel-diff every card vs the legacy page (app running on :3000)
@@ -54,16 +54,14 @@ and `…/pantry_demo_e2e` (override with `TEST_DATABASE_URL` / `E2E_DATABASE_URL
    starts, and the health check).
    Variables: `DATABASE_URL` (reference the Postgres one), `APP_URL` (the service's public URL),
    `APP_TIMEZONE=America/New_York`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `OWNER_EMAIL` (optional),
-   `EMAIL_SERVER` + `EMAIL_FROM` (optional, editors only), `ANTHROPIC_API_KEY`, `CRON_SECRET`,
+   `EMAIL_SERVER` + `EMAIL_FROM` (optional, editors only), `ANTHROPIC_API_KEY`,
    `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`, and either the `STORAGE_*` bucket settings or a Railway volume mounted
    at `MEDIA_DIR` (photos must survive redeploys).
-3. **Cron service**: add a second service from the same repo and set its config file to `/railway.cron.json`
-   (start command `npm run cron:reminder`, schedule `*/15 * * * *`). Variables `APP_URL` and `CRON_SECRET`
-   (reference the web service's: `${{Pantry.APP_URL}}`, `${{Pantry.CRON_SECRET}}`).
-4. Slack app: bot scopes `chat:write`, `channels:read`, `groups:read`; invite the bot to any channel it should post in.
-   `SLACK_OWNER_DM_ID` is your Slack user ID (the bot DMs you).
-5. **Cutover:** once the cron service is live, turn off the old Claude scheduled task that sends the reminder today,
-   or you'll get two reminders.
+3. Slack app: bot scopes `chat:write`, `channels:read`, `groups:read`; turn on the App Home Messages tab; invite the
+   bot to any channel it should post in. `SLACK_OWNER_DM_ID` is your Slack member ID (the bot DMs you).
+
+There is no scheduled household reminder (removed at Cole's request); household items are edited on the shopping
+page and added to a list with "Household restock".
 
 ## Demo deployment
 
@@ -81,7 +79,7 @@ The public demo is a **separate Railway service with its own Postgres**, running
   typed text, a photo of a handwritten card (`prisma/seed/demo/`, rendered from the recipe text by
   `npm run demo:card`), a web import missing its oven temperature, two one-field edits, a duplicate and an
   incomplete one. Submitters have obviously fake names.
-- **Turned off:** Slack (a preview is shown), email, the reminder cron, managing editors. Live AI reading
+- **Turned off:** Slack (a preview is shown), email, managing editors. Live AI reading
   is limited to 3 per visitor and `DEMO_DAILY_AI_BUDGET_USD` per day; past that, the draft is left empty for
   the visitor to fill in.
 

@@ -81,31 +81,28 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
   await expect(page.locator("#shopBadge")).toBeHidden();
 });
 
-test("owner sign-in gates household edits; reminder saves", async ({ page, request }) => {
+test("owner sign-in gates household item edits", async ({ page, request }) => {
   const denied = await request.put("/api/household", { data: {}, headers: { Origin: "http://localhost:3100" } });
   expect(denied.status()).toBe(401);
   await page.goto("/shopping");
-  await expect(page.locator("#remSummary a")).toHaveAttribute("href", "/signin");
+  await expect(page.locator("#hhPanel")).toHaveCount(0); // not signed in
   await signIn(page, OWNER_EMAIL, "Owner");
   await page.goto("/shopping");
-  await page.locator("#remAdd").fill("Dog food");
-  await page.locator("#remAddForm button").click();
-  await page.locator("#remRepeat").selectOption("weekly");
-  await page.locator("#remDay").selectOption("0");
-  await page.locator("#remSave").click();
-  await expect(page.locator("#remStatus")).toContainText("Saved. 3 items (Pet, Paper Goods)");
+  await page.locator("#hhAdd").fill("Dog food");
+  await page.locator("#hhAddForm button").click();
+  await page.locator("#hhSave").click();
+  await expect(page.locator("#hhStatus")).toContainText("Saved. 3 items.");
   await page.reload();
-  await expect(page.locator("#remSummary")).toContainText("every Sunday around 9:00 AM");
+  await page.locator('#choose button[data-id="household"]').click();
+  await expect(page.locator('.cat[data-cat="hh:Pet"]')).toContainText("Dog food");
   // restore defaults for the other project
   await page.getByRole("button", { name: "Remove Dog food" }).click();
-  await page.locator("#remRepeat").selectOption("monthly");
-  await page.locator("#remSave").click();
-  await expect(page.locator("#remStatus")).toContainText("Saved.");
+  await page.locator("#hhSave").click();
+  await expect(page.locator("#hhStatus")).toContainText("Saved. 2 items.");
+  await page.locator("#clearList").click();
 });
 
-test("cron endpoint requires the secret", async ({ request }) => {
-  expect((await request.post("/api/cron/reminder")).status()).toBe(401);
-  const ok = await request.post("/api/cron/reminder", { headers: { Authorization: "Bearer e2e-cron" } });
-  expect(ok.status()).toBeLessThan(600);
-  expect(["not_due", "failed", "sent", "preview"]).toContain((await ok.json()).status);
+test("the reminder endpoints are gone", async ({ request }) => {
+  expect((await request.post("/api/cron/reminder", { headers: { Authorization: "Bearer e2e-cron" } })).status()).toBe(404);
+  expect((await request.post("/api/reminder/test")).status()).toBe(404);
 });

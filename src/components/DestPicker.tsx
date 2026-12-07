@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { OWNER_DM_LABEL } from "@/lib/reminder";
+import { OWNER_DM_LABEL } from "@/lib/slack-labels";
 
 export interface Dest {
   id: string | null; // null = the owner's DM (SLACK_OWNER_DM_ID)

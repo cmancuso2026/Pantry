@@ -37,12 +37,6 @@ export async function seedDatabase(db = new PrismaClient(), opts: { log?: boolea
     if ((await db.householdItem.count()) === 0) {
       await db.householdItem.createMany({ data: file.household.items.map((x, i) => ({ ...x, position: i })) });
     }
-    const rem = file.household.reminder;
-    await db.reminder.upsert({
-      where: { id: "household" },
-      create: { id: "household", repeat: rem.repeat, day: rem.day, time: rem.time, enabled: rem.enabled, tz: process.env.APP_TIMEZONE || "America/New_York" },
-      update: {},
-    });
     if (log) console.log(`Seed complete: ${created} recipes imported, ${file.recipes.length - created} already present.`);
   } finally {
     await db.$disconnect();

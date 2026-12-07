@@ -1,5 +1,4 @@
 import type { Category, HouseholdItem, RecipeSnapshot, StoreCategory } from "./recipe/schema";
-import type { ReminderSettings } from "./reminder";
 import type { ViewConfig } from "./views";
 
 export interface AppData {
@@ -8,7 +7,6 @@ export interface AppData {
   storeCategories: StoreCategory[];
   icons: Record<string, string>;
   household: HouseholdItem[];
-  reminder: ReminderSettings;
   /** Original photos per recipe id (only recipes that have them). */
   originals: Record<string, { id: string; width: number; height: number }[]>;
   tags: { id: string; label: string }[];

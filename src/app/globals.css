@@ -157,7 +157,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .copyfail { width: 100%; min-height: 160px; font: 0.9rem/1.5 ui-monospace, Menlo, monospace; color: var(--ink); background: var(--cream); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 12px; }
 .toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--ink); color: var(--paper); font-weight: 600; padding: 10px 18px; border-radius: 999px; z-index: 20; }
 
-/* Slack + reminder */
+/* Slack + household items */
 .subpanel { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 14px; display: grid; gap: 12px; }
 .dest { display: grid; gap: 8px; }
 .dest-now { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
@@ -185,8 +185,6 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .chip { display: inline-flex; align-items: center; gap: 2px; background: var(--tint); color: var(--accent-deep); font-weight: 600; border-radius: 999px; padding: 4px 4px 4px 12px; }
 .chip button { border: 0; background: none; color: var(--accent-deep); font-size: 1.1rem; line-height: 1; padding: 2px 8px; cursor: pointer; border-radius: 999px; }
 .summary { margin: 0 0 14px; font-size: 1rem; }
-.onoff { font: 700 0.75rem var(--body); text-transform: uppercase; letter-spacing: .08em; border-radius: 999px; padding: 3px 10px; background: var(--line); color: var(--ink-soft); }
-.onoff.on { background: var(--ok); color: var(--paper); }
 .check { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; cursor: pointer; }
 .check input { width: 18px; height: 18px; accent-color: var(--accent); }
 .nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: rgba(246, 238, 227, 0.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); border-top: 1px solid var(--line); padding-top: 12px; padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }

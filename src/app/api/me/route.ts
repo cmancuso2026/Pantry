@@ -3,7 +3,7 @@ import { env } from "@/server/env";
 import { json } from "@/server/http";
 import { getViewer } from "@/server/owner";
 import { slackConfigured } from "@/server/slack";
-import { OWNER_DM_LABEL } from "@/lib/reminder";
+import { OWNER_DM_LABEL } from "@/lib/slack-labels";
 import type { Me } from "@/lib/types";
 
 export const dynamic = "force-dynamic";

@@ -8,9 +8,8 @@ import { CheckIcon, Icon } from "./Icon";
 import { useLocalState } from "./useLocalState";
 import { useToast } from "./Toast";
 import { DestPicker, type Dest } from "./DestPicker";
-import { ReminderPanel } from "./ReminderPanel";
+import { HouseholdPanel } from "./HouseholdPanel";
 import type { HouseholdItem } from "@/lib/recipe/schema";
-import type { ReminderSettings } from "@/lib/reminder";
 
 interface Props {
   data: AppData;
@@ -29,7 +28,6 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
   const toast = useToast();
   const [shopDone, setShopDone] = useLocalState<string[]>("shopDone", []);
   const [household, setHousehold] = useState<HouseholdItem[]>(data.household);
-  const [reminder, setReminder] = useState<ReminderSettings>(data.reminder);
   const [slackOpen, setSlackOpen] = useState(false);
   const [slackDest, setSlackDest] = useState<Dest | null>(null);
   const [slackStatus, setSlackStatus] = useState<SlackStatus>(null);
@@ -257,15 +255,7 @@ export function ShopView({ data, me, q, shopRecipes, setShopRecipes, toggleShopR
         ) : null}
       </section>
 
-      <ReminderPanel
-        me={me}
-        items={household}
-        reminder={reminder}
-        onSaved={(items, rem) => {
-          setHousehold(items);
-          setReminder(rem);
-        }}
-      />
+      <HouseholdPanel me={me} items={household} onSaved={setHousehold} />
     </div>
   );
 }

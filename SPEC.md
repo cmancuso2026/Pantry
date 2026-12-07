@@ -123,7 +123,7 @@ Submission                               // suggestions + editor drafts awaiting
 Category        { id, label, icon, position }
 DisplayView     { id, name, slug, layout, filter Json, sort, options Json, isDefault, position }   // §8
 HouseholdItem   { id, name, group: Baby|Pet|Paper Goods|Cleaning|Other }
-Reminder        { id, items, repeat weekly|monthly, day, time, tz, destination, enabled }
+~~Reminder~~      (removed 2026-12-07 at Cole's request)
 PantryStaple    { id, item, storeCategory }      // Phase 4: "always have it" items skipped from lists
 MealPlan        { id, weekOf, entries: [{ date, recipeId, servings }] }   // Phase 4
 ```
@@ -248,8 +248,8 @@ Ship these layouts; each recipe renders in any of them from the same data:
 ### Phase 1 parity (port what exists)
 - Pick recipes (and "Household restock") → combined list grouped by store category in store-walk order, amounts combined across recipes (volume units merged tsp/tbsp/cup), "from" recipe names under each item, tap to cross off, "Mark all" per category, Copy list, Clear all.
 - Send to Slack (DM or chosen channel) via a Slack bot token (server-side), replacing the artifact's connector call.
-- Household items managed in Settings with groups (Baby, Pet, Paper Goods, Cleaning, Other).
-- **Household reminder**: weekly/monthly at a set day and time (America/New_York), sent to Slack. Run as a Railway cron service hitting an authenticated `/api/cron/reminder` endpoint. After cutover, turn off the old Claude scheduled task that sends this reminder today.
+- Household items managed on the shopping page (Owner) with groups (Baby, Pet, Paper Goods, Cleaning, Other).
+- ~~**Household reminder**~~ (removed 2026-12-07 at Cole's request): no scheduled reminder, cron service or `/api/cron/reminder` endpoint. Household items stay, for "Household restock" on the shopping list.
 - Lists persist server-side for signed-in users (shared between Cole and Editors in the same household) and in localStorage for anonymous viewers.
 
 ### Phase 4 automation
@@ -277,7 +277,7 @@ A public sandbox that looks and behaves like the real app.
 - **Every visitor is the Owner** in the demo: a "Demo" banner at the top explains changes are sandboxed and reset.
 - **Per-visitor sandbox**: each visitor gets a session-scoped copy (e.g., `demo_session_id` column on mutable tables, or a schema per session) so testers don't overwrite each other. Sessions expire after 24h; a nightly cron wipes and reseeds.
 - Visitors can: approve / approve-with-changes / decline / request changes, submit their own suggestion (extraction runs live but rate-limited, e.g., 3 per session, with a capped daily API budget; fall back to canned extractions when the budget is spent), switch display modes, build a shopping list.
-- **Disabled in demo**: real Slack sends (show a preview of the message instead), Instacart calls (show the request payload instead), emails, cron reminders, managing users.
+- **Disabled in demo**: real Slack sends (show a preview of the message instead), Instacart calls (show the request payload instead), emails, managing users.
 - A "Reset my demo" button.
 - Short guided tour (3–4 tooltips): browse → review queue → approve/decline → shopping list.
 
@@ -298,8 +298,8 @@ A public sandbox that looks and behaves like the real app.
 ## 12. Phases & acceptance criteria
 
 ### Phase 1 — Foundation + exact migration
-Repo, Next.js + Prisma + Postgres on Railway, migration script + tests (§5), flip-card layout with category browse, search (titles, ingredients, notes, steps), check-off, shopping list parity, Slack send, household items + reminder cron.
-**Done when:** all migration tests pass; all 16 recipes render visually matching the legacy page on mobile and desktop; shopping parity test passes; reminder fires in a test run.
+Repo, Next.js + Prisma + Postgres on Railway, migration script + tests (§5), flip-card layout with category browse, search (titles, ingredients, notes, steps), check-off, shopping list parity, Slack send, household items (the reminder cron was later removed at Cole's request).
+**Done when:** all migration tests pass; all 16 recipes render visually matching the legacy page on mobile and desktop; shopping parity test passes.
 
 ### Phase 2 — Accounts, upload & AI extraction
 Magic-link auth, roles, Editor invites, upload/paste/URL pipeline (§6), review screen, revisions + restore, image storage.

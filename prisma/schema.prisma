@@ -134,21 +134,6 @@ model HouseholdItem {
   createdAt DateTime @default(now())
 }
 
-/// Household restock reminder. Sends the current HouseholdItem list.
-model Reminder {
-  id              String    @id @default("household")
-  repeat          String // weekly | monthly
-  day             Int // weekly: 0=Sunday..6; monthly: 1..28
-  time            String // "HH:MM" local
-  tz              String    @default("America/New_York")
-  destinationId   String? // Slack channel/user id; null = SLACK_OWNER_DM_ID
-  destinationName String?
-  enabled         Boolean   @default(true)
-  lastSentKey     String? // local date of the last scheduled send, prevents double sends
-  lastSentAt      DateTime?
-  updatedAt       DateTime  @updatedAt
-}
-
 /// Small shared settings (e.g. default Slack destination for the shopping list).
 model Setting {
   key       String   @id

@@ -17,7 +17,6 @@
     "db:seed": "tsx prisma/seed.ts",
     "railway:predeploy": "prisma migrate deploy && tsx prisma/seed.ts",
     "railway:start": "echo \"[pantry] setting up database\" && prisma migrate deploy && tsx prisma/seed.ts && next start -p ${PORT:-3000}",
-    "cron:reminder": "node scripts/cron-reminder.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
     "db:seed-demo": "tsx prisma/seed-demo.ts --yes-wipe-demo",
