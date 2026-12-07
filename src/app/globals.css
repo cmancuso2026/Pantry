@@ -316,3 +316,21 @@ input.txt, select.txt { width: 100%; min-width: 0; }
 .spinner { display: inline-block; width: 16px; height: 16px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.9s linear infinite; vertical-align: -3px; margin-right: 8px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: reduce) { .spinner { animation: none; } }
+
+/* ---- Phase 3: diffs, suggestions ---- */
+.diffview { display: grid; gap: 12px; background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.diffview section { display: grid; gap: 6px; }
+.dlines { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 0.95rem; }
+.dlines li { padding: 4px 8px; border-radius: 8px; }
+.dlines .d-same { color: var(--ink-soft); }
+.dlines .d-added { background: #E6F2E4; }
+.dlines .d-removed { background: #FBE7E1; }
+.dlines .d-changed { background: #FCF1D6; }
+.dlines del, .dgroup del { color: var(--error); text-decoration: line-through; margin-right: 8px; }
+.dlines ins, .dgroup ins { color: var(--ok); text-decoration: none; font-weight: 600; }
+.dgroup h4 { margin: 4px 0; font: 600 1rem var(--display); }
+.decide { display: grid; gap: 8px; }
+.decide textarea { min-height: 70px; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.suggest-link { display: flex; justify-content: flex-end; gap: 12px; margin-top: -6px; }
+.suggest-link a { font: 600 0.9rem var(--body); color: var(--accent-deep); }

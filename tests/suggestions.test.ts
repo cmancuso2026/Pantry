@@ -64,7 +64,7 @@ describe("public suggestions", () => {
     await expect(saveSuggesterDraft(db, id, key, fill(d))).rejects.toMatchObject({ status: 409 }); // locked once sent
 
     const slack: string[] = [];
-    await notifyOwnerOfSubmission(db, id, "https://p.test", async (_c, text) => (slack.push(text), { ok: true, sent: true }));
+    await notifyOwnerOfSubmission(db, id, "https://p.test", async (_c, text) => (slack.push(text), { ok: true, sent: true, channel: "D1" }));
     expect(slack[0]).toBe(`New recipe suggestion from Maria: "TEST Card Rice"\nReview it: https://p.test/admin/review/${id}`);
 
     await expect(approveSubmission(db, id, editor, fill(d), mailer, "u")).rejects.toMatchObject({ status: 403 });

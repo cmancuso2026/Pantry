@@ -88,6 +88,6 @@ export async function requestChanges(db: PrismaClient, id: string, owner: Sessio
   await db.submission.update({ where: { id }, data: { status: "ChangesRequested", reviewerNote, decidedById: owner.id, decidedAt: new Date(), submittedForReview: false } });
   let link: string;
   if (sub.submitterUserId) link = `${appUrl}/admin/review/${id}`;
-  else link = `${appUrl}/suggest/${id}?key=${encodeURIComponent(await addSuggesterKey(db, id))}`;
+  else link = `${appUrl}/api/suggest/${id}/claim?key=${encodeURIComponent(await addSuggesterKey(db, id))}`;
   await tellSubmitter(sub, owner, mailer, `Changes requested: ${titleOf(sub)}`, `Cole looked at "${titleOf(sub)}" and asked for a change:\n\n${reviewerNote}\n\nMake the change and send it again:\n${link}`);
 }

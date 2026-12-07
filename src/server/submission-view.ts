@@ -5,6 +5,13 @@ import type { ExtractionState, RawInputs } from "./submissions";
 
 export interface SubmissionView {
   id: string;
+  type: Submission["type"];
+  targetRecipeId: string | null;
+  /** No account: a public suggestion */
+  isSuggestion: boolean;
+  submitterNote: string | null;
+  reviewerNote: string | null;
+  sentAt: string | null;
   status: Submission["status"];
   submittedForReview: boolean;
   submitterName: string;
@@ -21,6 +28,12 @@ export function submissionView(sub: Submission & { media: Media[] }): Submission
   const parsed = sub.proposed ? DraftSchema.safeParse(sub.proposed) : null;
   return {
     id: sub.id,
+    type: sub.type,
+    targetRecipeId: sub.targetRecipeId,
+    isSuggestion: !sub.submitterUserId,
+    submitterNote: sub.submitterNote,
+    reviewerNote: sub.reviewerNote,
+    sentAt: sub.sentAt?.toISOString() ?? null,
     status: sub.status,
     submittedForReview: sub.submittedForReview,
     submitterName: sub.submitterName,

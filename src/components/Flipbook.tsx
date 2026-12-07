@@ -177,6 +177,10 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                   </button>
                 ) : null}
               </span>
+            ) : me ? (
+              <a className="pillbtn" href="/suggest" style={{ textDecoration: "none" }}>
+                Suggest a recipe
+              </a>
             ) : null}
             <WakeButton />
           </div>
@@ -306,6 +310,9 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
               onToggleList={() => toggleShopRecipe(recipe.id)}
               originals={data.originals?.[recipe.id]}
             />
+            <div className="suggest-link">
+              {me && me.role !== "Viewer" ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit this recipe</a> : <a href={`/suggest?recipe=${encodeURIComponent(recipe.id)}`}>Suggest an edit</a>}
+            </div>
           </div>
         </div>
 
