@@ -11,6 +11,24 @@ test("admin pages require sign-in", async ({ page, request }) => {
   expect((await request.post("/api/submissions", { multipart: { text: "x" }, headers: { Origin: "http://localhost:3100" } })).status()).toBe(401);
 });
 
+test("owner signs in with username and password; the session cookie ends with the browser", async ({ page }) => {
+  await page.goto("/signin");
+  await expect(page.getByRole("button", { name: "Email me a link" })).toHaveCount(0); // no email configured
+  await page.getByLabel("Username").fill("owner-e2e");
+  await page.getByLabel("Password").fill("wrong password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.locator(".status.err")).toHaveText("That username and password don't match.");
+  await expect(page.getByLabel("Password")).toHaveValue("");
+
+  await page.getByLabel("Password").fill("e2e password 123");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL(/\/admin$/);
+  const cookie = (await page.context().cookies()).find((c) => c.name === "pantry_session")!;
+  expect(cookie.expires).toBe(-1); // browser-session cookie
+  await expect(page.getByText(/Owner/).first()).toBeVisible();
+  await signOut(page);
+});
+
 test("photo → review with flags → publish → original on the card → edit → history → restore", async ({ page, isMobile }) => {
   test.slow();
   const editor = `cole-${isMobile ? "m" : "d"}@example.invalid`;

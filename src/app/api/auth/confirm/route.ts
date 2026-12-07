@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { NextResponse } from "next/server";
 import { prisma } from "@/server/db";
-import { confirmLogin, SESSION_COOKIE, SESSION_DAYS } from "@/server/auth";
+import { confirmLogin, SESSION_COOKIE, sessionCookieOptions } from "@/server/auth";
 import { clientIp, error, sameOrigin } from "@/server/http";
 import { rateLimit } from "@/server/rate-limit";
 
@@ -15,12 +15,6 @@ export async function POST(req: Request) {
   const result = await confirmLogin(prisma, parsed.data.token);
   if (!result) return error("That link has expired or was already used. Request a new one.", 400);
   const res = NextResponse.json({ ok: true, role: result.user.role });
-  res.cookies.set(SESSION_COOKIE, result.sessionToken, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production" && !process.env.APP_URL?.startsWith("http://"),
-    sameSite: "lax",
-    path: "/",
-    maxAge: SESSION_DAYS * 86_400,
-  });
+  res.cookies.set(SESSION_COOKIE, result.sessionToken, sessionCookieOptions());
   return res;
 }

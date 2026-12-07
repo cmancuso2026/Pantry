@@ -22,6 +22,8 @@ export default defineConfig({
     env: {
       DATABASE_URL: E2E_DB,
       OWNER_EMAIL: "owner-e2e@example.invalid",
+      OWNER_USERNAME: "owner-e2e",
+      OWNER_PASSWORD: "e2e password 123",
       PANTRY_FAKE_AI_FIXTURE: path.resolve("tests/fixtures/extraction-test-card.json"),
       MEDIA_DIR: path.resolve("test-results/e2e-media"),
       EMAIL_SERVER: "",

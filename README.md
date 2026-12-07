@@ -16,8 +16,10 @@ npm run dev
 
 ## Accounts and adding recipes
 
-- Sign in at `/signin` with an emailed link (works once, expires in 15 minutes). The address in `OWNER_EMAIL`
-  becomes the Owner; the Owner invites Editors at `/admin/users`. Without `EMAIL_SERVER`, links are printed to the server log.
+- The Owner signs in at `/signin` with `OWNER_USERNAME` and `OWNER_PASSWORD` (server env only). Sessions end when
+  the browser closes and expire after 12 hours regardless.
+- Editors sign in with an emailed link (works once, expires in 15 minutes); the Owner invites them at `/admin/users`.
+  That form only appears when `EMAIL_SERVER` is set. Note that Railway blocks outgoing SMTP below the Pro plan.
 - `/admin/add`: photos (resized in the browser to ≤2000px), pasted text, or a link. The server strips photo metadata,
   stores the originals (never deleted), and Claude transcribes the recipe in the background.
 - `/admin/review/[id]`: originals beside an editable card. AI guesses, hard-to-read text and "not in source" fields
@@ -48,13 +50,16 @@ and `…/pantry_demo_e2e` (override with `TEST_DATABASE_URL` / `E2E_DATABASE_URL
 ## Deploying to Railway
 
 1. New project from this repo → add a **Postgres** database.
-2. **Web service** (this repo; `railway.json` handles build, migrations + seed before each deploy, and the health check).
+2. **Web service** (this repo; `railway.json` handles the build, runs migrations + the idempotent seed as the app
+   starts, and the health check).
    Variables: `DATABASE_URL` (reference the Postgres one), `APP_URL` (the service's public URL),
-   `APP_TIMEZONE=America/New_York`, `OWNER_EMAIL`, `EMAIL_SERVER`, `EMAIL_FROM`, `ANTHROPIC_API_KEY`, `CRON_SECRET`,
+   `APP_TIMEZONE=America/New_York`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `OWNER_EMAIL` (optional),
+   `EMAIL_SERVER` + `EMAIL_FROM` (optional, editors only), `ANTHROPIC_API_KEY`, `CRON_SECRET`,
    `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`, and either the `STORAGE_*` bucket settings or a Railway volume mounted
    at `MEDIA_DIR` (photos must survive redeploys).
-3. **Cron service**: add a second service from the same repo. Start command `npm run cron:reminder`,
-   cron schedule `*/15 * * * *`, variables `APP_URL` and `CRON_SECRET` (same values as the web service).
+3. **Cron service**: add a second service from the same repo and set its config file to `/railway.cron.json`
+   (start command `npm run cron:reminder`, schedule `*/15 * * * *`). Variables `APP_URL` and `CRON_SECRET`
+   (reference the web service's: `${{Pantry.APP_URL}}`, `${{Pantry.CRON_SECRET}}`).
 4. Slack app: bot scopes `chat:write`, `channels:read`, `groups:read`; invite the bot to any channel it should post in.
    `SLACK_OWNER_DM_ID` is your Slack user ID (the bot DMs you).
 5. **Cutover:** once the cron service is live, turn off the old Claude scheduled task that sends the reminder today,
