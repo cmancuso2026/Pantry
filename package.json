@@ -15,6 +15,7 @@
     "fixtures:legacy": "tsx scripts/gen-legacy-fixtures.ts",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "railway:predeploy": "prisma migrate deploy && tsx prisma/seed.ts",
     "cron:reminder": "node scripts/cron-reminder.mjs",
     "test": "vitest run",
     "test:e2e": "playwright test --trace off",
