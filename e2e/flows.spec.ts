@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { OWNER_EMAIL, signIn } from "./helpers";
 
 test.describe("browse", () => {
   test("category grid, prev/next, arrow keys, deep links", async ({ page, isMobile }) => {
@@ -83,13 +84,10 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
 test("owner sign-in gates household edits; reminder saves", async ({ page, request }) => {
   const denied = await request.put("/api/household", { data: {}, headers: { Origin: "http://localhost:3100" } });
   expect(denied.status()).toBe(401);
-  await page.goto("/unlock");
-  await page.getByLabel("Owner key").fill("wrong");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page.locator(".status.err")).toHaveText("That key didn't match.");
-  await page.getByLabel("Owner key").fill("e2e-owner-key");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/shopping$/);
+  await page.goto("/shopping");
+  await expect(page.locator("#remSummary a")).toHaveAttribute("href", "/signin");
+  await signIn(page, OWNER_EMAIL, "Owner");
+  await page.goto("/shopping");
   await page.locator("#remAdd").fill("Dog food");
   await page.locator("#remAddForm button").click();
   await page.locator("#remRepeat").selectOption("weekly");

@@ -1,6 +1,5 @@
 /**
  * Request-scoped viewer lookup (session cookie → user + role).
- * Replaces the Phase 1 OWNER_KEY gate.
  */
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -30,4 +29,14 @@ export async function isOwner(): Promise<boolean> {
 export async function isEditorOrOwner(): Promise<boolean> {
   const r = (await getViewer()).role;
   return r === "Owner" || r === "Editor";
+}
+
+/** For admin pages: the signed-in Owner/Editor, or a redirect to sign-in. */
+export async function requireStaff(): Promise<Viewer & { user: SessionUser }> {
+  const v = await getViewer();
+  if (!v.user || v.role === "Viewer") {
+    const { redirect } = await import("next/navigation");
+    redirect("/signin");
+  }
+  return v as Viewer & { user: SessionUser };
 }

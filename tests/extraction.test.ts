@@ -97,3 +97,37 @@ describe("system prompt", () => {
     for (const c of seed.storeCategories) expect(p).toContain(`- ${c.id}: ${c.label}`);
   });
 });
+
+describe("flag re-keying", async () => {
+  const { remapFlags, removeAt, insertAt, swap, openFlag } = await import("../src/lib/recipe/draft");
+  const flags = { title: { p: "inferred" as const }, "steps.0.text": { c: 0.1 }, "steps.1.timer": { missing: "x" }, "steps.2.text": { c: 0.2 }, "groups.0.ingredients.1.shopping": { p: "inferred" as const } };
+  it("removes, inserts and swaps rows without detaching flags", () => {
+    expect(Object.keys(remapFlags(flags, "steps", removeAt(1)))).toEqual(["title", "steps.0.text", "steps.1.text", "groups.0.ingredients.1.shopping"]);
+    expect(Object.keys(remapFlags(flags, "steps", insertAt(0)))).toEqual(["title", "steps.1.text", "steps.2.timer", "steps.3.text", "groups.0.ingredients.1.shopping"]);
+    expect(remapFlags(flags, "steps", swap(0, 2))["steps.0.text"]).toEqual({ c: 0.2 });
+    expect(Object.keys(remapFlags(flags, "groups.0.ingredients", removeAt(0)))).toContain("groups.0.ingredients.0.shopping");
+  });
+  it("reviewed flags stop being highlighted", () => {
+    expect(openFlag({ p: "inferred" })).toBe(true);
+    expect(openFlag({ p: "inferred", reviewed: true })).toBe(false);
+    expect(openFlag({ p: "verbatim", c: 0.95 })).toBe(false);
+  });
+});
+
+describe("history change summary", async () => {
+  const { summarizeChanges } = await import("../src/lib/recipe/changes");
+  it("lists field, ingredient and step changes in plain words", () => {
+    const a = seed.recipes.find((r) => r.id === "burgers")!;
+    const b = structuredClone(a);
+    b.serves = "6";
+    b.groups[0]!.ingredients.push({ displayText: "TEST pickles", shopping: [] });
+    b.steps[0]!.text = "TEST changed";
+    b.notes = [];
+    const c = summarizeChanges(a, b);
+    expect(c).toContain(`Serves: “${a.serves}” → “6”`);
+    expect(c).toContain("Added ingredient “TEST pickles”");
+    expect(c).toContain("Changed step 1");
+    expect(c).toContain("Changed notes");
+    expect(summarizeChanges(a, structuredClone(a))).toEqual([]);
+  });
+});

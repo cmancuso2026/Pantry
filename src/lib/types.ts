@@ -8,6 +8,8 @@ export interface AppData {
   icons: Record<string, string>;
   household: HouseholdItem[];
   reminder: ReminderSettings;
+  /** Original photos per recipe id (only recipes that have them). */
+  originals: Record<string, { id: string; width: number; height: number }[]>;
 }
 
 export interface Me {

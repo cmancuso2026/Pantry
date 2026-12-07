@@ -14,8 +14,16 @@ npm run db:seed               # imports prisma/seed/recipes.json (idempotent)
 npm run dev
 ```
 
-Owner actions (Send to Slack, household items, reminder) need sign-in at `/unlock` with `OWNER_KEY`.
-This is a Phase 1 stand-in; Phase 2 replaces it with magic-link accounts.
+## Accounts and adding recipes
+
+- Sign in at `/signin` with an emailed link (works once, expires in 15 minutes). The address in `OWNER_EMAIL`
+  becomes the Owner; the Owner invites Editors at `/admin/users`. Without `EMAIL_SERVER`, links are printed to the server log.
+- `/admin/add`: photos (resized in the browser to ≤2000px), pasted text, or a link. The server strips photo metadata,
+  stores the originals (never deleted), and Claude transcribes the recipe in the background.
+- `/admin/review/[id]`: originals beside an editable card. AI guesses, hard-to-read text and "not in source" fields
+  are highlighted. Publish goes through `saveRecipe()`, so every change has a revision (`/admin/recipes/[id]/history`,
+  Owner can restore). Originals are served only through `/media/[id]`, public once the recipe is published.
+- Tests and e2e use `PANTRY_FAKE_AI_FIXTURE` (a fixed, clearly fake extraction) instead of calling Claude.
 
 ## Recipe data
 
@@ -28,7 +36,7 @@ This is a Phase 1 stand-in; Phase 2 replaces it with magic-link accounts.
 ## Tests
 
 ```bash
-npm test                         # Vitest: migration, shopping parity, reminder (uses DB pantry_test)
+npm test                         # Vitest: migration, shopping parity, reminder, auth, extraction, submissions (DB pantry_test)
 npm run build && npm run test:e2e   # Playwright key flows (uses DB pantry_e2e, port 3100)
 node tests/visual/compare.mjs    # pixel-diff every card vs the legacy page (app running on :3000)
 ```
@@ -40,8 +48,10 @@ Test databases default to `postgresql://postgres@localhost:5432/pantry_test` and
 
 1. New project from this repo → add a **Postgres** database.
 2. **Web service** (this repo; `railway.json` handles build, migrations + seed before each deploy, and the health check).
-   Variables: `DATABASE_URL` (reference the Postgres one), `AUTH_SECRET`, `OWNER_KEY`, `CRON_SECRET`,
-   `APP_URL` (the service's public URL), `APP_TIMEZONE=America/New_York`, `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`.
+   Variables: `DATABASE_URL` (reference the Postgres one), `APP_URL` (the service's public URL),
+   `APP_TIMEZONE=America/New_York`, `OWNER_EMAIL`, `EMAIL_SERVER`, `EMAIL_FROM`, `ANTHROPIC_API_KEY`, `CRON_SECRET`,
+   `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`, and either the `STORAGE_*` bucket settings or a Railway volume mounted
+   at `MEDIA_DIR` (photos must survive redeploys).
 3. **Cron service**: add a second service from the same repo. Start command `npm run cron:reminder`,
    cron schedule `*/15 * * * *`, variables `APP_URL` and `CRON_SECRET` (same values as the web service).
 4. Slack app: bot scopes `chat:write`, `channels:read`, `groups:read`; invite the bot to any channel it should post in.

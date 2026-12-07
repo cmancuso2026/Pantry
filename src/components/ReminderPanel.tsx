@@ -98,7 +98,7 @@ export function ReminderPanel({ me, items, reminder, onSaved }: Props) {
         {owner ? (reminder.enabled ? "Sends " : "Paused: ") + describeReminder(reminder, items) : null}
         {!owner ? (
           <>
-            {describeReminder(reminder, items)} <a href="/unlock">Sign in</a> to change it.
+            {describeReminder(reminder, items)} <a href="/signin">Sign in</a> to change it.
           </>
         ) : null}
       </p>

@@ -1,3 +1,4 @@
+import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const E2E_DB = process.env.E2E_DATABASE_URL ?? "postgresql://postgres@localhost:5432/pantry_e2e";
@@ -20,8 +21,11 @@ export default defineConfig({
     reuseExistingServer: false,
     env: {
       DATABASE_URL: E2E_DB,
-      AUTH_SECRET: "e2e-secret-0123456789",
-      OWNER_KEY: "e2e-owner-key",
+      OWNER_EMAIL: "owner-e2e@example.invalid",
+      PANTRY_FAKE_AI_FIXTURE: path.resolve("tests/fixtures/extraction-test-card.json"),
+      MEDIA_DIR: path.resolve("test-results/e2e-media"),
+      EMAIL_SERVER: "",
+      ANTHROPIC_API_KEY: "",
       CRON_SECRET: "e2e-cron",
       APP_URL: `http://localhost:${PORT}`,
       SLACK_BOT_TOKEN: "",

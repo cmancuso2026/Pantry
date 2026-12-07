@@ -13,6 +13,8 @@ export const FlagSchema = z.object({
   p: ProvenanceSchema.optional(),
   c: z.number().min(0).max(1).optional(),
   missing: z.string().max(300).optional(),
+  /** The reviewer edited the field or confirmed it ("Looks right"). */
+  reviewed: z.boolean().optional(),
 });
 export type Flag = z.infer<typeof FlagSchema>;
 
@@ -62,6 +64,36 @@ export type Draft = z.infer<typeof DraftSchema>;
 export const LOW_CONFIDENCE = 0.7;
 /** A flag that needs the reviewer's eye: inferred, low confidence, or not in the source. */
 export const needsReview = (f: Flag | undefined) => !!f && (f.p === "inferred" || (f.c !== undefined && f.c < LOW_CONFIDENCE) || !!f.missing);
+/** Still highlighted on the review screen: needs review and not yet looked at. */
+export const openFlag = (f: Flag | undefined) => needsReview(f) && !f?.reviewed;
+
+/**
+ * Re-keys flags after a list edit so they stay attached to the same row.
+ * `prefix` is the list path (e.g. "steps" or "groups.0.ingredients"); `map`
+ * gives each old index its new index, or null if the row was removed.
+ */
+export function remapFlags(flags: Record<string, Flag>, prefix: string, map: (oldIndex: number) => number | null): Record<string, Flag> {
+  const out: Record<string, Flag> = {};
+  const head = `${prefix}.`;
+  for (const [k, f] of Object.entries(flags)) {
+    if (!k.startsWith(head)) {
+      out[k] = f;
+      continue;
+    }
+    const rest = k.slice(head.length);
+    const m = /^(\d+)(.*)$/.exec(rest);
+    if (!m) {
+      out[k] = f;
+      continue;
+    }
+    const to = map(Number(m[1]));
+    if (to !== null) out[`${head}${to}${m[2]}`] = f;
+  }
+  return out;
+}
+export const removeAt = (i: number) => (j: number) => (j === i ? null : j > i ? j - 1 : j);
+export const insertAt = (i: number) => (j: number) => (j >= i ? j + 1 : j);
+export const swap = (a: number, b: number) => (j: number) => (j === a ? b : j === b ? a : j);
 
 export function emptyDraftRecipe(defaults: { categoryId: string; icon: string }): DraftRecipe {
   return {

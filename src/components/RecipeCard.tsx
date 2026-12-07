@@ -12,10 +12,14 @@ interface Props {
   onToggle: (key: string) => void;
   onMarkAll: (keys: string[]) => void;
   onToggleList: () => void;
+  /** Original photos (shown only when the recipe has them, so legacy cards render unchanged). */
+  originals?: { id: string; width: number; height: number }[];
+  /** Review-screen preview: no check-off or list button. */
+  preview?: boolean;
 }
 
 /** The flip card. Markup and classes mirror the legacy renderCard() so the legacy CSS applies unchanged. */
-export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, onToggle, onMarkAll, onToggleList }: Props) {
+export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview }: Props) {
   const pills = [categoryLabel];
   if (r.serves) pills.push(`Serves ${r.serves}`);
   pills.push(`${r.steps.length} steps`);
@@ -38,9 +42,11 @@ export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, 
               </span>
             ))}
           </div>
-          <button type="button" className={`pillbtn addlist${inList ? " on" : ""}`} id="addList" onClick={onToggleList}>
-            {inList ? "✓ On shopping list" : "+ Add to shopping list"}
-          </button>
+          {preview ? null : (
+            <button type="button" className={`pillbtn addlist${inList ? " on" : ""}`} id="addList" onClick={onToggleList}>
+              {inList ? "✓ On shopping list" : "+ Add to shopping list"}
+            </button>
+          )}
         </div>
       </header>
       <div className="body">
@@ -113,6 +119,19 @@ export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, 
           </ul>
         ) : null}
         <p className="source">{`Source: ${r.sourceLabel}`}</p>
+        {originals?.length ? (
+          <details className="originals">
+            <summary>{originals.length === 1 ? "View the original" : `View the originals (${originals.length})`}</summary>
+            <div className="orig-grid">
+              {originals.map((m, i) => (
+                <a key={m.id} href={`/media/${m.id}`} target="_blank" rel="noopener">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/media/${m.id}`} width={m.width} height={m.height} loading="lazy" alt={`Original ${i + 1} of ${originals.length} for ${r.title}`} />
+                </a>
+              ))}
+            </div>
+          </details>
+        ) : null}
       </section>
     </article>
   );

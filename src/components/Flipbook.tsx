@@ -156,19 +156,26 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
             <p id="sub">{recipes.length} recipes · tap an ingredient or step to check it off</p>
           </div>
           <div className="topactions">
-            {me?.owner && !me.demo ? (
+            {me && me.role !== "Viewer" ? (
               <span className="ownerchip">
-                Owner
-                <button
-                  type="button"
-                  className="linkbtn"
-                  onClick={async () => {
-                    await fetch("/api/unlock", { method: "DELETE" });
-                    location.reload();
-                  }}
-                >
-                  Sign out
-                </button>
+                <a className="pillbtn" href="/admin/add">
+                  + Add recipe
+                </a>
+                <a className="linkbtn" href="/admin">
+                  {me.role === "Owner" ? "Admin" : "My recipes"}
+                </a>
+                {!me.demo ? (
+                  <button
+                    type="button"
+                    className="linkbtn"
+                    onClick={async () => {
+                      await fetch("/api/auth/signout", { method: "POST" });
+                      location.reload();
+                    }}
+                  >
+                    Sign out
+                  </button>
+                ) : null}
               </span>
             ) : null}
             <WakeButton />
@@ -297,6 +304,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
               onToggle={toggle}
               onMarkAll={markAll}
               onToggleList={() => toggleShopRecipe(recipe.id)}
+              originals={data.originals?.[recipe.id]}
             />
           </div>
         </div>
