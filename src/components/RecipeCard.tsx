@@ -1,12 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import type { RecipeSnapshot } from "@/lib/recipe/schema";
 import type { ViewOptions } from "@/lib/views";
 import { Icon } from "./Icon";
 
 interface Props {
   recipe: RecipeSnapshot;
-  categoryLabel: string;
+  /** Kept for callers that still pass it; the category no longer shows on the card. */
+  categoryLabel?: string;
   iconPaths: string | undefined;
   done: Set<string>;
   inList: boolean;
@@ -19,15 +21,27 @@ interface Props {
   preview?: boolean;
   /** Saved-view display options (all shown by default). */
   options?: ViewOptions;
+  /** Main action shown first in the card's action row (Cook mode). */
+  lead?: React.ReactNode;
+  /** Smaller actions after "Add to shopping list" (keep screen on, print, edit). */
+  trail?: React.ReactNode;
+}
+
+/** The one-line facts under a recipe title: serves, time, and any extra (e.g. oven temperature). */
+export function recipeMeta(r: Pick<RecipeSnapshot, "serves" | "time" | "extra">): string[] {
+  const out: string[] = [];
+  if (r.serves) out.push(`Serves ${r.serves}`);
+  if (r.time) out.push(r.time);
+  if (r.extra) out.push(r.extra);
+  return out;
 }
 
 /** The flip card. Markup and classes mirror the legacy renderCard() so the legacy CSS applies unchanged. */
-export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview, options }: Props) {
-  const pills = [categoryLabel];
-  if (r.serves) pills.push(`Serves ${r.serves}`);
-  pills.push(`${r.steps.length} steps`);
-  if (r.time) pills.push(r.time);
-  if (r.extra) pills.push(r.extra);
+export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview, options, lead, trail }: Props) {
+  const pills = recipeMeta(r);
+  // Phones show one column at a time; wider screens show both side by side.
+  const [pane, setPane] = useState<"ingredients" | "steps">("ingredients");
+  const showList = !preview && options?.showShopping !== false;
 
   return (
     <article className="card" id="card" aria-live="polite" key={r.id} data-recipe={r.id}>
@@ -38,22 +52,36 @@ export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, 
         <div className="head-text">
           <h2>{r.title}</h2>
           <p className="desc">{r.description}</p>
-          <div className="meta">
+          <div className="meta" hidden={!pills.length}>
             {pills.map((p, i) => (
               <span className="pill" key={i}>
                 {p}
               </span>
             ))}
           </div>
-          {preview || options?.showShopping === false ? null : (
-            <button type="button" className={`pillbtn addlist${inList ? " on" : ""}`} id="addList" onClick={onToggleList}>
-              {inList ? "✓ On shopping list" : "+ Add to shopping list"}
-            </button>
+          {preview ? null : (
+            <div className="cardactions">
+              {lead}
+              {showList ? (
+                <button type="button" className={`pillbtn addlist${inList ? " on" : ""}`} id="addList" onClick={onToggleList}>
+                  {inList ? "✓ On shopping list" : "+ Add to shopping list"}
+                </button>
+              ) : null}
+              {trail}
+            </div>
           )}
         </div>
       </header>
-      <div className="body">
-        <section>
+      <div className="paneswitch" role="tablist" aria-label="Show">
+        <button type="button" role="tab" aria-selected={pane === "ingredients"} onClick={() => setPane("ingredients")}>
+          Ingredients
+        </button>
+        <button type="button" role="tab" aria-selected={pane === "steps"} onClick={() => setPane("steps")}>
+          Steps
+        </button>
+      </div>
+      <div className="body" data-pane={pane}>
+        <section className="pane-ing">
           <h3 className="label">Ingredients</h3>
           <div className="groups">
             {r.groups.map((g, gi) => {
@@ -84,10 +112,8 @@ export function RecipeCard({ recipe: r, categoryLabel, iconPaths, done, inList, 
             })}
           </div>
         </section>
-        <section>
-          <h3 className="label">
-            Instructions <span className="hint">tap a step when it&apos;s done</span>
-          </h3>
+        <section className="pane-steps">
+          <h3 className="label">Steps</h3>
           <ol className="steps">
             {r.steps.map((s, i) => {
               const k = `s${i}`;

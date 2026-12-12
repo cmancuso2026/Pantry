@@ -222,7 +222,7 @@ Ship these layouts; each recipe renders in any of them from the same data:
 
 | Layout | What it is |
 |---|---|
-| **Flip card** (default) | Today's card: category browse grid, prev/next, dots, swipe, arrow keys, tap-to-check ingredients and steps, "Mark all" per group. |
+| **Flip card** (default) | Recipe index (search + recipes grouped by category, each row showing serves and time) at `/`; tapping a recipe opens its own page at `/r/[id]` with a back link. Tap-to-check ingredients and steps, "Mark all" per group. (Prev/next, dots, swipe and arrow keys were removed 2026-12-11 at Cole's request.) |
 | **Cook mode** | One step at a time, large type, timers as tappable countdowns, Screen Wake Lock on, ingredients for the current step in a drawer. |
 | **Gallery** | Grid of cards with hero image (or icon), title, category, time; filters on top. |
 | **Compact list** | Dense table: title, category, serves, time, # ingredients; sortable. |
@@ -237,7 +237,8 @@ Ship these layouts; each recipe renders in any of them from the same data:
 ### Design system (carry over)
 - CSS variables: `--cream #F6EEE3`, `--paper #FFFBF6`, `--ink #2C1810`, `--ink-soft #6B5446`, `--accent #B5603F`, `--accent-deep #8E4528`, `--tint #F7E6DA`, `--line #E8D6C6`, `--done #A8968A`.
 - Fonts: Fraunces (display), Source Sans 3 (body).
-- Card anatomy: icon tile, title, description, pills (category, serves, step count, time, extra), labeled ingredient groups with rust bullets, numbered steps with optional subtitle and timer chip, notes box with italic source line.
+- Card anatomy (revised 2026-12-11 with Cole for readability): icon tile (hidden on phones), title, description, one plain meta line (serves · time · extra; no category or step-count pills), action row (Cook mode first, Add to shopping list, Keep screen on, Print, Edit/Suggest an edit), ingredient groups and numbered steps with check circles, optional step subtitle and timer chip, notes box with italic source line. On phones a sticky Ingredients / Steps switch shows one at a time.
+- App shell (2026-12-11): header is the Pantry name, the Recipes / Shopping list tabs and a Menu (Add a recipe, Admin, Sign out); on phones the tabs are a bottom tab bar. "Keep screen on" lives on the recipe page. Accent color is for things you tap and checked states; headings and labels are sentence case in ink, not tracked capitals. No instruction hints ("tap to check off").
 - `color-scheme: light` everywhere; do not add a dark theme or respect `prefers-color-scheme: dark`.
 - Mobile-first; safe-area insets; works well one-handed in a kitchen.
 

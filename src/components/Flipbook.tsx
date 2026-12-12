@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AppData, Me } from "@/lib/types";
 import { searchRecipes, highlightParts } from "@/lib/search";
 import { shortTitle } from "@/lib/shopping";
-import { RecipeCard } from "./RecipeCard";
+import { RecipeCard, recipeMeta } from "./RecipeCard";
 import { ShopView } from "./ShopView";
 import { Icon } from "./Icon";
 import { useShoppingList } from "./useShoppingList";
@@ -12,13 +12,16 @@ import { ToastProvider } from "./Toast";
 import { WakeButton } from "./WakeButton";
 import type { ViewOptions } from "@/lib/views";
 
-type Tab = "recipes" | "shop";
+/** Which screen is showing: the recipe index, one recipe, or the shopping list. */
+type Screen = "index" | "recipe" | "shop";
 
 interface Props {
   data: AppData;
+  /** Recipe to open (on /r/[id], or ?r= inside a saved view). Without it the app opens on the index. */
   initialId?: string;
-  initialTab?: Tab;
-  /** true on "/": restore the last viewed recipe / legacy #hash links like the old page did */
+  /** "shop" on /shopping. */
+  initialTab?: "recipes" | "shop";
+  /** true on "/": honour legacy #id / #shopping links like the old page did */
   restoreLast?: boolean;
   /** Inside a saved view: its address and display options. */
   view?: { path: string; options: ViewOptions };
@@ -34,20 +37,53 @@ function Marked({ text, q }: { text: string; q: string }) {
   );
 }
 
+const RecipesIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z" />
+    <path d="M5 17a3 3 0 0 1 3-3h11" />
+    <path d="M9 8h6" />
+  </svg>
+);
+const ListIcon = () => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M9 6h11M9 12h11M9 18h11" />
+    <path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2" />
+  </svg>
+);
+
+/**
+ * The main app: a recipe index, a page per recipe, and the shopping list, switched in place
+ * with real URLs (/, /r/[id], /shopping) so the back button and shared links work.
+ */
 export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast = false, view, nav }: Props) {
   const { recipes, categories, icons } = data;
-  const startIdx = Math.max(0, recipes.findIndex((r) => r.id === initialId));
-  const [idx, setIdx] = useState(startIdx);
-  const [tab, setTabState] = useState<Tab>(initialTab);
+  const startIdx = recipes.findIndex((r) => r.id === initialId);
+  const [idx, setIdx] = useState(Math.max(0, startIdx));
+  const [screen, setScreen] = useState<Screen>(initialTab === "shop" ? "shop" : startIdx >= 0 ? "recipe" : "index");
   const [q, setQ] = useState("");
   const [checked, setChecked] = useState<Record<string, string[]>>({});
   const [me, setMe] = useState<Me | null>(null);
   const [meLoaded, setMeLoaded] = useState(false);
   const shop = useShoppingList(me, meLoaded);
   const qRef = useRef<HTMLInputElement>(null);
-  const cardWrap = useRef<HTMLDivElement>(null);
+  const cameFromIndex = useRef(false);
+  const menuRef = useRef<HTMLDetailsElement>(null);
 
-  const catLabel = useCallback((k: string) => categories.find((c) => c.id === k)?.label ?? "", [categories]);
+  // The header menu closes on a tap outside it or Escape.
+  useEffect(() => {
+    const close = (e: Event) => {
+      const m = menuRef.current;
+      if (!m?.open) return;
+      if (e instanceof KeyboardEvent ? e.key === "Escape" : !m.contains(e.target as Node)) m.open = false;
+    };
+    document.addEventListener("pointerdown", close);
+    document.addEventListener("keydown", close);
+    return () => {
+      document.removeEventListener("pointerdown", close);
+      document.removeEventListener("keydown", close);
+    };
+  }, []);
+
   const catIconPaths = useCallback((k: string) => icons[categories.find((c) => c.id === k)?.icon ?? ""], [categories, icons]);
 
   useEffect(() => {
@@ -58,76 +94,65 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
       .finally(() => setMeLoaded(true));
   }, []);
 
-  // Legacy start(): honour #id / #shopping, else the last recipe viewed.
+  const urlFor = useCallback(
+    (s: Screen, id: string) => {
+      if (view) return s === "shop" ? `${view.path}#shopping` : s === "recipe" ? `${view.path}?r=${encodeURIComponent(id)}` : view.path;
+      return s === "shop" ? "/shopping" : s === "recipe" ? `/r/${id}` : "/";
+    },
+    [view],
+  );
+
+  /** Reads the screen from the address bar (first load with a legacy #hash, and Back/Forward). */
+  const readLocation = useCallback(() => {
+    const hash = decodeURIComponent(location.hash.slice(1));
+    if (hash === "shopping" || location.pathname === "/shopping") return { s: "shop" as Screen };
+    const id = view ? new URLSearchParams(location.search).get("r") : location.pathname.startsWith("/r/") ? decodeURIComponent(location.pathname.slice(3)) : hash;
+    const i = id ? recipes.findIndex((r) => r.id === id) : -1;
+    return i >= 0 ? { s: "recipe" as Screen, i } : { s: "index" as Screen };
+  }, [recipes, view]);
+
+  // Legacy links: "/#gumbo" opens Gumbo, "/#shopping" opens the list.
   useEffect(() => {
-    if (!restoreLast) return;
-    const hash = location.hash.slice(1);
-    if (hash === "shopping") {
-      setTabState("shop");
-      return;
-    }
-    let id = hash;
-    if (!id) {
-      try {
-        id = JSON.parse(localStorage.getItem("lastRecipe") || '""');
-      } catch {
-        id = "";
-      }
-    }
-    const i = recipes.findIndex((r) => r.id === id);
-    if (i >= 0) setIdx(i);
-  }, [restoreLast, recipes]);
+    if (!restoreLast || !location.hash) return;
+    const at = readLocation();
+    if (at.s === "index") return;
+    if (at.i !== undefined) setIdx(at.i);
+    setScreen(at.s);
+    history.replaceState(history.state, "", urlFor(at.s, recipes[at.i ?? 0]!.id));
+  }, [restoreLast, readLocation, urlFor, recipes]);
+
+  useEffect(() => {
+    const onPop = () => {
+      const at = readLocation();
+      if (at.i !== undefined) setIdx(at.i);
+      setScreen(at.s);
+      cameFromIndex.current = false;
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, [readLocation]);
 
   const recipe = recipes[idx]!;
 
-  // Keep the URL and "last recipe" in step, as the legacy page did with its hash.
-  useEffect(() => {
-    try {
-      if (view) history.replaceState(history.state, "", tab === "shop" ? `${view.path}#shopping` : `${view.path}?r=${encodeURIComponent(recipe.id)}`);
-      else if (tab === "shop") history.replaceState(history.state, "", "/shopping");
-      else {
-        history.replaceState(history.state, "", `/r/${recipe.id}`);
-        localStorage.setItem("lastRecipe", JSON.stringify(recipe.id));
+  const goTo = useCallback(
+    (s: Screen, i = idx) => {
+      cameFromIndex.current = screen === "index" && s === "recipe";
+      setIdx(i);
+      setScreen(s);
+      try {
+        const url = urlFor(s, recipes[i]!.id);
+        if (url !== location.pathname + location.search + location.hash) history.pushState(null, "", url);
+      } catch {
+        /* ignore */
       }
-    } catch {
-      /* ignore */
-    }
-  }, [tab, recipe.id, view]);
-
-  const setTab = (t: Tab) => {
-    setTabState(t);
-  };
-
-  const go = useCallback(
-    (i: number, scroll: boolean) => {
-      setIdx((i + recipes.length) % recipes.length);
-      setTabState("recipes");
-      if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+      window.scrollTo({ top: 0 });
     },
-    [recipes.length],
+    [idx, screen, urlFor, recipes],
   );
 
-  // Arrow keys
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if ((e.target as HTMLElement | null)?.closest?.("input, textarea, select")) return;
-      if (tab !== "recipes") return;
-      if (e.key === "ArrowLeft") go(idx - 1, true);
-      if (e.key === "ArrowRight") go(idx + 1, true);
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [tab, idx, go]);
-
-  // Swipe
-  const touch = useRef({ x: 0, y: 0 });
-  const onTouchStart = (e: React.TouchEvent) => {
-    touch.current = { x: e.touches[0]!.clientX, y: e.touches[0]!.clientY };
-  };
-  const onTouchEnd = (e: React.TouchEvent) => {
-    const dx = e.changedTouches[0]!.clientX - touch.current.x;
-    const dy = e.changedTouches[0]!.clientY - touch.current.y;
-    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(idx + (dx < 0 ? 1 : -1), true);
+  const backToIndex = () => {
+    if (cameFromIndex.current) history.back();
+    else goTo("index");
   };
 
   const done = useMemo(() => new Set(checked[recipe.id] ?? []), [checked, recipe.id]);
@@ -145,38 +170,63 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
       keys.forEach((k) => (allOn ? s.delete(k) : s.add(k)));
       return { ...c, [recipe.id]: [...s] };
     });
-  const toggleShopRecipe = (id: string) => shop.change({ op: "toggleRecipe", id });
 
-  const hits = tab === "recipes" && q.trim() ? searchRecipes(recipes, q.trim()) : null;
-  const pickResult = (i: number) => {
+  const query = q.trim();
+  const hits = screen === "index" && query ? searchRecipes(recipes, query) : null;
+  const open = (i: number) => {
     setQ("");
-    go(i, true);
+    goTo("recipe", i);
   };
 
   const validShop = shop.list.recipes.map((r) => r.id).filter((id) => recipes.some((r) => r.id === id));
   const shopCount = validShop.length + shop.list.items.length;
+  const showShopTab = view?.options.showShopping !== false;
+  const editor = me && me.role !== "Viewer";
 
   return (
     <ToastProvider>
-      <div className={`wrap${tab !== "recipes" ? " no-nav" : ""}`} id="wrap">
-        <div className="top">
-          <div className="brand">
-            <h1>Pantry</h1>
-            {tab === "recipes" ? <p id="sub">{recipes.length} recipes · tap an ingredient or step to check it off</p> : null}
-          </div>
-          <div className="topactions">
-            {me && me.role !== "Viewer" ? (
-              <span className="ownerchip">
-                <a className="pillbtn" href="/admin/add">
-                  + Add recipe
-                </a>
-                <a className="linkbtn" href="/admin">
-                  {me.role === "Owner" ? "Admin" : "My recipes"}
-                </a>
+      <div className="wrap app" id="wrap" data-screen={screen}>
+        <header className="apphead">
+          <h1 className="brand-name">
+            <a
+              href={urlFor("index", recipe.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                goTo("index");
+              }}
+            >
+              Pantry
+            </a>
+          </h1>
+          <nav className="apptabs" role="tablist" aria-label="Sections">
+            <button type="button" role="tab" id="tabRecipes" aria-selected={screen !== "shop"} onClick={() => goTo(screen === "recipe" ? "recipe" : "index")}>
+              <RecipesIcon />
+              <span>Recipes</span>
+            </button>
+            {showShopTab ? (
+              <button type="button" role="tab" id="tabShop" aria-selected={screen === "shop"} onClick={() => goTo("shop")}>
+                <ListIcon />
+                <span>Shopping list</span>
+                <span className="badge" id="shopBadge" hidden={!shopCount}>
+                  {shopCount}
+                </span>
+              </button>
+            ) : null}
+          </nav>
+          {editor ? (
+            <details className="menu" ref={menuRef}>
+              <summary aria-label="Menu">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+                  <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+                <span className="menu-lbl">Menu</span>
+              </summary>
+              <div className="menu-panel">
+                <a href="/admin/add">Add a recipe</a>
+                <a href="/admin">{me.role === "Owner" ? "Admin" : "My recipes"}</a>
                 {!me.demo ? (
                   <button
                     type="button"
-                    className="linkbtn"
                     onClick={async () => {
                       await fetch("/api/auth/signout", { method: "POST" });
                       location.reload();
@@ -185,179 +235,169 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                     Sign out
                   </button>
                 ) : null}
-              </span>
-            ) : me ? (
-              <a className="pillbtn" href="/suggest" style={{ textDecoration: "none" }}>
-                Suggest a recipe
-              </a>
-            ) : null}
-            <WakeButton />
-          </div>
-        </div>
+              </div>
+            </details>
+          ) : me ? (
+            <a className="headlink" href="/suggest">
+              Suggest a recipe
+            </a>
+          ) : null}
+        </header>
 
         {nav}
-        <div className={`controls${tab === "shop" ? " shop-controls" : ""}`}>
-          <div className="search" hidden={tab === "shop"}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              <circle cx="10" cy="10" r="7" />
-              <path d="M21 21l-6-6" />
-            </svg>
-            <input
-              id="q"
-              ref={qRef}
-              type="search"
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Escape") setQ("");
-                if (e.key === "Enter" && tab === "recipes" && hits?.[0]) pickResult(hits[0].i);
-              }}
-              placeholder="Search recipes or ingredients (e.g. chicken thighs, ghee)"
-              autoComplete="off"
-              aria-label="Search recipes"
-            />
-            <button
-              className="clear"
-              id="qclear"
-              type="button"
-              aria-label="Clear search"
-              hidden={!q.trim()}
-              onClick={() => {
-                setQ("");
-                qRef.current?.focus();
-              }}
-            >
-              ×
-            </button>
-          </div>
-          <div className="tabs" role="tablist">
-            <button type="button" role="tab" id="tabRecipes" aria-selected={tab === "recipes"} onClick={() => setTab("recipes")}>
-              Recipes
-            </button>
-            <button type="button" role="tab" id="tabShop" aria-selected={tab === "shop"} onClick={() => setTab("shop")} hidden={view?.options.showShopping === false}>
-              Shopping list{" "}
-              <span className="badge" id="shopBadge" hidden={!shopCount}>
-                {shopCount}
-              </span>
-            </button>
-          </div>
-        </div>
 
-        {hits ? (
-          <div className="results" id="results">
-            {hits.length ? (
-              hits.map((h) => (
-                <button type="button" key={h.r.id} data-i={h.i} onClick={() => pickResult(h.i)}>
-                  <strong>
-                    <Marked text={h.r.title} q={q.trim()} />
-                  </strong>
-                  <small>
-                    {h.ingHits.length ? (
-                      <>
-                        Uses:{" "}
-                        {h.ingHits.slice(0, 3).map((x, i) => (
-                          <span key={i}>
-                            {i ? " · " : ""}
-                            <Marked text={x} q={q.trim()} />
-                          </span>
-                        ))}
-                      </>
-                    ) : (
-                      h.r.description
-                    )}
-                  </small>
-                </button>
-              ))
+        {screen === "index" ? (
+          <div id="viewIndex" className="index">
+            <div className="search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <circle cx="10" cy="10" r="7" />
+                <path d="M21 21l-6-6" />
+              </svg>
+              <input
+                id="q"
+                ref={qRef}
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") setQ("");
+                  if (e.key === "Enter" && hits?.[0]) open(hits[0].i);
+                }}
+                placeholder="Search recipes or ingredients"
+                autoComplete="off"
+                aria-label="Search recipes or ingredients"
+              />
+              <button
+                className="clear"
+                id="qclear"
+                type="button"
+                aria-label="Clear search"
+                hidden={!query}
+                onClick={() => {
+                  setQ("");
+                  qRef.current?.focus();
+                }}
+              >
+                ×
+              </button>
+            </div>
+
+            {hits ? (
+              <div className="results" id="results">
+                {hits.length ? (
+                  hits.map((h) => (
+                    <button type="button" key={h.r.id} data-i={h.i} onClick={() => open(h.i)}>
+                      <strong>
+                        <Marked text={h.r.title} q={query} />
+                      </strong>
+                      <small>
+                        {h.ingHits.length ? (
+                          <>
+                            Uses{" "}
+                            {h.ingHits.slice(0, 3).map((x, i) => (
+                              <span key={i}>
+                                {i ? ", " : ""}
+                                <Marked text={x} q={query} />
+                              </span>
+                            ))}
+                          </>
+                        ) : (
+                          h.r.description
+                        )}
+                      </small>
+                    </button>
+                  ))
+                ) : (
+                  <p>No recipes match &quot;{query}&quot;.</p>
+                )}
+              </div>
             ) : (
-              <p>No recipes match &quot;{q.trim()}&quot;.</p>
+              <nav className="browse2" id="browse" aria-label="Recipes by category">
+                {categories.map((c) => {
+                  const list = recipes.map((r, i) => [r, i] as const).filter(([r]) => r.categoryId === c.id);
+                  if (!list.length) return null;
+                  return (
+                    <section className="rcat" key={c.id}>
+                      <h2>
+                        <Icon paths={icons[c.icon]} width={1.8} />
+                        {c.label}
+                      </h2>
+                      <ul>
+                        {list.map(([r, i]) => {
+                          const meta = recipeMeta(r);
+                          return (
+                            <li key={r.id}>
+                              <a
+                                href={urlFor("recipe", r.id)}
+                                className="rrow"
+                                data-i={i}
+                                onClick={(e) => {
+                                  e.preventDefault();
+                                  open(i);
+                                }}
+                              >
+                                <span className="rt">{shortTitle(r.title)}</span>
+                                {meta.length ? <span className="rm">{meta.join(" · ")}</span> : null}
+                                {validShop.includes(r.id) ? <span className="onlist">On list</span> : null}
+                              </a>
+                            </li>
+                          );
+                        })}
+                      </ul>
+                    </section>
+                  );
+                })}
+              </nav>
             )}
           </div>
         ) : null}
 
-        <div id="viewRecipes" hidden={tab !== "recipes"}>
-          <nav className="browse" id="browse" aria-label="Recipes by category">
-            {categories.map((c) => {
-              const list = recipes.map((r, i) => [r, i] as const).filter(([r]) => r.categoryId === c.id);
-              if (view && !list.length) return null;
-              return (
-                <div className="bcat" key={c.id}>
-                  <h3>
-                    <Icon paths={icons[c.icon]} width={1.8} />
-                    {c.label}
-                    <span>{list.length}</span>
-                  </h3>
-                  <ul>
-                    {list.map(([r, i]) => (
-                      <li key={r.id}>
-                        <button
-                          type="button"
-                          data-i={i}
-                          aria-current={i === idx}
-                          onClick={() => {
-                            go(i, false);
-                            if (window.matchMedia("(max-width: 779px)").matches)
-                              requestAnimationFrame(() => document.getElementById("card")?.scrollIntoView({ behavior: "smooth", block: "start" }));
-                          }}
-                        >
-                          {shortTitle(r.title)}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </nav>
-          <div ref={cardWrap} onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+        {screen === "recipe" ? (
+          <div id="viewRecipes" className="recipe-screen">
+            <a
+              className="back"
+              id="back"
+              href={urlFor("index", recipe.id)}
+              onClick={(e) => {
+                e.preventDefault();
+                backToIndex();
+              }}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
+              All recipes
+            </a>
             <RecipeCard
               key={recipe.id}
               recipe={recipe}
-              categoryLabel={catLabel(recipe.categoryId)}
               iconPaths={icons[recipe.icon]}
               done={done}
               inList={validShop.includes(recipe.id)}
               onToggle={toggle}
               onMarkAll={markAll}
-              onToggleList={() => toggleShopRecipe(recipe.id)}
+              onToggleList={() => shop.change({ op: "toggleRecipe", id: recipe.id })}
               originals={data.originals?.[recipe.id]}
               options={view?.options}
+              lead={
+                <a className="primary cookbtn" href={`/r/${recipe.id}/cook`}>
+                  Cook mode
+                </a>
+              }
+              trail={
+                <>
+                  <WakeButton />
+                  <span className="cardlinks">
+                    <a href={`/r/${recipe.id}/print`}>Print</a>
+                    {editor ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit</a> : <a href={`/suggest?recipe=${encodeURIComponent(recipe.id)}`}>Suggest an edit</a>}
+                  </span>
+                </>
+              }
             />
-            <div className="suggest-link">
-              <a href={`/r/${recipe.id}/cook`}>Cook mode</a>
-              <a href={`/r/${recipe.id}/print`}>Print</a>
-              {me && me.role !== "Viewer" ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit this recipe</a> : <a href={`/suggest?recipe=${encodeURIComponent(recipe.id)}`}>Suggest an edit</a>}
-            </div>
           </div>
-        </div>
-
-        {tab === "shop" ? (
-          <ShopView data={data} me={me} shop={shop} catIconPaths={catIconPaths} />
         ) : null}
-      </div>
 
-      <div className="nav" id="nav" hidden={tab !== "recipes"}>
-        <div className="nav-inner">
-          <button className="arrow" id="prev" type="button" aria-label="Previous recipe" onClick={() => go(idx - 1, true)}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M15 6l-6 6 6 6" />
-            </svg>
-            <span className="lbl">Previous</span>
-          </button>
-          <div className="dots" id="dots">
-            {recipes.map((r, i) => (
-              <button type="button" key={r.id} data-i={i} aria-label={r.title} aria-current={i === idx} onClick={() => go(i, true)} />
-            ))}
-          </div>
-          <div className="count" id="count">
-            {idx + 1} / {recipes.length}
-          </div>
-          <button className="arrow" id="next" type="button" aria-label="Next recipe" onClick={() => go(idx + 1, true)}>
-            <span className="lbl">Next</span>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M9 6l6 6-6 6" />
-            </svg>
-          </button>
-        </div>
+        {screen === "shop" ? <ShopView data={data} me={me} shop={shop} catIconPaths={catIconPaths} /> : null}
       </div>
     </ToastProvider>
   );

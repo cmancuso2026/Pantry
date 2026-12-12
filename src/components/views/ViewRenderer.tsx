@@ -16,7 +16,7 @@ export function ViewRenderer({ data, view, path, initialId }: { data: AppData; v
       <div style={accentStyle(view.accent)}>
         <Flipbook
           data={{ ...data, recipes }}
-          initialId={initialId && recipes.some((r) => r.id === initialId) ? initialId : recipes[0]!.id}
+          initialId={initialId && recipes.some((r) => r.id === initialId) ? initialId : undefined}
           view={{ path, options: view.options }}
           nav={<ViewTabs views={data.views} current={view.slug} />}
         />

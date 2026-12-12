@@ -3,24 +3,20 @@ import { expect, test } from "@playwright/test";
 import { OWNER_EMAIL, signIn } from "./helpers";
 
 test.describe("browse", () => {
-  test("category grid, prev/next, arrow keys, deep links", async ({ page, isMobile }) => {
+  test("recipe index, recipe page, back, deep links", async ({ page }) => {
     await page.goto("/r/burgers");
     await expect(page.locator("#card h2")).toHaveText("Homemade Beef Burgers");
-    await page.locator("#browse").getByRole("button", { name: "Arroz con Pollo" }).click();
+    await page.locator("#back").click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.locator("#browse").getByRole("link", { name: /Arroz con Pollo/ }).click();
     await expect(page.locator("#card h2")).toHaveText("Arroz con Pollo");
     await expect(page).toHaveURL(/\/r\/arroz-con-pollo$/);
-    await page.locator("#next").click();
-    await expect(page.locator("#card h2")).toHaveText("Lemon Pepper Wings");
-    await page.locator("#prev").click();
+    await page.goBack();
+    await expect(page.locator("#browse")).toBeVisible();
+    await page.goForward();
     await expect(page.locator("#card h2")).toHaveText("Arroz con Pollo");
-    if (!isMobile) {
-      await page.keyboard.press("ArrowLeft");
-      await expect(page.locator("#card h2")).toHaveText("Chicken, Rice & Beans");
-      await page.keyboard.press("ArrowLeft"); // wraps to the last recipe
-      await expect(page.locator("#card h2")).toHaveText("Reverse Sear Steak");
-    } else {
-      await expect(page.locator("#count")).toHaveText("2 / 16");
-    }
+    // No more prev/next flipping.
+    await expect(page.locator("#next")).toHaveCount(0);
   });
 
   test("search finds ingredients and steps", async ({ page }) => {
@@ -33,14 +29,28 @@ test.describe("browse", () => {
     await expect(page.locator("#results")).toContainText('No recipes match "zzzz-nothing".');
   });
 
-  test("home restores the last recipe viewed", async ({ page }) => {
+  test("home opens on the recipe index; legacy #id links still open a recipe", async ({ page }) => {
     await page.goto("/r/gumbo");
     await page.goto("/");
+    await expect(page.locator("#browse")).toBeVisible();
+    await expect(page.locator("#card")).toHaveCount(0);
+    await page.goto("/#gumbo");
     await expect(page.locator("#card h2")).toHaveText("Tony's Easy Gumbo");
+    await expect(page).toHaveURL(/\/r\/gumbo$/);
+  });
+
+  test("phones show ingredients or steps, one at a time", async ({ page, isMobile }) => {
+    test.skip(!isMobile, "phone layout only");
+    await page.goto("/r/burgers");
+    await expect(page.locator(".ing").first()).toBeVisible();
+    await expect(page.locator(".step").first()).toBeHidden();
+    await page.getByRole("tab", { name: "Steps" }).click();
+    await expect(page.locator(".step").first()).toBeVisible();
+    await expect(page.locator(".ing").first()).toBeHidden();
   });
 });
 
-test("check-off ingredients, steps, and Mark all", async ({ page }) => {
+test("check-off ingredients, steps, and Mark all", async ({ page, isMobile }) => {
   await page.goto("/r/burgers");
   const first = page.locator(".ing").first();
   await first.click();
@@ -51,6 +61,7 @@ test("check-off ingredients, steps, and Mark all", async ({ page }) => {
   await group.getByRole("button", { name: "Mark all" }).click();
   for (const b of await group.locator(".ing").all()) await expect(b).toHaveAttribute("aria-pressed", "true");
   await expect(group.locator(".markall")).toHaveText("Undo");
+  if (isMobile) await page.getByRole("tab", { name: "Steps" }).click();
   const step = page.locator(".step").nth(2);
   await step.click();
   await expect(step).toHaveAttribute("aria-pressed", "true");
