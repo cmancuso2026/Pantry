@@ -55,7 +55,8 @@ and `…/pantry_demo_e2e` (override with `TEST_DATABASE_URL` / `E2E_DATABASE_URL
    Variables: `DATABASE_URL` (reference the Postgres one), `APP_URL` (the service's public URL),
    `APP_TIMEZONE=America/New_York`, `OWNER_USERNAME`, `OWNER_PASSWORD`, `OWNER_EMAIL` (optional),
    `EMAIL_SERVER` + `EMAIL_FROM` (optional, editors only), `ANTHROPIC_API_KEY`,
-   `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`, `SLACK_SIGNING_SECRET`, and either the `STORAGE_*` bucket settings or a Railway volume mounted
+   `SLACK_BOT_TOKEN`, `SLACK_OWNER_DM_ID`, `SLACK_SIGNING_SECRET`, `GOOGLE_CLIENT_ID` + `GOOGLE_CLIENT_SECRET`
+   (receipts, see below), and either the `STORAGE_*` bucket settings or a Railway volume mounted
    at `MEDIA_DIR` (photos must survive redeploys).
 3. Slack app: bot scopes `chat:write`, `channels:read`, `groups:read`, `im:history`; App Home Messages tab on, with
    users allowed to message the app; Event Subscriptions on, request URL `<APP_URL>/api/slack/events`, bot event
@@ -65,6 +66,36 @@ and `…/pantry_demo_e2e` (override with `TEST_DATABASE_URL` / `E2E_DATABASE_URL
 
 The shopping list is shared on the server for signed-in users. DM the bot "add milk and eggs", "remove eggs" or
 "list". Quick-add items (the old household items) are remembered on the shopping page.
+
+## Receipts from Gmail (Phase 5)
+
+Pantry reads Publix and Wild Fork receipt emails from your Gmail on its own, every 15 minutes: both receipts sent
+straight to Gmail and receipts forwarded from another address (e.g. a work inbox). Access is read-only; Pantry never
+sends, changes or deletes mail. Admin → **Spending** shows spend by category (e.g. Meat → Chicken), store and item,
+the last time each item was ordered, items likely due, and meals from your own recipes that fit what you buy.
+
+One-time Google setup (about 10 minutes, at console.cloud.google.com, signed in as the Gmail account to read):
+
+1. Create a project (e.g. "Pantry").
+2. **APIs & Services → Library**: enable the **Gmail API**.
+3. **Google Auth Platform** (OAuth consent screen): app name "Pantry", External, your email as support/contact.
+   - **Data access**: add the scope `https://www.googleapis.com/auth/gmail.readonly`.
+   - **Audience**: click **Publish app** (status "In production"). Leave it unverified; that's fine for your own
+     account. While it says "Testing", Google ends the sign-in after 7 days and Pantry would stop reading mail.
+4. **Clients → Create client → Web application**. Authorized redirect URI: `<APP_URL>/api/gmail/callback`
+   (e.g. `https://pantry-production.up.railway.app/api/gmail/callback`). Copy the client ID and secret.
+5. Railway variables on the web service: `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Redeploy.
+6. In Pantry: Admin → Spending → Receipts → **Connect Gmail**. Google warns "Google hasn't verified this app":
+   choose Advanced → Go to Pantry, and allow reading email. The first check reads all past receipts.
+
+Notes:
+- Publix receipts are read line by line by rules (no AI) and checked against the printed subtotal and total. Wild
+  Fork receipts, and any Publix email that doesn't add up, are transcribed by Claude, so they need
+  `ANTHROPIC_API_KEY`. Claude also gives each printed item ("Quak Inst Grts Chse Lvr") a plain name and category,
+  marked "guess"; fix one under Spending → Items and it's remembered.
+- The refresh token is stored encrypted with a key derived from `GOOGLE_CLIENT_SECRET`. Disconnecting (Receipts tab)
+  revokes it; saved receipts stay. If Google ever ends the sign-in, the Receipts tab says so: connect again.
+- The demo never reads email; it shows made-up receipts.
 
 ## Demo deployment
 

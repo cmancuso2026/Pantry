@@ -259,10 +259,15 @@ Ship these layouts; each recipe renders in any of them from the same data:
 3. **One shared list**: recipes (with servings) + added items, combined and grouped by store section as today, with check-off, Mark all, Copy, Send to Slack and Clear. Stored on the server as one household list for signed-in users (Owner and Editors), so every device and the Slack bot see the same list. Anonymous visitors keep a list in their browser only.
 4. **Add by Slack message**: Cole DMs the Pantry bot ("add chicken, rice and beans to the shopping list", "add milk and eggs", "remove eggs", "what's on the list?"). Only messages from `SLACK_OWNER_DM_ID` are acted on; requests are verified with `SLACK_SIGNING_SECRET`. A plain rules parser (no AI) splits the message into items on commas, "and" and new lines, so every item is word for word from the message. "remove"/"got" takes Cole's own items off the list and crosses off recipe items. The bot replies with what changed. Demo mode never calls Slack.
 
-### Phase 5: receipts and insights (planned)
-5. **Receipts from Gmail**: Publix and Wild Fork receipt emails in Cole's Gmail are read automatically and transcribed line by line (item text, quantity, price, date, store, totals exactly as printed; missing values stay null and are flagged). Each line gets a plain item name and a category with a detail level (e.g. Meat → Chicken), inferred and correctable; corrections are remembered. How the app reaches Gmail is decided at the start of Phase 5.
-6. **Insights**: spending over time by category and detail level, by store and by item; per item: how often it's bought, typical price, and the last time it was ordered.
-7. **Recommendations**: items likely due (from each item's usual reorder interval) and meals chosen only from Pantry's own recipes that fit what's usually bought. Never invents recipes.
+### Phase 5: receipts and insights
+5. **Receipts from Gmail**: Publix and Wild Fork receipt emails in Cole's Gmail are read automatically and transcribed line by line (item text, quantity, price, date, store, totals exactly as printed; missing values stay null and are flagged). Each line gets a plain item name and a category with a detail level (e.g. Meat → Chicken), inferred and correctable; corrections are remembered.
+   - **Gmail access (decided 2026-12-12, Cole): Google sign-in**, read-only scope (`gmail.readonly`). Cole connects once under Admin → Spending → Receipts; the refresh token is stored encrypted (key derived from `GOOGLE_CLIENT_SECRET`). The server checks every 15 minutes, plus a "Check now" button. Each Gmail message is read once (`ReceiptEmail`).
+   - **Direct and forwarded** (Cole, 2026-12-12): receipts reach Gmail either straight from the store or forwarded from his work address (Outlook "Fw:"). Forwards are unwrapped to the original sender, subject and body. The purchase date comes from the receipt itself, never the forward. The same receipt arriving both ways is saved once (fingerprint: store, printed store/register or order number, printed date, total).
+   - **Publix** is read by rules (no AI) from the email layout and must add up to the printed subtotal and total; otherwise Claude transcribes it, and if neither adds up the rules copy is kept with a flag. **Wild Fork** (layout not yet seen) is transcribed by Claude. Card and payment details are never stored.
+   - Plain names and categories (`ItemInfo`, keyed by store + printed text) come from Claude and show as "guess"; Cole's corrections are source "owner", are never overwritten, and are given to Claude as examples.
+6. **Insights** (Admin → Spending): spending over time by category and detail level, by store and by item; per item: how often it's bought, typical price, and the last time it was ordered. Category totals use printed item prices (before tax and store-wide discounts); store totals use what was paid.
+7. **Recommendations** (Spending → Suggestions): items likely due (bought on 3+ separate days, and about their usual gap since the last order) with "+ Add to list", and meals chosen only from Pantry's own recipes where most shopping items (staples aside) were bought in the last 90 days. No AI; never invents recipes.
+8. **Demo**: never reads email; seeded with made-up receipts.
 
 **Additions before Phase 5 (2026-12-12, Cole):** servings control on each recipe card (only the leading amount of each ingredient line is scaled, on screen; the stored recipe never changes; lines with no amount are marked *); Admin menu trimmed to + Add recipe, Recipes (unfinished drafts at the top) and Shopping groups; public Suggest buttons hidden while Pantry isn't shared (pages still work); **shopping groups**: named sets of items made in Admin (e.g. "Seasonings") and picked on the shopping list like a recipe, never hidden as pantry staples; the recipe picker stays open until Done.
 
@@ -343,6 +348,7 @@ SLACK_BOT_TOKEN
 SLACK_OWNER_DM_ID                     # Cole's DM channel/user for notifications
 SLACK_SIGNING_SECRET                  # Phase 4: verifies Slack messages to the bot
 CRON_SECRET
+GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET   # Phase 5: read-only Gmail (receipts)
 DEMO_MODE                             # "true" only on the demo service
 DEMO_DAILY_AI_BUDGET_USD
 APP_TIMEZONE=America/New_York

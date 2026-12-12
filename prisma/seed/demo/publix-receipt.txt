@@ -1,0 +1,53 @@
+Thank you for shopping with us. 💚
+
+[Publix] <https://click.example.invalid/?qs=abc>
+[https://images.example.invalid/logo.png]
+Example Plaza
+100 Sample Rd
+Testville, FL 33000
+(555) 010-0100
+
+       Store Manager: Pat Example
+
+Sample Paper Towel 6Rl 11.49
+Test Brand Chkn Brst Bnls F 10.88
+Demo Whole Milk Gal F 4.29
+Demo Whole Milk Gal F 4.29
+Bananas F
+ $0.69/lb x 2.10 lb 1.45
+Limes F
+ $0.50 x 4 2.00
+Sample Pasta Penne F
+ 1 @ 2 for $4.00 2.00
+ You saved: $0.59
+Fake Yel Onions 3Lb F 3.99
+ You saved: $0.50
+Fake Yel Onions 3Lb F 0.00
+ You saved: $3.99
+Ex Shredded Mozz 8Oz F 3.79
+Sample Lager 6Pk T 10.99
+Age Bypassed
+
+Club Publix Perk -2.00
+      Subtotal 53.17
+       Sales Tax 7% - T 1.57
+  Total 54.74
+  Credit 54.74
+  Change 0.00
+
+*****************************************
+   SAVINGS: $7.08
+*****************************************
+
+----------------------------------------
+Visa: *0000 $54.74
+Credit Card Purchase
+----------------------------------------
+
+           03/08/2026 06:05PM
+  Thank you for shopping at store 9999
+     Your cashier today was Sam.
+
+       Publix Super Markets, Inc.
+
+            9999 ZZZ 000 111

@@ -209,10 +209,10 @@ test("recipe servings scale the ingredients and carry over to the list", async (
   await page.locator("#clearList").click();
 });
 
-test("admin shows only Add recipe, Recipes and Shopping groups; a group is picked like a recipe", async ({ page }, info) => {
+test("admin shows Add recipe, Recipes, Shopping groups and Spending; a group is picked like a recipe", async ({ page }, info) => {
   const name = `E2E Seasonings ${info.project.name}`;
   await signIn(page, OWNER_EMAIL, "Owner");
-  await expect(page.locator(".admin-nav a")).toHaveText(["+ Add recipe", "Recipes", "Shopping groups"]);
+  await expect(page.locator(".admin-nav a")).toHaveText(["+ Add recipe", "Recipes", "Shopping groups", "Spending"]);
   await page.locator(".admin-nav a", { hasText: "Shopping groups" }).click();
   await page.getByLabel("New group name").fill(name);
   await page.getByRole("button", { name: "Create group" }).click();
