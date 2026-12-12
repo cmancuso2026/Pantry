@@ -23,6 +23,10 @@ export const DEFAULT_STAPLES = [
   "vegetable oil",
   "cooking spray",
   "all-purpose flour",
+  "butter",
+  "sugar",
+  "granulated sugar",
+  "brown sugar",
 ];
 
 export const ListStateSchema = z.object({
