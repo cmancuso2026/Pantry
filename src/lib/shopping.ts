@@ -190,6 +190,25 @@ export function listText(
   return text;
 }
 
+/**
+ * Splits a built list into what to show and the pantry staples left off it.
+ * Sections that only held staples disappear.
+ */
+export function splitStaples(cats: ListCategory[], staples: string[]): { cats: ListCategory[]; hidden: ListItem[] } {
+  const set = new Set(staples);
+  const hidden: ListItem[] = [];
+  const shown: ListCategory[] = [];
+  for (const c of cats) {
+    const items = c.items.filter((i) => {
+      const staple = set.has(i.name.trim().toLowerCase());
+      if (staple) hidden.push(i);
+      return !staple;
+    });
+    if (items.length) shown.push({ ...c, items });
+  }
+  return { cats: shown, hidden };
+}
+
 /** Legacy guessGroup for new household items with "Auto category". */
 export function guessGroup(name: string): HouseholdItem["group"] {
   const n = name.toLowerCase();

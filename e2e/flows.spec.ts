@@ -74,7 +74,22 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
   await expect(garlic.locator(".from")).toHaveCount(0); // recipe names are hidden until asked for
   await page.locator("#showFrom").click();
   await expect(garlic.locator(".from")).toHaveText("Korean Beef Bowl, Classic Red Wine Pot Roast");
-  await expect(page.locator('.item[data-key="spices|Kosher salt"] .amt')).toHaveText("1 tbsp + 1 tsp");
+  // Pantry staples (salt, pepper, oil…) are left off unless included.
+  const salt = page.locator('.item[data-key="spices|Kosher salt"]');
+  await expect(salt).toHaveCount(0);
+  await expect(page.locator("#stapleNote")).toContainText("Kosher salt");
+  await page.locator("#showStaples").click();
+  await expect(salt.locator(".amt")).toHaveText("1 tbsp + 1 tsp");
+  await page.locator("#showStaples").click();
+  await expect(salt).toHaveCount(0);
+  // Mark another item as a staple; it leaves the list and stays a staple after a reload.
+  const ketchup = page.locator('.item[data-key="sauces|Ketchup"]');
+  await expect(ketchup).toBeVisible();
+  await page.locator("#editItems").click();
+  await page.getByRole("button", { name: "Pantry staple: Ketchup" }).click();
+  await page.locator("#editItems").click();
+  await expect(ketchup).toHaveCount(0);
+  await expect(page.locator("#stapleNote")).toContainText("Ketchup");
   await garlic.click();
   await expect(garlic).toHaveAttribute("aria-pressed", "true");
   await expect(garlic).toBeHidden(); // crossed-off items fold into "Crossed off"
@@ -101,6 +116,7 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
   await expect(page.locator('#servings [data-recipe="burgers"] .sval')).toHaveText("serves 6");
   await expect(page.locator('.item[data-key="hh:Cleaning|Trash bags"]')).toBeVisible();
   await expect(page.locator("#slackOpen")).toHaveCount(0); // not signed in
+  await expect(page.locator("#stapleNote")).toContainText("Ketchup");
   await page.locator("#clearList").click();
   await expect(page.locator("#shopList")).toContainText("Nothing here yet");
   await expect(page.locator("#shopBadge")).toBeHidden();
@@ -132,7 +148,7 @@ test("signed in, the list is shared between devices; quick-add items are remembe
   await expect(other.locator('.item[data-key="bakery|Burger buns"]')).toHaveAttribute("aria-pressed", "true");
   await expect(other.locator("#shopList")).toContainText("Pantry test bouillon");
   // A change there shows up here when the page is focused again.
-  await other.getByRole("button", { name: "Edit added items" }).click();
+  await other.locator("#editItems").click();
   await other.getByRole("button", { name: "Remove Pantry test rice" }).click();
   await expect(other.locator("#shopList")).not.toContainText("Pantry test rice");
   await page.reload();

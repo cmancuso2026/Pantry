@@ -9,16 +9,16 @@
  *   that prefetch URLs can't burn it.
  * - Owner password sign-in: OWNER_USERNAME + OWNER_PASSWORD (server env only),
  *   compared in constant time. No email needed.
- * - Sessions: end when the browser closes (no cookie max-age) and expire on the
- *   server after SESSION_HOURS, not extended by use. Cookie holds the raw token,
- *   DB holds its hash.
+ * - Sessions: last SESSION_HOURS (30 days, Cole's choice), also across browser
+ *   restarts; not extended by use. Signing out ends them. Cookie holds the raw
+ *   token, DB holds its hash.
  */
 import crypto from "node:crypto";
 import type { PrismaClient, Role } from "@prisma/client";
 import type { Mailer } from "./mail";
 
 export const SESSION_COOKIE = "pantry_session";
-export const SESSION_HOURS = 12;
+export const SESSION_HOURS = 30 * 24;
 const TOKEN_MINUTES = 15;
 
 export const sha256 = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
@@ -145,4 +145,5 @@ export const sessionCookieOptions = () => ({
   secure: process.env.NODE_ENV === "production" && !process.env.APP_URL?.trim().startsWith("http://"),
   sameSite: "lax" as const,
   path: "/",
+  maxAge: SESSION_HOURS * 3600,
 });

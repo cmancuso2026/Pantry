@@ -5,6 +5,7 @@ import { parseListCommand } from "../src/lib/list-command";
 import { buildSeedFile } from "../scripts/migrate-legacy";
 import { seedDatabase } from "../prisma/seed";
 import { changeList, getCatalog, getList } from "../src/server/shopping-list";
+import { EMPTY_LIST } from "../src/lib/list";
 import { handleListMessage, isOwnerMessage, verifySlackSignature } from "../src/server/slack-events";
 import { LEGACY, testDb, wipe } from "./helpers";
 
@@ -87,6 +88,14 @@ describe("changing the shared list from Slack", () => {
     expect(s.checked).toEqual(["bakery|Burger buns"]);
   });
 
+  it("leaves pantry staples off what it shows", async () => {
+    await changeList(db, [{ op: "toggleRecipe", id: "burgers" }]);
+    const reply = await say("list");
+    expect(reply).not.toContain("- Kosher salt");
+    expect(reply).toContain("Left off as pantry staples:");
+    expect(reply).toContain("Kosher salt");
+  });
+
   it("shows what's left on the list", async () => {
     expect(await say("list")).toBe("The shopping list is empty.\nhttps://pantry.test/shopping");
     await say("add milk and eggs");
@@ -98,6 +107,6 @@ describe("changing the shared list from Slack", () => {
 
   it("answers help without changing anything", async () => {
     expect(await say("hi")).toContain("add chicken, rice, and beans");
-    expect(await getList(db)).toEqual({ recipes: [], items: [], checked: [] });
+    expect(await getList(db)).toEqual(EMPTY_LIST);
   });
 });
