@@ -658,3 +658,12 @@ input.txt, select.txt { width: 100%; min-width: 0; }
   .recipe-screen .card .icon { display: none; }
   .cardactions .cookbtn, .cardactions .addlist { flex: 1 1 140px; justify-content: center; }
 }
+
+/* Recipe servings + shopping groups */
+.servingsctl { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
+.servingsctl select.txt { width: auto; padding-block: 6px; }
+.scalenote { font-size: 0.85rem; color: var(--ink-soft); margin: 0 0 8px; }
+.ing .unscaled { color: var(--ink-soft); }
+.group-card .panel-head { gap: 10px; }
+.group-card .groupname { flex: 1 1 200px; min-width: 0; font: 600 1.1rem var(--display); }
+.groupitems select.txt { width: auto; padding-block: 4px; font-size: 0.9rem; }

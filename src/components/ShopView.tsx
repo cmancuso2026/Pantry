@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 import type { AppData, Me } from "@/lib/types";
 import { ADDED_LABEL, buildList, splitStaples, fmtNum, guessSection, listText, MULTIPLIERS, sectionOptions, servesNumber, servingsLabel, shortTitle } from "@/lib/shopping";
-import { factorsOf } from "@/lib/list";
+import { factorsOf, listExtras } from "@/lib/list";
 import { searchRecipes } from "@/lib/search";
 import { CheckIcon, Icon } from "./Icon";
 import { useToast } from "./Toast";
@@ -28,7 +28,7 @@ type SlackStatus = { msg: string; kind?: "ok" | "err"; link?: string; preview?: 
 export function ShopView({ data, me, shop, catIconPaths }: Props) {
   const { recipes, categories, storeCategories } = data;
   const toast = useToast();
-  const { list, catalog, change, forget } = shop;
+  const { list, catalog, groups, change, forget } = shop;
   const shopRecipes = list.recipes.map((r) => r.id).filter((id) => recipes.some((r) => r.id === id));
   const shopDone = list.checked;
   const factors = factorsOf(list);
@@ -47,21 +47,23 @@ export function ShopView({ data, me, shop, catIconPaths }: Props) {
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
 
   const dest: Dest = slackDest ?? me?.slackDest ?? { id: null, name: "Your Slack DM" };
+  const { extras, keepFrom } = useMemo(() => listExtras(list, groups, ADDED_LABEL), [list, groups]);
+  const pickedGroups = groups.filter((g) => list.groups.includes(g.id));
   const allCats = useMemo(
-    () => buildList(shopRecipes, recipes, storeCategories, [], { factors, extras: list.items }),
+    () => buildList(shopRecipes, recipes, storeCategories, [], { factors, extras }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [shopRecipes.join(","), JSON.stringify(factors), list.items, recipes, storeCategories],
+    [shopRecipes.join(","), JSON.stringify(factors), extras, recipes, storeCategories],
   );
   // Pantry staples are left off the list (and the copied/Slack text) unless shown.
   const { cats: listCats, hidden } = useMemo(
-    () => (list.showStaples ? { cats: allCats, hidden: [] } : splitStaples(allCats, list.staples)),
-    [allCats, list.showStaples, list.staples],
+    () => (list.showStaples ? { cats: allCats, hidden: [] } : splitStaples(allCats, list.staples, keepFrom)),
+    [allCats, list.showStaples, list.staples, keepFrom],
   );
   const staples = new Set(list.staples);
   const cats = editing ? allCats : listCats;
   const hiddenNames = [...new Set(hidden.map((i) => i.name))];
   const added = new Set(list.items.map((i) => i.name.trim().toLowerCase()));
-  const textOpts = { factors, addedCount: list.items.length };
+  const textOpts = { factors, addedCount: list.items.length, groupNames: pickedGroups.map((g) => g.name) };
   const done = new Set(shopDone);
 
   const allItems = cats.flatMap((c) => c.items);
@@ -71,7 +73,7 @@ export function ShopView({ data, me, shop, catIconPaths }: Props) {
   const openCats = cats.map((c) => ({ ...c, items: c.items.filter((i) => !done.has(i.key)) })).filter((c) => c.items.length);
 
   // The picker starts open while nothing is picked; after that it's a tap away.
-  const showPicker = pickOpen ?? !shopRecipes.length;
+  const showPicker = pickOpen ?? !(shopRecipes.length || pickedGroups.length);
   const query = pickQ.trim();
   const show = query ? new Set(searchRecipes(recipes, query).map((h) => h.r.id)) : null;
   const anyChoice = categories.some((c) => recipes.some((r) => r.categoryId === c.id && (!show || show.has(r.id))));
@@ -220,9 +222,23 @@ export function ShopView({ data, me, shop, catIconPaths }: Props) {
               );
             })}
           </ul>
-        ) : !showPicker ? (
-          <p className="quiet">No recipes on the list.</p>
         ) : null}
+        {pickedGroups.length ? (
+          <ul className="servings" id="pickedGroups">
+            {pickedGroups.map((g) => (
+              <li className="srow" key={g.id} data-group={g.id}>
+                <span className="sname">{g.name}</span>
+                <span className="quiet">
+                  {g.items.length} item{g.items.length === 1 ? "" : "s"}
+                </span>
+                <button type="button" className="sremove" aria-label={`Take ${g.name} off the list`} onClick={() => change({ op: "toggleGroup", id: g.id })}>
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+        {!shopRecipes.length && !pickedGroups.length && !showPicker ? <p className="quiet">No recipes on the list.</p> : null}
 
         <div id="picker" className="picker" hidden={!showPicker}>
           <input className="txt" id="pickFilter" type="search" placeholder="Find a recipe" aria-label="Find a recipe" autoComplete="off" value={pickQ} onChange={(e) => setPickQ(e.target.value)} />
@@ -230,6 +246,30 @@ export function ShopView({ data, me, shop, catIconPaths }: Props) {
             {shopRecipes.length ? `${shopRecipes.length} selected` : "Nothing selected yet"}
           </p>
           <div id="choose">
+            {groups.length && !query ? (
+              <div className="choose-cat" key="groups">
+                <h3>Your groups</h3>
+                <div className="choose">
+                  {groups.map((g) => (
+                    <button
+                      type="button"
+                      key={g.id}
+                      data-group={g.id}
+                      aria-pressed={list.groups.includes(g.id)}
+                      onClick={() => {
+                        setPickOpen(true);
+                        change({ op: "toggleGroup", id: g.id });
+                      }}
+                    >
+                      <span className="box">
+                        <CheckIcon />
+                      </span>
+                      <span className="t">{g.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ) : null}
             {categories.map((c) => {
               const rs = recipes.filter((r) => r.categoryId === c.id && (!show || show.has(r.id)));
               if (!rs.length) return null;
@@ -241,7 +281,12 @@ export function ShopView({ data, me, shop, catIconPaths }: Props) {
                   </h3>
                   <div className="choose">
                     {rs.map((r) => (
-                      <button type="button" key={r.id} data-id={r.id} aria-pressed={shopRecipes.includes(r.id)} onClick={() => change({ op: "toggleRecipe", id: r.id })}>
+                      <button type="button" key={r.id} data-id={r.id} aria-pressed={shopRecipes.includes(r.id)}
+                        onClick={() => {
+                          setPickOpen(true); // stay open to pick more; "Done" closes it
+                          change({ op: "toggleRecipe", id: r.id });
+                        }}
+                      >
                         <span className="box">
                           <CheckIcon />
                         </span>

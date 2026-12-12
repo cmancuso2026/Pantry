@@ -33,13 +33,15 @@ export const ListStateSchema = z.object({
   recipes: z.array(z.object({ id: z.string().min(1).max(200), factor: z.number().positive().max(MAX_FACTOR) })).max(200),
   items: z.array(z.object({ name: z.string().trim().min(1).max(120), section: z.string().min(1).max(60) })).max(500),
   checked: z.array(z.string().max(300)).max(2000),
+  /** Shopping groups (e.g. "Seasonings") picked like recipes; ids of ShopGroup rows. */
+  groups: z.array(z.string().min(1).max(60)).max(100).default([]),
   staples: z.array(z.string().max(120)).max(500).default(DEFAULT_STAPLES),
   showStaples: z.boolean().default(false),
 });
 export type ListState = z.infer<typeof ListStateSchema>;
 export type ListExtra = ListState["items"][number];
 
-export const EMPTY_LIST: ListState = { recipes: [], items: [], checked: [], staples: DEFAULT_STAPLES, showStaples: false };
+export const EMPTY_LIST: ListState = { recipes: [], items: [], checked: [], groups: [], staples: DEFAULT_STAPLES, showStaples: false };
 
 const name = z.string().trim().min(1).max(120);
 export const ListOpSchema = z.discriminatedUnion("op", [
@@ -50,6 +52,7 @@ export const ListOpSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("setSection"), name, section: z.string().min(1).max(60) }),
   z.object({ op: z.literal("toggleChecked"), key: z.string().min(1).max(300) }),
   z.object({ op: z.literal("setChecked"), keys: z.array(z.string().min(1).max(300)).max(500), on: z.boolean() }),
+  z.object({ op: z.literal("toggleGroup"), id: z.string().min(1).max(60) }),
   z.object({ op: z.literal("setStaple"), name, on: z.boolean() }),
   z.object({ op: z.literal("showStaples"), on: z.boolean() }),
   z.object({ op: z.literal("clear") }),
@@ -94,6 +97,8 @@ export function applyOp(s: ListState, op: ListOp): ListState {
       return { ...s, checked: s.checked.includes(op.key) ? s.checked.filter((k) => k !== op.key) : [...s.checked, op.key] };
     case "setChecked":
       return { ...s, checked: op.on ? [...new Set([...s.checked, ...op.keys])] : s.checked.filter((k) => !op.keys.includes(k)) };
+    case "toggleGroup":
+      return { ...s, groups: s.groups.includes(op.id) ? s.groups.filter((g) => g !== op.id) : [...s.groups, op.id] };
     case "setStaple": {
       const k = lower(op.name);
       const rest = s.staples.filter((x) => x !== k);
@@ -110,3 +115,21 @@ export function applyOp(s: ListState, op: ListOp): ListState {
 export const isStaple = (s: Pick<ListState, "staples">, itemName: string) => s.staples.includes(lower(itemName));
 
 export const factorsOf = (s: ListState): Record<string, number> => Object.fromEntries(s.recipes.map((r) => [r.id, r.factor]));
+
+export interface PickableGroup {
+  id: string;
+  name: string;
+  items: { name: string; section: string }[];
+}
+
+/**
+ * The list's own items plus the items of each picked shopping group (labelled with
+ * the group's name), and the labels whose items are never hidden as staples.
+ */
+export function listExtras(s: ListState, groups: PickableGroup[], addedLabel: string) {
+  const picked = groups.filter((g) => s.groups.includes(g.id));
+  return {
+    extras: [...s.items, ...picked.flatMap((g) => g.items.map((i) => ({ ...i, from: g.name })))],
+    keepFrom: [addedLabel, ...picked.map((g) => g.name)],
+  };
+}

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/server/db";
 import { changeList, getCatalog, getList } from "@/server/shopping-list";
+import { listGroups } from "@/server/shop-groups";
 import { error, handle, isResponse, json, readJson, requireRole, zodMessage } from "@/server/http";
 import { ListOpSchema } from "@/lib/list";
 
@@ -13,8 +14,8 @@ export async function GET(req: Request) {
   return handle(async () => {
     const v = await requireRole(req, ["Owner", "Editor"]);
     if (isResponse(v)) return v;
-    const [list, catalog] = await Promise.all([getList(prisma), getCatalog(prisma)]);
-    return json({ list, catalog });
+    const [list, catalog, groups] = await Promise.all([getList(prisma), getCatalog(prisma), listGroups(prisma)]);
+    return json({ list, catalog, groups });
   });
 }
 

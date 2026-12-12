@@ -25,6 +25,7 @@ test.describe("browse", () => {
     await expect(page.locator("#results button").first()).toContainText("Arroz con Pollo");
     await page.locator("#q").press("Enter");
     await expect(page.locator("#card h2")).toHaveText("Arroz con Pollo");
+    await page.goto("/"); // the search box lives on the recipe index
     await page.locator("#q").fill("zzzz-nothing");
     await expect(page.locator("#results")).toContainText('No recipes match "zzzz-nothing".');
   });
@@ -176,6 +177,62 @@ test("signed in, the list is shared between devices; quick-add items are remembe
   await expect(page.locator("#shopBadge")).toBeHidden();
   await page.reload();
   await expect(page.locator("#shopBadge")).toBeHidden();
+});
+
+test("recipe servings scale the ingredients and carry over to the list", async ({ page }) => {
+  await page.goto("/r/burgers");
+  const beef = page.locator(".ing").first();
+  await expect(beef).toHaveText("2 lbs ground beef (80/20 blend)");
+  for (let i = 0; i < 5; i++) await page.getByRole("button", { name: "More servings" }).click();
+  await expect(page.locator("#cardServings .sval")).toHaveText("serves 10");
+  await expect(beef).toHaveText("4 lbs ground beef (80/20 blend)");
+  await expect(page.locator(".ing", { hasText: "Optional:" })).toContainText("*"); // no amount to scale
+  await expect(page.locator("#scaleNote")).toBeVisible();
+  await page.locator("#addList").click();
+  await page.goto("/shopping");
+  await expect(page.locator('#servings [data-recipe="burgers"] .sval')).toHaveText("serves 10");
+  await expect(page.locator('.item[data-key="bakery|Burger buns"] .amt')).toHaveText("10");
+  // The picker stays open while picking several recipes; Done closes it.
+  await page.locator("#pickToggle").click();
+  await page.locator('#choose button[data-id="trout"]').click();
+  await page.locator('#choose button[data-id="gumbo"]').click();
+  await expect(page.locator("#picker")).toBeVisible();
+  await expect(page.locator('#choose button[data-id="gumbo"]')).toHaveAttribute("aria-pressed", "true");
+  await page.locator("#pickToggle").click();
+  await expect(page.locator("#picker")).toBeHidden();
+  await page.goto("/r/burgers");
+  await expect(page.locator("#cardServings .sval")).toHaveText("serves 10"); // same as the list
+  await page.locator("#resetServings").click();
+  await expect(beef).toHaveText("2 lbs ground beef (80/20 blend)");
+  await page.goto("/shopping");
+  await page.locator("#clearList").click();
+});
+
+test("admin shows only Add recipe, Recipes and Shopping groups; a group is picked like a recipe", async ({ page }, info) => {
+  const name = `E2E Seasonings ${info.project.name}`;
+  await signIn(page, OWNER_EMAIL, "Owner");
+  await expect(page.locator(".admin-nav a")).toHaveText(["+ Add recipe", "Recipes", "Shopping groups"]);
+  await page.locator(".admin-nav a", { hasText: "Shopping groups" }).click();
+  await page.getByLabel("New group name").fill(name);
+  await page.getByRole("button", { name: "Create group" }).click();
+  await page.getByLabel(`Add items to ${name}`).fill("Smoked sweet paprika, kosher salt");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByLabel("Section for Smoked sweet paprika")).toHaveValue("spices");
+
+  await page.request.patch("/api/list", { data: { ops: [{ op: "clear" }] }, headers: { Origin: "http://localhost:3100" } });
+  await page.goto("/shopping");
+  await page.locator("#choose button", { hasText: name }).click();
+  await expect(page.locator("#picker")).toBeVisible();
+  await expect(page.locator('.item[data-key="spices|Smoked sweet paprika"]')).toBeVisible();
+  // Picked on purpose, so a staple like salt stays on the list.
+  await expect(page.locator('.item[data-key="spices|kosher salt"]')).toBeVisible();
+  await expect(page.locator("#pickedGroups")).toContainText(name);
+  await page.locator("#clearList").click();
+
+  page.once("dialog", (d) => d.accept());
+  await page.goto("/admin/groups");
+  await page.locator(".group-card", { has: page.locator(`input[value="${name}"]`) }).getByRole("button", { name: "Delete group" }).click();
+  await expect(page.locator(`input[value="${name}"]`)).toHaveCount(0);
 });
 
 test("a Slack DM to the bot adds to the shared list", async ({ page, request }) => {

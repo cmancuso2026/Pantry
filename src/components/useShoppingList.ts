@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { applyOp, EMPTY_LIST, ListStateSchema, type ListOp, type ListState } from "@/lib/list";
+import { applyOp, EMPTY_LIST, ListStateSchema, type ListOp, type ListState, type PickableGroup } from "@/lib/list";
 import type { Me } from "@/lib/types";
 
 export interface QuickItem {
@@ -42,6 +42,7 @@ export function useShoppingList(me: Me | null, meLoaded: boolean) {
   const shared = !!me && me.role !== "Viewer";
   const [list, setList] = useState<ListState>(EMPTY_LIST);
   const [catalog, setCatalog] = useState<QuickItem[]>([]);
+  const [groups, setGroups] = useState<PickableGroup[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [ready, setReady] = useState(false);
   const pending = useRef(0);
@@ -55,6 +56,7 @@ export function useShoppingList(me: Me | null, meLoaded: boolean) {
       if (pending.current) return; // a change is in flight; its answer wins
       setList(r.list);
       setCatalog(r.catalog);
+      setGroups(r.groups ?? []);
       setError(null);
     } catch {
       setError("Couldn't load the shared list. Check your connection.");
@@ -129,5 +131,5 @@ export function useShoppingList(me: Me | null, meLoaded: boolean) {
     [shared],
   );
 
-  return { list, catalog, change, forget, shared, ready, error };
+  return { list, catalog, groups, change, forget, shared, ready, error };
 }

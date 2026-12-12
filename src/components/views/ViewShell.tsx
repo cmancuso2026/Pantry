@@ -17,9 +17,6 @@ export function ViewShell({ views, view, count, children }: { views: ViewConfig[
           </p>
         </div>
         <div className="topactions">
-          <a className="pillbtn" href="/suggest" style={{ textDecoration: "none" }}>
-            Suggest a recipe
-          </a>
         </div>
       </div>
       <div className="noprint">

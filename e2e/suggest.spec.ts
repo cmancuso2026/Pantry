@@ -11,7 +11,9 @@ test("logged-out visitor suggests a recipe; Cole requests changes, then approves
 
   // Suggest from the home page
   await visitor.goto("/r/burgers");
-  await visitor.getByRole("link", { name: "Suggest a recipe" }).click();
+  // The suggest buttons are hidden while Pantry isn't shared; the page still works.
+  await expect(visitor.getByRole("link", { name: "Suggest a recipe" })).toHaveCount(0);
+  await visitor.goto("/suggest");
   await visitor.getByLabel("Your name").fill(who);
   await visitor.getByLabel("Email (optional)").fill("maria@example.invalid");
   await visitor.getByTestId("photo-input").setInputFiles({ name: "card.jpg", mimeType: "image/jpeg", buffer: await photo() });
@@ -32,7 +34,6 @@ test("logged-out visitor suggests a recipe; Cole requests changes, then approves
   // Cole sees it in the queue with a badge and the note
   const cole = await (await browser.newContext()).newPage();
   await signIn(cole, OWNER_EMAIL, "Owner");
-  await expect(cole.locator('.admin-nav a[href="/admin/review"] .count')).toBeVisible();
   await cole.goto("/admin/review");
   await cole.locator(`[data-submission="${id}"] a`).click();
   await expect(cole.getByText("TEST note from the visitor")).toBeVisible();
@@ -75,7 +76,8 @@ test("logged-out visitor suggests a recipe; Cole requests changes, then approves
 test("visitor suggests an edit; Cole sees the diff and declines", async ({ browser }) => {
   const visitor = await (await browser.newContext()).newPage();
   await visitor.goto("/r/burgers");
-  await visitor.getByRole("link", { name: "Suggest an edit" }).click();
+  await expect(visitor.getByRole("link", { name: "Suggest an edit" })).toHaveCount(0); // hidden while Pantry isn't shared
+  await visitor.goto("/suggest?recipe=burgers");
   await expect(visitor.getByRole("heading", { name: "Suggest an edit" })).toBeVisible();
   await visitor.getByLabel("Your name").fill("Pat");
   await visitor.getByRole("button", { name: "Start editing" }).click();

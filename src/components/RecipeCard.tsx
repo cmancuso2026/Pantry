@@ -4,6 +4,8 @@ import { useState } from "react";
 import type { RecipeSnapshot } from "@/lib/recipe/schema";
 import type { ViewOptions } from "@/lib/views";
 import { Icon } from "./Icon";
+import { scaleText } from "@/lib/scale";
+import { fmtNum, MULTIPLIERS, servesNumber, servingsLabel } from "@/lib/shopping";
 
 interface Props {
   recipe: RecipeSnapshot;
@@ -25,6 +27,9 @@ interface Props {
   lead?: React.ReactNode;
   /** Smaller actions after "Add to shopping list" (keep screen on, print, edit). */
   trail?: React.ReactNode;
+  /** Servings multiplier (1 = as written). With onFactor, the card shows a servings control. */
+  factor?: number;
+  onFactor?: (factor: number) => void;
 }
 
 /** The one-line facts under a recipe title: serves, time, and any extra (e.g. oven temperature). */
@@ -37,8 +42,11 @@ export function recipeMeta(r: Pick<RecipeSnapshot, "serves" | "time" | "extra">)
 }
 
 /** The flip card. Markup and classes mirror the legacy renderCard() so the legacy CSS applies unchanged. */
-export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview, options, lead, trail }: Props) {
-  const pills = recipeMeta(r);
+export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview, options, lead, trail, factor = 1, onFactor }: Props) {
+  const scaling = !!onFactor && !preview;
+  // With the servings control, "Serves N" moves out of the facts line into the control.
+  const pills = recipeMeta(scaling ? { ...r, serves: null } : r);
+  const n = servesNumber(r.serves);
   // Phones show one column at a time; wider screens show both side by side.
   const [pane, setPane] = useState<"ingredients" | "steps">("ingredients");
   const showList = !preview && options?.showShopping !== false;
@@ -59,6 +67,36 @@ export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMar
               </span>
             ))}
           </div>
+          {scaling ? (
+            <div className="servingsctl" id="cardServings">
+              {n ? (
+                <span className="stepper">
+                  <button type="button" aria-label="Fewer servings" disabled={n * factor <= 1} onClick={() => onFactor!(Math.max(1, Math.round(n * factor) - 1) / n)}>
+                    −
+                  </button>
+                  <span className="sval" aria-live="polite">
+                    {servingsLabel(r.serves, factor)}
+                  </span>
+                  <button type="button" aria-label="More servings" disabled={n * factor >= n * 20} onClick={() => onFactor!((Math.round(n * factor) + 1) / n)}>
+                    +
+                  </button>
+                </span>
+              ) : (
+                <select className="txt mult" aria-label="Amount" value={String(factor)} onChange={(e) => onFactor!(Number(e.target.value))}>
+                  {[...new Set([...MULTIPLIERS, factor])].sort((a, b) => a - b).map((m) => (
+                    <option key={m} value={m}>
+                      {fmtNum(m)}×{r.serves ? ` (serves ${r.serves})` : ""}
+                    </option>
+                  ))}
+                </select>
+              )}
+              {factor !== 1 ? (
+                <button type="button" className="linkbtn" id="resetServings" onClick={() => onFactor!(1)}>
+                  Reset
+                </button>
+              ) : null}
+            </div>
+          ) : null}
           {preview ? null : (
             <div className="cardactions">
               {lead}
@@ -83,6 +121,11 @@ export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMar
       <div className="body" data-pane={pane}>
         <section className="pane-ing">
           <h3 className="label">Ingredients</h3>
+          {scaling && factor !== 1 ? (
+            <p className="scalenote" id="scaleNote">
+              Amounts are {n ? `for ${servingsLabel(r.serves, factor).replace(/^serves /, "")} servings` : `×${fmtNum(factor)}`}. Lines marked * have no amount to scale, and amounts in the steps are as written.
+            </p>
+          ) : null}
           <div className="groups">
             {r.groups.map((g, gi) => {
               const keys = g.ingredients.map((_, i) => `i${gi}-${i}`);
@@ -98,10 +141,12 @@ export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMar
                   <ul>
                     {g.ingredients.map((ing, i) => {
                       const k = `i${gi}-${i}`;
+                      const sc = scaling ? scaleText(ing.displayText, factor) : { text: ing.displayText, scaled: true };
                       return (
                         <li key={k}>
                           <button type="button" className="ing" data-k={k} aria-pressed={done.has(k)} onClick={() => onToggle(k)}>
-                            {ing.displayText}
+                            {sc.text}
+                            {sc.scaled ? null : <span className="unscaled" title="No amount to scale"> *</span>}
                           </button>
                         </li>
                       );

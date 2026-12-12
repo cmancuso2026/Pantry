@@ -3,6 +3,7 @@ import { requireStaff } from "@/server/owner";
 import { listTags } from "@/server/views";
 import { StatusSelect } from "./StatusSelect";
 import { TagPicker } from "./TagPicker";
+import { SubmissionRows } from "@/components/admin/SubmissionRows";
 
 export const dynamic = "force-dynamic";
 
@@ -14,9 +15,29 @@ export default async function RecipesAdmin() {
     include: { category: true, tags: true, _count: { select: { revisions: true, media: true } } },
     orderBy: [{ status: "asc" }, { category: { position: "asc" } }, { position: "asc" }],
   });
+  // Unfinished drafts (the old Drafts tab): only shown when there are any.
+  const drafts = await prisma.submission.findMany({
+    where: { status: { in: ["Pending", "ChangesRequested"] }, ...(owner ? { submitterUserId: { not: null } } : { submitterUserId: viewer.user!.id }) },
+    include: { media: true },
+    orderBy: { createdAt: "desc" },
+    take: 100,
+  });
+  const draftTargets = Object.fromEntries(
+    (await prisma.recipe.findMany({ where: { id: { in: drafts.map((d) => d.targetRecipeId).filter((x): x is string => !!x) } }, select: { id: true, title: true } })).map((r) => [r.id, r.title]),
+  );
   const tags = owner ? (await listTags(prisma)).map((t) => ({ id: t.id, label: t.label })) : [];
   const label = (id: string) => tags.find((t) => t.id === id)?.label ?? id;
   return (
+    <>
+    {drafts.length ? (
+      <section className="panel" id="unfinished">
+        <div className="panel-head">
+          <h2>Unfinished</h2>
+          <p>Recipes you started adding but haven&apos;t published yet.</p>
+        </div>
+        <SubmissionRows list={drafts} targets={draftTargets} />
+      </section>
+    ) : null}
     <section className="panel">
       <div className="panel-head">
         <h2>{owner ? "All recipes" : "Recipes you added"}</h2>
@@ -63,5 +84,6 @@ export default async function RecipesAdmin() {
         </p>
       )}
     </section>
+    </>
   );
 }

@@ -62,6 +62,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
   const [screen, setScreen] = useState<Screen>(initialTab === "shop" ? "shop" : startIdx >= 0 ? "recipe" : "index");
   const [q, setQ] = useState("");
   const [checked, setChecked] = useState<Record<string, string[]>>({});
+  const [cardFactors, setCardFactors] = useState<Record<string, number>>({});
   const [me, setMe] = useState<Me | null>(null);
   const [meLoaded, setMeLoaded] = useState(false);
   const shop = useShoppingList(me, meLoaded);
@@ -118,7 +119,10 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
     if (at.s === "index") return;
     if (at.i !== undefined) setIdx(at.i);
     setScreen(at.s);
-    history.replaceState(history.state, "", urlFor(at.s, recipes[at.i ?? 0]!.id));
+    // After Next's router has set up its own history entry, which would otherwise put "/#id" back.
+    const url = urlFor(at.s, recipes[at.i ?? 0]!.id);
+    const t = setTimeout(() => history.replaceState(null, "", url), 0);
+    return () => clearTimeout(t);
   }, [restoreLast, readLocation, urlFor, recipes]);
 
   useEffect(() => {
@@ -126,11 +130,13 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
       const at = readLocation();
       if (at.i !== undefined) setIdx(at.i);
       setScreen(at.s);
+      // A legacy "#id" typed onto the current page: show the recipe's own address.
+      if (!view && location.hash && at.s !== "index") history.replaceState(null, "", urlFor(at.s, recipes[at.i ?? 0]!.id));
       cameFromIndex.current = false;
     };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
-  }, [readLocation]);
+  }, [readLocation, view, urlFor, recipes]);
 
   const recipe = recipes[idx]!;
 
@@ -179,7 +185,9 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
   };
 
   const validShop = shop.list.recipes.map((r) => r.id).filter((id) => recipes.some((r) => r.id === id));
-  const shopCount = validShop.length + shop.list.items.length;
+  const shopCount = validShop.length + shop.list.items.length + shop.list.groups.length;
+  // Servings on the card: the shopping list's servings while the recipe is on it, otherwise this visit's choice.
+  const cardFactor = recipe ? (shop.list.recipes.find((x) => x.id === recipe.id)?.factor ?? cardFactors[recipe.id] ?? 1) : 1;
   const showShopTab = view?.options.showShopping !== false;
   const editor = me && me.role !== "Viewer";
 
@@ -237,10 +245,6 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                 ) : null}
               </div>
             </details>
-          ) : me ? (
-            <a className="headlink" href="/suggest">
-              Suggest a recipe
-            </a>
           ) : null}
         </header>
 
@@ -376,7 +380,14 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
               inList={validShop.includes(recipe.id)}
               onToggle={toggle}
               onMarkAll={markAll}
-              onToggleList={() => shop.change({ op: "toggleRecipe", id: recipe.id })}
+              onToggleList={() =>
+                // Adding keeps the servings chosen on the card.
+                !validShop.includes(recipe.id) && cardFactor !== 1
+                  ? shop.change({ op: "setFactor", id: recipe.id, factor: cardFactor })
+                  : shop.change({ op: "toggleRecipe", id: recipe.id })
+              }
+              factor={cardFactor}
+              onFactor={(f) => (validShop.includes(recipe.id) ? shop.change({ op: "setFactor", id: recipe.id, factor: f }) : setCardFactors((m) => ({ ...m, [recipe.id]: f })))}
               originals={data.originals?.[recipe.id]}
               options={view?.options}
               lead={
@@ -389,7 +400,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                   <WakeButton />
                   <span className="cardlinks">
                     <a href={`/r/${recipe.id}/print`}>Print</a>
-                    {editor ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit</a> : <a href={`/suggest?recipe=${encodeURIComponent(recipe.id)}`}>Suggest an edit</a>}
+                    {editor ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit</a> : null}
                   </span>
                 </>
               }

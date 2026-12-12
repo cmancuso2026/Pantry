@@ -22,7 +22,7 @@ test("owner signs in with username and password; the session lasts 30 days", asy
 
   await page.getByLabel("Password").fill("e2e password 123");
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/admin$/);
+  await page.waitForURL(/\/admin\/recipes$/);
   const cookie = (await page.context().cookies()).find((c) => c.name === "pantry_session")!;
   const days = (cookie.expires - Date.now() / 1000) / 86400;
   expect(days).toBeGreaterThan(29.9); // kept after the browser closes

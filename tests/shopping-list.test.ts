@@ -1,6 +1,7 @@
 /** Phase 4 shopping list: list ops, servings scaling, added items, section guesses, and the shared list service. */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { applyOp, EMPTY_LIST, type ListOp, type ListState } from "../src/lib/list";
+import { applyOp, EMPTY_LIST, listExtras, type ListOp, type ListState } from "../src/lib/list";
+import { createGroup, listGroups, updateGroup } from "../src/server/shop-groups";
 import { ADDED_LABEL, buildList, guessSection, listText, servesNumber, servingsLabel, splitStaples } from "../src/lib/shopping";
 import { buildSeedFile } from "../scripts/migrate-legacy";
 import { seedDatabase } from "../prisma/seed";
@@ -38,6 +39,26 @@ describe("list operations", () => {
     expect(s.checked).toEqual(["a|1", "a|2"]);
     s = applyOp(s, { op: "setChecked", keys: ["a|1", "a|2"], on: false });
     expect(s.checked).toEqual([]);
+  });
+});
+
+describe("shopping groups", () => {
+  const seasonings = { id: "g1", name: "Seasonings", items: [{ name: "Kosher salt", section: "spices" }, { name: "Smoked paprika", section: "spices" }] };
+
+  it("are picked like recipes, cleared with the list, and their items are labelled with the group", () => {
+    let s = run({ op: "toggleGroup", id: "g1" });
+    expect(s.groups).toEqual(["g1"]);
+    const { extras, keepFrom } = listExtras(s, [seasonings, { id: "g2", name: "Other", items: [{ name: "Foil", section: "hh:Other" }] }], ADDED_LABEL);
+    expect(extras).toEqual(seasonings.items.map((i) => ({ ...i, from: "Seasonings" })));
+    const cats = list(["burgers"], { extras });
+    expect(find(cats, "Kosher salt")!.from).toEqual(["Homemade Beef Burgers", "Seasonings"]);
+    expect(find(cats, "Smoked paprika")!.from).toEqual(["Seasonings"]);
+    // Picked on purpose, so not hidden as a pantry staple.
+    const { hidden } = splitStaples(cats, s.staples, keepFrom);
+    expect(hidden.map((i) => i.name)).not.toContain("Kosher salt");
+    expect(hidden.map((i) => i.name)).toContain("Black pepper");
+    s = applyOp(s, { op: "clear" });
+    expect(s.groups).toEqual([]);
   });
 });
 
@@ -139,6 +160,14 @@ describe("shared list service", () => {
     await seedDatabase(testDb(), { log: false });
   });
   afterAll(() => db.$disconnect());
+
+  it("saves shopping groups and drops repeated items", async () => {
+    const g = await createGroup(db, " Seasonings ");
+    await updateGroup(db, g.id, { items: [{ name: "Salt", section: "spices" }, { name: "salt", section: "spices" }, { name: "Paprika", section: "spices" }] });
+    expect(await listGroups(db)).toEqual([{ id: g.id, name: "Seasonings", items: [{ name: "Salt", section: "spices" }, { name: "Paprika", section: "spices" }] }]);
+    await changeList(db, [{ op: "toggleGroup", id: g.id }]);
+    expect((await getList(db)).groups).toEqual([g.id]);
+  });
 
   it("starts empty with the legacy household items as quick-add items", async () => {
     expect(await getList(db)).toEqual(EMPTY_LIST);

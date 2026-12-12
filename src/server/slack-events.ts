@@ -6,8 +6,9 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { parseListCommand } from "../lib/list-command";
-import { factorsOf } from "../lib/list";
-import { buildList, guessSection, listText, splitStaples } from "../lib/shopping";
+import { factorsOf, listExtras } from "../lib/list";
+import { listGroups } from "./shop-groups";
+import { ADDED_LABEL, buildList, guessSection, listText, splitStaples } from "../lib/shopping";
 import type { RecipeSnapshot, StoreCategory } from "../lib/recipe/schema";
 import { changeList, getCatalog, getList } from "./shopping-list";
 
@@ -64,22 +65,24 @@ export async function handleListMessage(
   const link = `\n${appUrl}/shopping`;
   if (cmd.kind === "help") return HELP;
 
-  const current = await getList(db);
+  const [current, groups] = await Promise.all([getList(db), listGroups(db)]);
+  const { extras, keepFrom } = listExtras(current, groups, ADDED_LABEL);
   const build = (s: typeof current) =>
     buildList(
       s.recipes.map((r) => r.id),
       data.recipes,
       data.storeCategories,
       [],
-      { factors: factorsOf(s), extras: s.items },
+      { factors: factorsOf(s), extras },
     );
 
   if (cmd.kind === "show") {
     const all = build(current);
-    const { cats, hidden } = current.showStaples ? { cats: all, hidden: [] } : splitStaples(all, current.staples);
+    const { cats, hidden } = current.showStaples ? { cats: all, hidden: [] } : splitStaples(all, current.staples, keepFrom);
     const out = listText(true, cats, current.recipes.map((r) => r.id), data.recipes, current.checked, {
       factors: factorsOf(current),
       addedCount: current.items.length,
+      groupNames: groups.filter((g) => current.groups.includes(g.id)).map((g) => g.name),
     });
     const note = hidden.length ? `\n_Left off as pantry staples: ${join(hidden.map((i) => i.name))}._` : "";
     return (out || "The shopping list is empty.") + note + link;

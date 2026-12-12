@@ -90,7 +90,7 @@ export interface BuildOptions {
   /** Servings factor per recipe id (default 1). Amounts are qty × factor; unmeasured stays unmeasured. */
   factors?: Record<string, number>;
   /** Items added to the list that aren't from a recipe. section: a store category id or "hh:<group>". */
-  extras?: { name: string; section: string }[];
+  extras?: { name: string; section: string; from?: string }[];
 }
 
 export function buildList(
@@ -135,10 +135,11 @@ export function buildList(
   for (const x of opts.extras ?? []) {
     const cat = known.has(x.section) ? x.section : "hh:Other";
     const match = [...items.values()].find((i) => i.cat === cat && i.name.toLowerCase() === x.name.trim().toLowerCase());
+    const from = x.from ?? ADDED_LABEL;
     if (match) {
       match.loose = true;
-      match.from.add(ADDED_LABEL);
-    } else items.set(cat + "|" + x.name.trim(), { cat, name: x.name.trim(), units: {}, loose: true, from: new Set([ADDED_LABEL]) });
+      match.from.add(from);
+    } else items.set(cat + "|" + x.name.trim(), { cat, name: x.name.trim(), units: {}, loose: true, from: new Set([from]) });
   }
   return sections
     .map(([k, label]) => ({
@@ -166,7 +167,7 @@ export function listText(
   selected: string[],
   recipes: RecipeSnapshot[],
   done: string[],
-  opts: { factors?: Record<string, number>; addedCount?: number } = {},
+  opts: { factors?: Record<string, number>; addedCount?: number; groupNames?: string[] } = {},
 ): string {
   if (!cats.length) return "";
   const names = selected.map((id) => {
@@ -175,6 +176,7 @@ export function listText(
     const f = opts.factors?.[id] ?? 1;
     return shortTitle(r?.title ?? "") + (f !== 1 && r ? ` (${servingsLabel(r.serves, f)})` : "");
   });
+  names.push(...(opts.groupNames ?? []));
   if (opts.addedCount) names.push(`${opts.addedCount} added item${opts.addedCount === 1 ? "" : "s"}`);
   let text = (md ? "**Shopping list**: " : "Shopping list: ") + names.join(", ") + "\n";
   cats.forEach((c) => {
@@ -194,13 +196,15 @@ export function listText(
  * Splits a built list into what to show and the pantry staples left off it.
  * Sections that only held staples disappear.
  */
-export function splitStaples(cats: ListCategory[], staples: string[]): { cats: ListCategory[]; hidden: ListItem[] } {
+export function splitStaples(cats: ListCategory[], staples: string[], keepFrom: string[] = [ADDED_LABEL]): { cats: ListCategory[]; hidden: ListItem[] } {
   const set = new Set(staples);
+  // Anything Cole put on the list himself (typed, or from a shopping group) stays.
+  const keep = new Set(keepFrom);
   const hidden: ListItem[] = [];
   const shown: ListCategory[] = [];
   for (const c of cats) {
     const items = c.items.filter((i) => {
-      const staple = set.has(i.name.trim().toLowerCase());
+      const staple = set.has(i.name.trim().toLowerCase()) && !i.from.some((f) => keep.has(f));
       if (staple) hidden.push(i);
       return !staple;
     });

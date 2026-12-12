@@ -29,6 +29,7 @@ export async function getList(db: PrismaClient | Prisma.TransactionClient): Prom
     recipes: row.recipes,
     items: row.items,
     checked: row.checked,
+    groups: row.groups,
     staples: row.staples ?? undefined,
     showStaples: row.showStaples,
   });
@@ -42,7 +43,7 @@ export async function changeList(db: PrismaClient, ops: ListOp[]): Promise<ListS
     let state = await getList(tx);
     for (const op of ops) state = applyOp(state, op);
     state = ListStateSchema.parse(state);
-    const data = { recipes: state.recipes, items: state.items, checked: state.checked, staples: state.staples, showStaples: state.showStaples };
+    const data = { recipes: state.recipes, items: state.items, checked: state.checked, groups: state.groups, staples: state.staples, showStaples: state.showStaples };
     await tx.shoppingList.upsert({ where: { id: LIST_ID }, create: { id: LIST_ID, ...data }, update: data });
     for (const op of ops) {
       if (op.op === "addItems") await remember(tx, op.items);

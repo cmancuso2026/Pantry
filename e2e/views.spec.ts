@@ -64,7 +64,7 @@ test("owner tags recipes, builds a gallery view and makes it the home page", asy
   await page.locator(`li[data-view="${slug}"]`).getByRole("button", { name: "Delete" }).click();
   await expect(page.locator(`li[data-view="${slug}"]`)).toHaveCount(0);
   await page.goto("/");
-  await expect(page.locator("#card")).toBeVisible();
+  await expect(page.locator("#browse")).toBeVisible(); // back to the recipe index
 });
 
 test("a view's address can't clash with another or a reserved word", async ({ page }) => {

@@ -264,6 +264,8 @@ Ship these layouts; each recipe renders in any of them from the same data:
 6. **Insights**: spending over time by category and detail level, by store and by item; per item: how often it's bought, typical price, and the last time it was ordered.
 7. **Recommendations**: items likely due (from each item's usual reorder interval) and meals chosen only from Pantry's own recipes that fit what's usually bought. Never invents recipes.
 
+**Additions before Phase 5 (2026-12-12, Cole):** servings control on each recipe card (only the leading amount of each ingredient line is scaled, on screen; the stored recipe never changes; lines with no amount are marked *); Admin menu trimmed to + Add recipe, Recipes (unfinished drafts at the top) and Shopping groups; public Suggest buttons hidden while Pantry isn't shared (pages still work); **shopping groups**: named sets of items made in Admin (e.g. "Seasonings") and picked on the shopping list like a recipe, never hidden as pantry staples; the recipe picker stays open until Done.
+
 The old Phase 4 items (meal plan, Instacart, scheduled auto-list) were dropped at Cole's request. Pantry staples came back in a simpler form: a toggle that leaves salt, pepper, oil, butter, sugar and the like off the list.
 
 ---

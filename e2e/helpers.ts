@@ -19,7 +19,7 @@ export async function signIn(page: Page, email: string, role: "Owner" | "Editor"
   await page.setExtraHTTPHeaders({ "X-Forwarded-For": `10.0.${crypto.randomInt(256)}.${crypto.randomInt(256)}` });
   await page.goto(`/signin/confirm?token=${token}`);
   await page.getByRole("button", { name: "Sign in" }).click();
-  await page.waitForURL(/\/admin$/);
+  await page.waitForURL(/\/admin\/recipes$/);
 }
 
 export async function signOut(page: Page) {

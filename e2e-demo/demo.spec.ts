@@ -17,7 +17,6 @@ test("two visitors at once don't see each other's changes, and reset restores th
   await Promise.all([a.goto("/admin/review"), b.goto("/admin/review")]);
   await expect(queueRows(a)).toHaveCount(7);
   await expect(queueRows(b)).toHaveCount(7);
-  await expect(a.locator("[aria-label=\"7 waiting\"]")).toBeVisible();
 
   // A approves the typed Korean Beef Bowl and declines the duplicate salmon.
   await queueRows(a).filter({ hasText: "Korean Beef Bowl" }).getByRole("link").first().click();

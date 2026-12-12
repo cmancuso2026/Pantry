@@ -139,11 +139,23 @@ model ShopItem {
 
 /// The one shared household shopping list (signed-in users and the Slack bot).
 /// recipes: [{ id, factor }], items: [{ name, section }], checked: [list key].
+/// A named group of items Cole can put on the list in one tap, like a recipe (e.g. "Seasonings").
+model ShopGroup {
+  id        String   @id @default(cuid())
+  name      String
+  /// [{ name, section }]
+  items     Json     @default("[]")
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+}
+
 model ShoppingList {
   id        String   @id @default("household")
   recipes   Json     @default("[]")
   items     Json     @default("[]")
   checked   Json     @default("[]")
+  /// Picked shopping groups (ShopGroup ids).
+  groups      Json     @default("[]")
   /// Lowercase item names Cole likely has at home; null = the default set (src/lib/list.ts).
   staples     Json?
   showStaples Boolean  @default(false)
