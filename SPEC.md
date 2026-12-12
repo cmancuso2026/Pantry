@@ -263,7 +263,7 @@ Ship these layouts; each recipe renders in any of them from the same data:
 6. **Insights**: spending over time by category and detail level, by store and by item; per item: how often it's bought, typical price, and the last time it was ordered.
 7. **Recommendations**: items likely due (from each item's usual reorder interval) and meals chosen only from Pantry's own recipes that fit what's usually bought. Never invents recipes.
 
-The old Phase 4 items (pantry staples, meal plan, Instacart, scheduled auto-list) were dropped at Cole's request.
+The old Phase 4 items (meal plan, Instacart, scheduled auto-list) were dropped at Cole's request. Pantry staples came back in a simpler form: a toggle that leaves salt, pepper, oil, butter, sugar and the like off the list.
 
 ---
 
