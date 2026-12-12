@@ -1,5 +1,5 @@
 // Pantry schema (SPEC §4). Phase 1: recipes, shopping, household. Phase 2: users,
-// sessions, submissions, media. Later phases add DisplayView, Tag, PantryStaple, MealPlan.
+// sessions, submissions, media. Later phases add DisplayView, Tag, shopping list; Phase 5 receipts.
 
 generator client {
   provider = "prisma-client-js"
@@ -339,4 +339,119 @@ model DisplayView {
   position  Int      @default(0)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// ---------------- Phase 5: receipts and insights ----------------
+
+/// The Owner's Gmail connection (one row). Read-only access; the refresh token is
+/// stored encrypted (src/server/receipts/crypto.ts) and never sent to the browser.
+model GmailConnection {
+  id           String    @id @default("owner")
+  email        String
+  refreshToken String
+  scope        String
+  connectedAt  DateTime  @default(now())
+  lastSyncAt   DateTime?
+  lastError    String?
+  /// The first check reads all past receipts; later checks only recent mail.
+  fullSyncDone Boolean   @default(false)
+}
+
+enum ReceiptEmailStatus {
+  Imported
+  Duplicate
+  NotReceipt
+  Failed
+}
+
+/// Every Gmail message Pantry has looked at, so each one is read only once.
+model ReceiptEmail {
+  id         String             @id // Gmail message id
+  receivedAt DateTime
+  fromAddr   String
+  subject    String
+  status     ReceiptEmailStatus
+  reason     String?
+  attempts   Int                @default(1)
+  receiptId  String?
+  createdAt  DateTime           @default(now())
+  updatedAt  DateTime           @updatedAt
+}
+
+/// One store order, transcribed from its receipt email exactly as printed.
+/// Money is whole cents; null = not printed (and flagged).
+model Receipt {
+  id              String        @id @default(cuid())
+  store           String // "publix" | "wildfork"
+  storeName       String
+  location        String?
+  purchasedAt     DateTime?
+  /// The date and time exactly as printed on the receipt.
+  purchasedAtText String?
+  subtotalCents   Int?
+  taxCents        Int?
+  totalCents      Int?
+  savingsCents    Int?
+  /// Things to check: missing values, totals that don't add up.
+  flags           String[]
+  /// "rules" (Publix layout), "claude" (AI transcription) or "demo".
+  engine          String
+  /// Same receipt arriving twice (forwarded and direct) is kept once.
+  fingerprint     String?       @unique
+  messageId       String?       @unique
+  /// "direct" | "forwarded" | "demo"
+  via             String
+  /// The receipt text as received (after unwrapping a forward).
+  rawText         String
+  createdAt       DateTime      @default(now())
+  lines           ReceiptLine[]
+
+  @@index([purchasedAt])
+}
+
+model ReceiptLine {
+  id             String   @id @default(cuid())
+  receiptId      String
+  receipt        Receipt  @relation(fields: [receiptId], references: [id], onDelete: Cascade)
+  position       Int
+  /// "item" | "adjustment" (store-wide discounts like "Club Publix Perk")
+  kind           String
+  /// The item text exactly as printed ("Quak Inst Grts Chse Lvr").
+  text           String
+  /// The receipt lines this came from, verbatim.
+  printed        String[]
+  qty            Decimal?
+  weight         Decimal?
+  unit           String?
+  unitPriceCents Int?
+  /// Deal text as printed ("2 for $7.00").
+  deal           String?
+  priceCents     Int?
+  savingsCents   Int?
+  taxFlag        String?
+  /// Links to ItemInfo: "<store>:<lower-case printed text>".
+  itemKey        String
+  flags          String[]
+
+  @@index([receiptId, position])
+  @@index([itemKey])
+}
+
+/// Plain name and category for a printed item text. Inferred by the AI (source "ai"),
+/// or set by Cole (source "owner"), which is remembered and never overwritten.
+model ItemInfo {
+  key       String   @id
+  store     String
+  /// The printed text, first seen.
+  text      String
+  name      String?
+  category  String?
+  detail    String?
+  /// "none" (not named yet) | "ai" | "owner"
+  source    String   @default("none")
+  model     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([source])
 }

@@ -1,7 +1,8 @@
 /**
  * Seeds the DEMO database's template schema (SPEC §10): the 16 seed recipes,
  * with three held back to arrive as submissions, plus demo submissions built
- * from the same recipes (src/server/demo/fixtures.ts). Wipes the template
+ * from the same recipes (src/server/demo/fixtures.ts), and made-up receipts
+ * (src/server/demo/receipts.ts). Wipes the template
  * first, so it refuses to run unless DEMO_MODE=true and --yes-wipe-demo is given.
  *   DEMO_MODE=true npx tsx prisma/seed-demo.ts --yes-wipe-demo
  */
@@ -11,6 +12,7 @@ import { PrismaClient, type Prisma } from "@prisma/client";
 import sharp from "sharp";
 import { SeedFileSchema } from "../src/lib/recipe/schema";
 import { buildDemoSubmissions, HELD_OUT } from "../src/server/demo/fixtures";
+import { seedDemoReceipts } from "../src/server/demo/receipts";
 import { getStorage, type Storage } from "../src/server/storage";
 import { seedDatabase } from "./seed";
 
@@ -19,7 +21,7 @@ const ROOT = path.resolve(import.meta.dirname, "..");
 
 export async function seedDemoTemplate(db: PrismaClient, storage: Storage) {
   await db.$executeRawUnsafe(
-    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","ShopItem","ShopGroup","ShoppingList","CalorieEstimate","Setting","Media","Submission","LoginToken","Session","User","RecipeTag","Tag","DisplayView" CASCADE`,
+    `TRUNCATE "RecipeRevision","ShoppingLine","Ingredient","IngredientGroup","Step","Recipe","Category","StoreCategory","Icon","ShopItem","ShopGroup","ShoppingList","CalorieEstimate","Setting","Media","Submission","LoginToken","Session","User","RecipeTag","Tag","DisplayView","ReceiptLine","Receipt","ReceiptEmail","ItemInfo","GmailConnection" CASCADE`,
   );
   await seedDatabase(db, { log: false });
   await db.user.create({ data: DEMO_OWNER });
@@ -43,6 +45,8 @@ export async function seedDemoTemplate(db: PrismaClient, storage: Storage) {
       await db.media.create({ data: { submissionId: sub.id, kind: "source", storageKey: key, contentType: "image/jpeg", width: meta.width!, height: meta.height!, bytes: buf.length } });
     }
   }
+  // Phase 5: made-up receipts so Spending has something to show (the demo never reads email).
+  await seedDemoReceipts(db, fs.readFileSync(path.join(ROOT, "prisma/seed/demo/publix-receipt.txt"), "utf8"));
   await db.$disconnect();
 }
 

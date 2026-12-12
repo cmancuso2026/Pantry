@@ -121,3 +121,15 @@ test("the nightly reset needs the cron secret and drops every sandbox", async ({
 test("Slack messages are switched off in the demo", async ({ request }) => {
   expect((await request.post("/api/slack/events", { data: { type: "url_verification", challenge: "x" } })).status()).toBe(404);
 });
+
+test("spending shows made-up receipts, and the demo never connects Gmail", async ({ browser }) => {
+  const p = await visitor(browser);
+  await p.goto("/admin/spending?tab=receipts");
+  await expect(p.locator("#gmail")).toContainText("The demo doesn't read email");
+  await expect(p.getByRole("link", { name: "Connect Gmail" })).toHaveCount(0);
+  await expect(p.locator("[data-receipt]")).toHaveCount(11);
+  expect((await p.request.get("/api/gmail/connect", { maxRedirects: 0 })).status()).toBe(403);
+  expect((await p.request.post("/api/receipts/check", { headers: { Origin: "http://localhost:3200" } })).status()).toBe(403);
+  await p.goto("/admin/spending?tab=ideas");
+  await expect(p.locator("[data-due]").first()).toBeVisible();
+});
