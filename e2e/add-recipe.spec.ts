@@ -94,14 +94,12 @@ test("photo → review with flags → publish → original on the card → edit 
 
   // Editor edits their recipe → new revision
   await page.goto(`/admin/recipes/${recipeId}/edit`);
-  await page.locator('[data-path="description"]').fill("TEST edited description");
-  await page.getByLabel("What changed (optional)").fill("Added a description");
-  await page.getByRole("button", { name: "Save changes" }).click();
-  await expect(page.locator(".stickybar .status.ok")).toHaveText("Saved as a new version.");
+  await page.getByLabel("Description").fill("TEST edited description");
+  await page.getByRole("button", { name: "Save", exact: true }).click();
+  await expect(page.locator(".stickybar .status.ok")).toHaveText("Saved. The old version is in History.");
 
   await page.goto(`/admin/recipes/${recipeId}/history`);
   await expect(page.locator("[data-revision]")).toHaveCount(2);
-  await expect(page.locator("[data-revision]").first()).toContainText("Added a description");
   await expect(page.locator("[data-revision]").first()).toContainText("Description: (blank) → “TEST edited description”");
   await expect(page.getByRole("button", { name: "Restore this version" })).toHaveCount(0); // owner only
 

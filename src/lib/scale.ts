@@ -61,3 +61,12 @@ export function scaleText(text: string, factor: number): Scaled {
   const amount = fmtNum(a) + (b !== null ? "–" + fmtNum(b) : "");
   return { text: amount + fixUnit(text.slice(m[0].length), b ?? a), scaled: true };
 }
+
+/** The amount at the start of an ingredient line ("1½ cups rice" → 1.5, "1–2 tbsp" → 1) and the rest of the line. */
+export function leadingAmount(text: string): { qty: number | null; rest: string } {
+  const t = text.trim();
+  const m = t.match(LEAD);
+  if (!m) return { qty: null, rest: t };
+  const q = value(m[1]!);
+  return { qty: Number.isFinite(q) ? q : null, rest: t.slice(m[0].length).trim() };
+}

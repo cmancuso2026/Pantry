@@ -888,3 +888,53 @@ a.crumb { font-weight: 600; text-decoration: none; }
 @media (max-width: 640px) {
   .rtable tr[data-recipe] > th, .rtable tr[data-recipe] > td { border: 0 !important; }
 }
+
+/* ---- Simple recipe editor (Dec 2026): basics, then ingredients / steps / notes as text ---- */
+.simple-edit { display: grid; gap: 14px; max-width: 820px; width: 100%; }
+.se-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.se-top h2 { font: 600 1.5rem var(--display); margin: 0; }
+.se-links { display: flex; gap: 16px; margin: 0; font-size: 0.92rem; }
+.se-links a, .se-links .linkbtn { font-weight: 600; color: var(--accent-deep); font-size: inherit; padding: 0; }
+.se-original { display: grid; gap: 10px; }
+.se-original img { width: 100%; height: auto; border-radius: 10px; border: 1px solid var(--line); }
+.se-panel { display: grid; gap: 14px; }
+.se-field { display: grid; gap: 4px; min-width: 0; }
+.se-field > label, .se-label { font: 600 0.95rem var(--body); color: var(--ink); }
+.se-hint { margin: 0; font-size: 0.85rem; color: var(--ink-soft); }
+.se-field textarea.txt { font: 400 1rem/1.55 var(--body); resize: vertical; min-height: 0; }
+.se-title { font: 600 1.15rem var(--body); }
+.se-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+.se-count2 { text-align: right; margin-top: -8px; }
+
+.se-shop { border-top: 1px solid var(--line); padding-top: 10px; }
+.se-shop > summary, .se-more > summary { cursor: pointer; font: 600 0.95rem var(--body); color: var(--accent-deep); display: flex; align-items: center; gap: 8px; list-style: none; }
+.se-shop > summary::-webkit-details-marker, .se-more > summary::-webkit-details-marker { display: none; }
+.se-shop > summary::before, .se-more > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); margin-right: 2px; }
+.se-shop[open] > summary::before, .se-more[open] > summary::before { transform: rotate(45deg); }
+.se-count { font-weight: 400; color: var(--ink-soft); font-size: 0.85rem; }
+.se-shop .se-hint { margin: 8px 0; }
+.se-shoptable { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+.se-shoptable th, .se-shoptable td { padding: 6px 4px; text-align: left; vertical-align: middle; font-weight: 400; border-top: 1px solid var(--line); }
+.se-shoptable thead th { border-top: 0; font: 600 0.8rem var(--body); color: var(--ink-soft); }
+.se-shoptable tbody th { width: 34%; color: var(--ink-soft); }
+.se-shoptable tbody th .tag { margin-left: 6px; }
+.se-shoptable tr.fresh > * { background: var(--tint); }
+.se-shoptable input.txt, .se-shoptable select.txt { padding: 5px 8px; font-size: 0.9rem; width: 100%; }
+.se-shoptable .se-amt { white-space: nowrap; width: 9rem; }
+.se-shoptable .se-amt input { width: 3.6rem; display: inline-block; }
+.se-shoptable .se-amt input + input { width: 4.6rem; margin-left: 4px; }
+.se-shoptable .se-none { color: var(--ink-soft); font-size: 0.85rem; }
+.se-x { background: none; border: 0; color: var(--ink-soft); font-size: 1.2rem; cursor: pointer; padding: 2px 6px; }
+.se-x:hover { color: var(--error); }
+.se-more { display: grid; gap: 12px; }
+.se-more[open] { gap: 14px; }
+.se-bar { gap: 12px; }
+.se-bar .problems { flex-basis: 100%; margin: 0; }
+@media (max-width: 640px) {
+  .se-shoptable .hide-sm { display: none; }
+  .se-shoptable tbody th { width: auto; display: block; padding-bottom: 0; border-top: 1px solid var(--line); }
+  .se-shoptable tbody tr { display: grid; grid-template-columns: minmax(0, 1fr) 8.5rem auto; align-items: center; }
+  .se-shoptable tbody tr > th { grid-column: 1 / -1; }
+  .se-shoptable tbody td { border-top: 0; }
+  .se-shoptable thead { display: none; }
+}
