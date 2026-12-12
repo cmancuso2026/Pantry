@@ -48,3 +48,19 @@ export const fmtClock = (secs: number) => {
   const r = s % 60;
   return h ? `${h}:${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}` : `${m}:${String(r).padStart(2, "0")}`;
 };
+
+/**
+ * A recipe's time in one short, consistent form for lists ("45 min", "1 hr 20 min").
+ * Display only: worked out from the recipe's own time text, which is never changed
+ * (the recipe page still shows it in full). Prep + cook are added up; notes in
+ * parentheses ("plus 20-30 minutes resting") are left out. Null when unclear.
+ */
+export function shortTime(text: string | null | undefined): string | null {
+  if (!text) return null;
+  const d = parseDuration(text.replace(/\([^)]*\)/g, " "));
+  if (!d || d.min < 60) return null;
+  const total = Math.round(d.min / 60);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
+  return h ? `${h} hr${m ? ` ${m} min` : ""}` : `${m} min`;
+}

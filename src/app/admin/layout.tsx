@@ -9,25 +9,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const viewer = await requireStaff();
   const owner = viewer.role === "Owner";
   return (
-    <div className="wrap no-nav">
-      <div className="top">
-        <div className="brand">
-          <h1>
-            <a href="/" style={{ color: "inherit", textDecoration: "none" }}>
-              Pantry
-            </a>
-          </h1>
-          <p>
-            Signed in as {viewer.user.name || viewer.user.email} · {viewer.role}
-          </p>
-        </div>
-        <div className="topactions">
-          <a className="pillbtn" href="/">
-            ← Back to recipes
-          </a>
-          <SignOutButton demo={viewer.user.id === "demo-owner"} />
-        </div>
-      </div>
+    <div className="wrap no-nav admin">
+      <header className="apphead adminhead">
+        <h1 className="brand-name">
+          <a href="/">Pantry</a>
+        </h1>
+        <nav className="adminlinks" aria-label="App">
+          <a href="/">Recipes</a>
+          <a href="/shopping">Shopping list</a>
+        </nav>
+        <SignOutButton demo={viewer.user.id === "demo-owner"} />
+      </header>
+      <p className="whoami">
+        Signed in as {viewer.user.name || viewer.user.email} · {viewer.role}
+      </p>
       <AdminNav owner={owner} />
       {children}
     </div>

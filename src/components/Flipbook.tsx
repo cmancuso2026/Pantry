@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AppData, Me } from "@/lib/types";
 import { searchRecipes, highlightParts } from "@/lib/search";
 import { shortTitle } from "@/lib/shopping";
+import { shortTime } from "@/lib/time";
 import { RecipeCard } from "./RecipeCard";
 import { ShopView } from "./ShopView";
 import { Icon } from "./Icon";
@@ -327,9 +328,9 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                       </h2>
                       <ul>
                         {list.map(([r, i]) => {
-                          // The index shows time and the calorie estimate.
+                          // Every row has the same shape: title, then time and calories in fixed columns.
                           const cal = data.calories?.[r.id];
-                          const meta = [r.time, cal ? `≈${cal.toLocaleString("en-US")} cal (est.)` : null].filter((x): x is string => !!x);
+                          const time = shortTime(r.time);
                           return (
                             <li key={r.id}>
                               <a
@@ -341,9 +342,12 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                                   open(i);
                                 }}
                               >
-                                <span className="rt">{shortTitle(r.title)}</span>
-                                {meta.length ? <span className="rm">{meta.join(" · ")}</span> : null}
-                                {validShop.includes(r.id) ? <span className="onlist">On list</span> : null}
+                                <span className="rt">
+                                  {shortTitle(r.title)}
+                                  {validShop.includes(r.id) ? <span className="onlist">On list</span> : null}
+                                </span>
+                                <span className={`rtime${time ? "" : " none"}`}>{time ?? "–"}</span>
+                                <span className={`rcal${cal ? "" : " none"}`}>{cal ? `${cal.toLocaleString("en-US")} cal` : "–"}</span>
                               </a>
                             </li>
                           );
@@ -354,6 +358,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                 })}
               </nav>
             )}
+            {!hits && data.calories && Object.keys(data.calories).length ? <p className="index-note">Calories are estimates per serving.</p> : null}
           </div>
         ) : null}
 

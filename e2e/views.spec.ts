@@ -21,7 +21,7 @@ test("owner tags recipes, builds a gallery view and makes it the home page", asy
   // Tag two recipes from the recipes list.
   await page.goto("/admin/recipes");
   for (const id of ["burgers", "trout"]) {
-    const row = page.locator(`li[data-recipe="${id}"]`);
+    const row = page.locator(`tr[data-recipe="${id}"]`);
     await row.locator("summary").click();
     const box = row.getByRole("checkbox", { name: tag });
     await box.check();

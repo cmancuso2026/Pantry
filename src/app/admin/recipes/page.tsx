@@ -1,8 +1,7 @@
 import { prisma } from "@/server/db";
 import { requireStaff } from "@/server/owner";
 import { listTags } from "@/server/views";
-import { StatusSelect } from "./StatusSelect";
-import { TagPicker } from "./TagPicker";
+import { RecipesTable } from "./RecipesTable";
 import { SubmissionRows } from "@/components/admin/SubmissionRows";
 
 export const dynamic = "force-dynamic";
@@ -26,7 +25,6 @@ export default async function RecipesAdmin() {
     (await prisma.recipe.findMany({ where: { id: { in: drafts.map((d) => d.targetRecipeId).filter((x): x is string => !!x) } }, select: { id: true, title: true } })).map((r) => [r.id, r.title]),
   );
   const tags = owner ? (await listTags(prisma)).map((t) => ({ id: t.id, label: t.label })) : [];
-  const label = (id: string) => tags.find((t) => t.id === id)?.label ?? id;
   return (
     <>
     {drafts.length ? (
@@ -41,43 +39,22 @@ export default async function RecipesAdmin() {
     <section className="panel">
       <div className="panel-head">
         <h2>{owner ? "All recipes" : "Recipes you added"}</h2>
-        <p>{owner ? "Edit any recipe, see its history, or hide it." : "You can edit recipes you added. Changes are saved as new versions."}</p>
+        <p>{recipes.length} recipes{owner ? "" : ". Changes are saved as new versions."}</p>
       </div>
       {recipes.length ? (
-        <ul className="admin-list">
-          {recipes.map((r) => (
-            <li key={r.id} data-recipe={r.id}>
-              <div>
-                <a className="t" href={r.status === "Published" ? `/r/${r.id}` : `/admin/recipes/${r.id}/edit`}>
-                  {r.title}
-                </a>
-                <small>
-                  {r.category.label} · {r._count.revisions} version{r._count.revisions === 1 ? "" : "s"}
-                  {r._count.media ? ` · ${r._count.media} original${r._count.media === 1 ? "" : "s"}` : ""}
-                  {r.tags.length ? (
-                    <span className="rtags">
-                      {r.tags.map((t) => (
-                        <span key={t.tagId} className="tag muted">
-                          {label(t.tagId)}
-                        </span>
-                      ))}
-                    </span>
-                  ) : null}
-                </small>
-              </div>
-              <div className="actions">
-                {owner ? <TagPicker id={r.id} title={r.title} tags={tags} initial={r.tags.map((t) => t.tagId)} /> : null}
-                {owner ? <StatusSelect id={r.id} status={r.status} /> : <span className={`tag${r.status === "Published" ? " ok" : " muted"}`}>{r.status}</span>}
-                <a className="secondary" href={`/admin/recipes/${r.id}/edit`}>
-                  Edit
-                </a>
-                <a className="secondary" href={`/admin/recipes/${r.id}/history`}>
-                  History
-                </a>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <RecipesTable
+          owner={owner}
+          tags={tags}
+          rows={recipes.map((r) => ({
+            id: r.id,
+            title: r.title,
+            category: r.category.label,
+            status: r.status,
+            versions: r._count.revisions,
+            originals: r._count.media,
+            tagIds: r.tags.map((t) => t.tagId),
+          }))}
+        />
       ) : (
         <p className="empty">
           No recipes yet. <a href="/admin/add">Add one</a>.
