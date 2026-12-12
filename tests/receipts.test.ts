@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cents, reconcile, itemKeyOf, type Transcript } from "../src/server/receipts/types";
-import { detectStore, htmlToText, parseGmailMessage, PAYMENT_REMOVED, redactPayment, unwrapForward, type MailMessage } from "../src/server/receipts/mail";
+import { detectStore, htmlToText, parseForwardDate, parseGmailMessage, PAYMENT_REMOVED, redactPayment, unwrapForward, type MailMessage } from "../src/server/receipts/mail";
 import { parsePublix, PublixParseError } from "../src/server/receipts/publix";
 import { importMessage, syncMailbox, nameItems, correctItems, checkGmail, MAX_ATTEMPTS, type ReceiptDeps } from "../src/server/receipts/import";
 import { fromWire, type ItemNamer, type Transcriber } from "../src/server/receipts/ai";
@@ -58,6 +58,17 @@ describe("email: direct and forwarded", () => {
     expect(u.body).toBe(BODY);
     const quoted = `> From: Wild Fork <orders@wildfork.example>\n> Subject: Your order is confirmed\n>\n> Order total $10.00`;
     expect(unwrapForward(mail({ subject: "FW: order", text: quoted }))).toMatchObject({ via: "forwarded", from: "Wild Fork <orders@wildfork.example>", body: "Order total $10.00" });
+  });
+  it("keeps a forward's original send date (Wild Fork prints only the time)", () => {
+    const text = `---------- Forwarded message ---------\nFrom: Wild Fork <talk@orders.wildfork.example>\nDate: Sun, Nov 15, 2026 at 1:15 PM\nSubject: Your Purchase Receipt - Ticket #1\nTo: <someone@example.invalid>\n\nOrder Items\n*Line Total:* $25.23\n*Final Total:* $25.23`;
+    const u = unwrapForward(mail({ subject: "Fwd: Your Purchase Receipt - Ticket #1", text }));
+    expect(u).toMatchObject({ via: "forwarded", subject: "Your Purchase Receipt - Ticket #1", sentLocal: "2026-11-15T13:15" });
+    expect(detectStore(u)).toBe("wildfork");
+    expect(parseForwardDate("Sunday, November 15, 2026 1:15 PM")).toBe("2026-11-15T13:15");
+    expect(parseForwardDate("November 15, 2026 at 12:05:00 AM EST")).toBe("2026-11-15T00:05");
+    expect(parseForwardDate("11/15/2026 9:05 AM")).toBe("2026-11-15T09:05");
+    expect(parseForwardDate("15 Nov 2026")).toBe("2026-11-15T12:00");
+    expect(parseForwardDate("no date here")).toBeNull();
   });
   it("leaves a direct email as it came", () => {
     expect(unwrapForward(directMsg())).toMatchObject({ via: "direct", subject: "Your Publix receipt.", body: BODY });

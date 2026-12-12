@@ -21,6 +21,8 @@ export interface Unwrapped {
   from: string;
   subject: string;
   body: string;
+  /** A forward's original send time from its "Date:" / "Sent:" line, as local "YYYY-MM-DDTHH:mm" (null if not readable). */
+  sentLocal?: string | null;
 }
 
 // ---------- Gmail API message resource ----------
@@ -126,9 +128,47 @@ export function unwrapForward(m: Pick<MailMessage, "from" | "subject" | "text">)
       else if (!/^\s/.test(l) && !/[<@]/.test(l)) break; // not a header or a wrapped address line
     }
     if (fields.subject == null) continue;
-    return { via: "forwarded", from: fields.from!, subject: fields.subject, body: lines.slice(j).join("\n").replace(/^\n+/, "") };
+    return { via: "forwarded", from: fields.from!, subject: fields.subject, body: lines.slice(j).join("\n").replace(/^\n+/, ""), sentLocal: parseForwardDate(fields.date ?? fields.sent ?? "") };
   }
   return direct;
+}
+
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const p2 = (n: number) => String(n).padStart(2, "0");
+
+/**
+ * The send time on a forward's header, as written in the forwarder's own time zone:
+ * Gmail "Sun, Nov 15, 2026 at 1:15 PM", Outlook "Sunday, November 15, 2026 1:15 PM",
+ * Apple "November 15, 2026 at 1:15:00 PM EST", or "11/15/2026 1:15 PM".
+ * Returns "YYYY-MM-DDTHH:mm" (12:00 when no time is written), or null.
+ */
+export function parseForwardDate(s: string): string | null {
+  const t = s.replace(/\s+/g, " ").trim();
+  let y: number, mo: number, d: number;
+  const named = /([A-Za-z]{3,9})\.? (\d{1,2}),? (\d{4})/.exec(t) ?? /(\d{1,2}) ([A-Za-z]{3,9})\.? (\d{4})/.exec(t);
+  const numeric = /(\d{1,2})\/(\d{1,2})\/(\d{4})/.exec(t);
+  if (named) {
+    const [a, b] = /^\d/.test(named[1]!) ? [named[2]!, named[1]!] : [named[1]!, named[2]!];
+    mo = MONTHS.indexOf(a.slice(0, 3).toLowerCase()) + 1;
+    d = Number(b);
+    y = Number(named[3]);
+  } else if (numeric) {
+    mo = Number(numeric[1]);
+    d = Number(numeric[2]);
+    y = Number(numeric[3]);
+  } else return null;
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  let hh = 12,
+    mm = 0;
+  const tm = /(\d{1,2}):(\d{2})(?::\d{2})?\s*([AP]\.?M\.?)?/i.exec(t.slice((named ?? numeric)!.index + (named ?? numeric)![0].length));
+  if (tm) {
+    hh = Number(tm[1]) % 24;
+    mm = Number(tm[2]);
+    const ap = tm[3]?.toUpperCase().replace(/\./g, "");
+    if (ap === "PM" && hh < 12) hh += 12;
+    if (ap === "AM" && hh === 12) hh = 0;
+  }
+  return `${y}-${p2(mo)}-${p2(d)}T${p2(hh)}:${p2(mm)}`;
 }
 
 // ---------- payment details ----------

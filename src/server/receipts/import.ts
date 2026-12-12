@@ -63,11 +63,36 @@ export function fingerprintOf(t: Transcript): string | null {
   return [t.store, ...t.uniqueBits, t.purchasedAtLocal ?? t.purchasedAtText, t.totalCents].join("|");
 }
 
+export const FORWARD_DATE_FLAG = "Date not printed; using the forwarded email's original date";
+
+/**
+ * Forwarded receipts saved without a date (before forwards kept their original date):
+ * fetch the message again and date them from the forward header. Safe to run every check.
+ */
+export async function dateForwards(db: PrismaClient, api: Pick<GmailApi, "get">, tz: string): Promise<number> {
+  const undated = await db.receipt.findMany({ where: { purchasedAt: null, via: "forwarded", messageId: { not: null } }, select: { id: true, messageId: true, flags: true }, take: 50 });
+  let fixed = 0;
+  for (const r of undated) {
+    try {
+      const local = unwrapForward(await api.get(r.messageId!)).sentLocal;
+      if (!local) continue;
+      await db.receipt.update({
+        where: { id: r.id },
+        data: { purchasedAt: zonedToUtc(local, tz), flags: [...r.flags.filter((f) => f !== "Date not printed"), FORWARD_DATE_FLAG] },
+      });
+      fixed++;
+    } catch {
+      /* try again on the next check */
+    }
+  }
+  return fixed;
+}
+
 /** Saves a transcript. Returns the receipt id, or the existing one if it's a duplicate. */
 export async function saveTranscript(
   db: PrismaClient,
   t: Transcript,
-  meta: { messageId: string | null; via: string; rawText: string; emailDate: Date | null },
+  meta: { messageId: string | null; via: string; rawText: string; emailDate: Date | null; forwardedDate?: string | null },
   tz: string,
 ): Promise<{ receiptId: string; duplicate: boolean }> {
   const flags = [...t.flags];
@@ -77,6 +102,10 @@ export async function saveTranscript(
   else if (meta.via === "direct" && meta.emailDate) {
     purchasedAt = meta.emailDate;
     flags.push("Date not printed; using the email's date");
+  } else if (meta.via === "forwarded" && meta.forwardedDate) {
+    // e.g. Wild Fork prints only the time; a forward keeps the original send date in its header.
+    purchasedAt = zonedToUtc(meta.forwardedDate, tz);
+    flags.push(FORWARD_DATE_FLAG);
   } else flags.push("Date not printed");
 
   const fingerprint = fingerprintOf(t);
@@ -163,7 +192,7 @@ export async function importMessage(db: PrismaClient, m: MailMessage, deps: Rece
       const { t, reason } = await transcribe(store, u.body, deps);
       if (!t) result = { status: reason === "Not a receipt" ? "NotReceipt" : "Failed", reason };
       else {
-        const saved = await saveTranscript(db, t, { messageId: m.id, via: u.via, rawText: u.body, emailDate: m.receivedAt }, deps.tz);
+        const saved = await saveTranscript(db, t, { messageId: m.id, via: u.via, rawText: u.body, emailDate: m.receivedAt, forwardedDate: u.sentLocal ?? null }, deps.tz);
         result = saved.duplicate ? { status: "Duplicate", receiptId: saved.receiptId } : { status: "Imported", receiptId: saved.receiptId };
       }
     }
@@ -198,6 +227,7 @@ export async function syncMailbox(db: PrismaClient, api: GmailApi, deps: Receipt
     else if (r.status === "NotReceipt") s.notReceipts++;
     else s.failed++;
   }
+  await dateForwards(db, api, deps.tz);
   if (deps.namer) s.named = await nameItems(db, deps.namer);
   return s;
 }
