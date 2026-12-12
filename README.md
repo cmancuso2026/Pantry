@@ -79,6 +79,8 @@ One-time Google setup (about 10 minutes, at console.cloud.google.com, signed in 
 1. Create a project (e.g. "Pantry").
 2. **APIs & Services → Library**: enable the **Gmail API**.
 3. **Google Auth Platform** (OAuth consent screen): app name "Pantry", External, your email as support/contact.
+   - **Branding**: homepage `<APP_URL>`, privacy policy `<APP_URL>/privacy`, and your Railway domain (e.g.
+     `pantry-production.up.railway.app`) under Authorized domains. No logo (a logo needs Google's review).
    - **Data access**: add the scope `https://www.googleapis.com/auth/gmail.readonly`.
    - **Audience**: click **Publish app** (status "In production"). Leave it unverified; that's fine for your own
      account. While it says "Testing", Google ends the sign-in after 7 days and Pantry would stop reading mail.

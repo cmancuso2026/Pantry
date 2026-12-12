@@ -7,7 +7,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { cents, reconcile, itemKeyOf, type Transcript } from "../src/server/receipts/types";
-import { detectStore, htmlToText, parseGmailMessage, unwrapForward, type MailMessage } from "../src/server/receipts/mail";
+import { detectStore, htmlToText, parseGmailMessage, PAYMENT_REMOVED, redactPayment, unwrapForward, type MailMessage } from "../src/server/receipts/mail";
 import { parsePublix, PublixParseError } from "../src/server/receipts/publix";
 import { importMessage, syncMailbox, nameItems, correctItems, checkGmail, MAX_ATTEMPTS, type ReceiptDeps } from "../src/server/receipts/import";
 import { fromWire, type ItemNamer, type Transcriber } from "../src/server/receipts/ai";
@@ -95,6 +95,27 @@ describe("email: direct and forwarded", () => {
     expect(fromHtml.ok).toBe(true);
     expect(fromHtml.transcript.lines.map((l) => [l.text, l.priceCents])).toEqual(fromText.transcript.lines.map((l) => [l.text, l.priceCents]));
     expect(htmlToText("<p>a&nbsp;&amp;&#36;1</p><p>b</p>")).toBe("a &$1\n\nb");
+  });
+});
+
+describe("payment details", () => {
+  it("are removed before storing or the AI; items, totals and tender amounts stay", () => {
+    const body = [
+      "Tc Wht Bread F 2.99",
+      "Pkg x 1000 Ct F 4.99",
+      "  Total 7.98",
+      "  Credit 7.98",
+      "American Express: *6739 $7.98",
+      "Credit Card Purchase",
+      "Auth/Trace: 821381/042588 Ctls",
+      "Reference: 006786129812",
+      "A000000025010901",
+      "AMERICAN EXPRESS",
+      "Paid with Visa ending in 4242",
+      "* Survey Code 1024123651047771 *",
+    ].join("\n");
+    expect(redactPayment(body).split("\n")).toEqual(["Tc Wht Bread F 2.99", "Pkg x 1000 Ct F 4.99", "  Total 7.98", "  Credit 7.98", PAYMENT_REMOVED, "* Survey Code 1024123651047771 *"]);
+    expect(parsePublix(redactPayment(BODY)).transcript).toEqual(parsePublix(BODY).transcript);
   });
 });
 
@@ -188,6 +209,9 @@ describe("importing receipt emails", () => {
     expect(r.lines).toHaveLength(12);
     expect(r.lines[4]!.weight!.toString()).toBe("2.1");
     expect(r.rawText.startsWith("Thank you for shopping")).toBe(true);
+    // Card and payment lines are never stored.
+    expect(r.rawText).toContain(PAYMENT_REMOVED);
+    expect(r.rawText).not.toMatch(/\*0000|Visa|Card Purchase/);
 
     const b = await importMessage(db, directMsg(), noAi);
     expect(b).toEqual({ status: "Duplicate", receiptId: a.receiptId });

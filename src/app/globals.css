@@ -746,3 +746,8 @@ a.primary { text-decoration: none; display: inline-block; justify-self: start; }
   .ledger.receipt th, .ledger.receipt td { padding: 7px 5px; }
 }
 a.crumb { font-weight: 600; text-decoration: none; }
+.policy { max-width: 720px; justify-self: center; width: 100%; }
+.policy h1 { font: 700 1.8rem/1.15 var(--display); margin: 0 0 4px; }
+.policy h2 { font: 600 1.2rem var(--display); margin: 22px 0 6px; }
+.policy ul { padding-left: 20px; display: grid; gap: 6px; }
+.policy a { color: var(--accent-deep); }

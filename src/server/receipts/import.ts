@@ -11,7 +11,7 @@ import { zonedToUtc } from "../../lib/zoned";
 import type { ItemNamer, Transcriber } from "./ai";
 import { openToken } from "./crypto";
 import { accessToken, GoogleAuthExpired, gmailApi, type GmailApi, type GoogleConfig } from "./gmail";
-import { detectStore, GMAIL_QUERY, unwrapForward, type MailMessage } from "./mail";
+import { detectStore, GMAIL_QUERY, redactPayment, unwrapForward, type MailMessage } from "./mail";
 import { parsePublix, PublixParseError } from "./publix";
 import { itemKeyOf, reconcile, type Transcript } from "./types";
 
@@ -154,7 +154,9 @@ async function record(db: PrismaClient, m: MailMessage, r: ImportResult) {
 export async function importMessage(db: PrismaClient, m: MailMessage, deps: ReceiptDeps): Promise<ImportResult> {
   let result: ImportResult;
   try {
-    const u = unwrapForward(m);
+    const unwrapped = unwrapForward(m);
+    // Card and payment lines never reach the database or the AI.
+    const u = { ...unwrapped, body: redactPayment(unwrapped.body) };
     const store = detectStore(u);
     if (!store) result = { status: "NotReceipt" };
     else {

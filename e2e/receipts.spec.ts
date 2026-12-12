@@ -55,3 +55,11 @@ test.describe("receipts and spending", () => {
     await expect(page.getByRole("link", { name: "Spending" })).toHaveCount(0);
   });
 });
+
+test("the privacy page is public and says payment details aren't kept", async ({ page }) => {
+  const res = await page.goto("/privacy");
+  expect(res!.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Privacy" })).toBeVisible();
+  await expect(page.locator(".policy")).toContainText("read-only");
+  await expect(page.locator(".policy")).toContainText("Limited Use");
+});

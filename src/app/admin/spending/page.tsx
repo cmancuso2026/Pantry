@@ -310,7 +310,9 @@ async function ReceiptsTab({ notice, msg, tz }: { notice: string; msg: string; t
       <section className="panel" id="gmail">
         <div className="panel-head">
           <h2>Gmail</h2>
-          <p>Reads Publix and Wild Fork receipts, sent straight to Gmail or forwarded from another address. Read-only: Pantry never sends or changes mail.</p>
+          <p>
+            Reads Publix and Wild Fork receipts, sent straight to Gmail or forwarded from another address. Read-only: Pantry never sends or changes mail. <a href="/privacy">Privacy</a>
+          </p>
         </div>
         {notice === "connected" ? <p className="notice">Gmail connected. Pantry is reading your past receipts now; refresh in a minute.</p> : null}
         {notice === "error" ? <p className="notice err">{msg || "Gmail couldn't be connected."}</p> : null}

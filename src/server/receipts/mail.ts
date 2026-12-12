@@ -131,6 +131,37 @@ export function unwrapForward(m: Pick<MailMessage, "from" | "subject" | "text">)
   return direct;
 }
 
+// ---------- payment details ----------
+
+const PAYMENT_LINE = [
+  /(\*+|[xX#]{4,})\s?\d{4}\b/, // masked card number: "*6739", "XXXX1234"
+  /\bending (in|with)\s+\d{4}\b/i,
+  /^\s*(Auth\/Trace|Reference|Approval( Code)?|Auth(orization)? Code|AID|TC|ARQC|Entry Method|Card ?Type|Acct)\s*[:#]/i,
+  /^\s*A0{4,}\d+\s*$/, // EMV application id
+  /^\s*(AMERICAN EXPRESS|AMEX|VISA|MASTERCARD|MASTER CARD|DISCOVER|DEBIT|CREDIT)\s*$/i,
+  /\bCard Purchase\b/i,
+];
+export const PAYMENT_REMOVED = "[payment details removed by Pantry]";
+
+/**
+ * Removes card and payment lines (masked card numbers, auth/trace and reference
+ * numbers, card brand) before a receipt is stored or sent to the AI. Item,
+ * total and tender-amount lines ("Credit 142.58") are kept.
+ */
+export function redactPayment(body: string): string {
+  let removed = false;
+  const out: string[] = [];
+  for (const line of body.split(/\r?\n/)) {
+    if (PAYMENT_LINE.some((re) => re.test(line))) {
+      if (!removed) out.push(PAYMENT_REMOVED);
+      removed = true;
+      continue;
+    }
+    out.push(line);
+  }
+  return out.join("\n");
+}
+
 // ---------- which store? ----------
 
 const RECEIPTISH = /\b(receipt|order|purchase|invoice|confirm(ed|ation)?|delivered|delivery)\b/i;
