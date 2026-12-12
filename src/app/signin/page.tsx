@@ -11,7 +11,7 @@ export default function SignInPage() {
     <div className="wrap no-nav">
       <div className="gate panel">
         <h1>Sign in</h1>
-        <p className="empty">For Cole. You stay signed in until you close the browser.</p>
+        <p className="empty">For Cole. You stay signed in on this device for 30 days.</p>
         <PasswordForm />
         {emailLinks ? (
           <>

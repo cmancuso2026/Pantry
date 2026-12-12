@@ -453,3 +453,15 @@ input.txt, select.txt { width: 100%; min-width: 0; }
 .itemedit { display: inline-flex; align-items: center; gap: 4px; }
 .itemedit select.txt { width: auto; max-width: 150px; padding-block: 4px; font-size: 0.9rem; }
 #addItemForm .txt[type="text"] { flex: 1 1 200px; min-width: 0; }
+
+/* Pantry staples (Phase 4) */
+.staples { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 12px; }
+.stapletoggle { display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; padding: 4px 0; font: 600 0.95rem var(--body); color: var(--ink); cursor: pointer; }
+.stapletoggle .box { width: 22px; height: 22px; border: 2px solid var(--line); border-radius: 6px; display: inline-grid; place-items: center; background: var(--paper); }
+.stapletoggle .box svg { width: 14px; height: 14px; opacity: 0; }
+.stapletoggle[aria-pressed="true"] .box { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+.stapletoggle[aria-pressed="true"] .box svg { opacity: 1; }
+.staplenote { flex: 1 1 220px; min-width: 0; font-size: 0.9rem; color: var(--ink-soft); }
+.staplebtn { border: 1px solid var(--line); border-radius: 999px; background: var(--paper); color: var(--ink-soft); padding: 4px 10px; font: 600 0.8rem var(--body); cursor: pointer; }
+.staplebtn[aria-pressed="true"] { background: var(--tint); color: var(--accent-deep); border-color: var(--accent); }
+.cat li.staple .item { opacity: 0.55; }

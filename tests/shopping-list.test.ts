@@ -1,7 +1,7 @@
 /** Phase 4 shopping list: list ops, servings scaling, added items, section guesses, and the shared list service. */
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import { applyOp, EMPTY_LIST, type ListOp, type ListState } from "../src/lib/list";
-import { ADDED_LABEL, buildList, guessSection, listText, servesNumber, servingsLabel } from "../src/lib/shopping";
+import { ADDED_LABEL, buildList, guessSection, listText, servesNumber, servingsLabel, splitStaples } from "../src/lib/shopping";
 import { buildSeedFile } from "../scripts/migrate-legacy";
 import { seedDatabase } from "../prisma/seed";
 import { changeList, getCatalog, getList } from "../src/server/shopping-list";
@@ -38,6 +38,27 @@ describe("list operations", () => {
     expect(s.checked).toEqual(["a|1", "a|2"]);
     s = applyOp(s, { op: "setChecked", keys: ["a|1", "a|2"], on: false });
     expect(s.checked).toEqual([]);
+  });
+});
+
+describe("pantry staples", () => {
+  it("starts with salt, pepper and oils, and keeps the settings when the list is cleared", () => {
+    let s = run({ op: "setStaple", name: "Ketchup", on: true }, { op: "setStaple", name: "black pepper", on: false }, { op: "showStaples", on: true });
+    expect(s.staples).toContain("ketchup");
+    expect(s.staples).toContain("kosher salt");
+    expect(s.staples).not.toContain("black pepper");
+    s = applyOp(applyOp(s, { op: "toggleRecipe", id: "burgers" }), { op: "clear" });
+    expect(s.recipes).toEqual([]);
+    expect(s.staples).toContain("ketchup");
+    expect(s.showStaples).toBe(true);
+  });
+
+  it("leaves staples off the list and drops sections that only held staples", () => {
+    const all = list(["burgers"]);
+    const { cats, hidden } = splitStaples(all, run().staples);
+    expect(hidden.map((i) => i.name).sort()).toEqual(["Black pepper", "Garlic powder", "Kosher salt", "Onion powder"]);
+    expect(cats.some((c) => c.k === "spices")).toBe(false);
+    expect(cats.flatMap((c) => c.items).length + hidden.length).toBe(all.flatMap((c) => c.items).length);
   });
 });
 

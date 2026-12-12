@@ -11,7 +11,7 @@ test("admin pages require sign-in", async ({ page, request }) => {
   expect((await request.post("/api/submissions", { multipart: { text: "x" }, headers: { Origin: "http://localhost:3100" } })).status()).toBe(401);
 });
 
-test("owner signs in with username and password; the session cookie ends with the browser", async ({ page }) => {
+test("owner signs in with username and password; the session lasts 30 days", async ({ page }) => {
   await page.goto("/signin");
   await expect(page.getByRole("button", { name: "Email me a link" })).toHaveCount(0); // no email configured
   await page.getByLabel("Username").fill("owner-e2e");
@@ -24,7 +24,9 @@ test("owner signs in with username and password; the session cookie ends with th
   await page.getByRole("button", { name: "Sign in" }).click();
   await page.waitForURL(/\/admin$/);
   const cookie = (await page.context().cookies()).find((c) => c.name === "pantry_session")!;
-  expect(cookie.expires).toBe(-1); // browser-session cookie
+  const days = (cookie.expires - Date.now() / 1000) / 86400;
+  expect(days).toBeGreaterThan(29.9); // kept after the browser closes
+  expect(days).toBeLessThanOrEqual(30);
   await expect(page.getByText(/Owner/).first()).toBeVisible();
   await signOut(page);
 });

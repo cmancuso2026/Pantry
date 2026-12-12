@@ -25,7 +25,13 @@ export async function getCatalog(db: PrismaClient | Prisma.TransactionClient): P
 export async function getList(db: PrismaClient | Prisma.TransactionClient): Promise<ListState> {
   const row = await db.shoppingList.findUnique({ where: { id: LIST_ID } });
   if (!row) return EMPTY_LIST;
-  const parsed = ListStateSchema.safeParse({ recipes: row.recipes, items: row.items, checked: row.checked });
+  const parsed = ListStateSchema.safeParse({
+    recipes: row.recipes,
+    items: row.items,
+    checked: row.checked,
+    staples: row.staples ?? undefined,
+    showStaples: row.showStaples,
+  });
   return parsed.success ? parsed.data : EMPTY_LIST;
 }
 
@@ -36,7 +42,7 @@ export async function changeList(db: PrismaClient, ops: ListOp[]): Promise<ListS
     let state = await getList(tx);
     for (const op of ops) state = applyOp(state, op);
     state = ListStateSchema.parse(state);
-    const data = { recipes: state.recipes, items: state.items, checked: state.checked };
+    const data = { recipes: state.recipes, items: state.items, checked: state.checked, staples: state.staples, showStaples: state.showStaples };
     await tx.shoppingList.upsert({ where: { id: LIST_ID }, create: { id: LIST_ID, ...data }, update: data });
     for (const op of ops) {
       if (op.op === "addItems") await remember(tx, op.items);

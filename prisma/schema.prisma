@@ -144,6 +144,9 @@ model ShoppingList {
   recipes   Json     @default("[]")
   items     Json     @default("[]")
   checked   Json     @default("[]")
+  /// Lowercase item names Cole likely has at home; null = the default set (src/lib/list.ts).
+  staples     Json?
+  showStaples Boolean  @default(false)
   updatedAt DateTime @updatedAt
 }
 

@@ -7,15 +7,35 @@ import { z } from "zod";
 
 export const MAX_FACTOR = 20;
 
+/**
+ * Pantry staples: things Cole likely has at home. They're left off the list unless
+ * "Include pantry staples" is on. Stored as lowercase item names; Cole can mark or
+ * unmark any item. This is only the starting set.
+ */
+export const DEFAULT_STAPLES = [
+  "salt",
+  "kosher salt",
+  "black pepper",
+  "garlic powder",
+  "onion powder",
+  "paprika",
+  "olive oil",
+  "vegetable oil",
+  "cooking spray",
+  "all-purpose flour",
+];
+
 export const ListStateSchema = z.object({
   recipes: z.array(z.object({ id: z.string().min(1).max(200), factor: z.number().positive().max(MAX_FACTOR) })).max(200),
   items: z.array(z.object({ name: z.string().trim().min(1).max(120), section: z.string().min(1).max(60) })).max(500),
   checked: z.array(z.string().max(300)).max(2000),
+  staples: z.array(z.string().max(120)).max(500).default(DEFAULT_STAPLES),
+  showStaples: z.boolean().default(false),
 });
 export type ListState = z.infer<typeof ListStateSchema>;
 export type ListExtra = ListState["items"][number];
 
-export const EMPTY_LIST: ListState = { recipes: [], items: [], checked: [] };
+export const EMPTY_LIST: ListState = { recipes: [], items: [], checked: [], staples: DEFAULT_STAPLES, showStaples: false };
 
 const name = z.string().trim().min(1).max(120);
 export const ListOpSchema = z.discriminatedUnion("op", [
@@ -26,6 +46,8 @@ export const ListOpSchema = z.discriminatedUnion("op", [
   z.object({ op: z.literal("setSection"), name, section: z.string().min(1).max(60) }),
   z.object({ op: z.literal("toggleChecked"), key: z.string().min(1).max(300) }),
   z.object({ op: z.literal("setChecked"), keys: z.array(z.string().min(1).max(300)).max(500), on: z.boolean() }),
+  z.object({ op: z.literal("setStaple"), name, on: z.boolean() }),
+  z.object({ op: z.literal("showStaples"), on: z.boolean() }),
   z.object({ op: z.literal("clear") }),
 ]);
 export type ListOp = z.infer<typeof ListOpSchema>;
@@ -68,9 +90,19 @@ export function applyOp(s: ListState, op: ListOp): ListState {
       return { ...s, checked: s.checked.includes(op.key) ? s.checked.filter((k) => k !== op.key) : [...s.checked, op.key] };
     case "setChecked":
       return { ...s, checked: op.on ? [...new Set([...s.checked, ...op.keys])] : s.checked.filter((k) => !op.keys.includes(k)) };
+    case "setStaple": {
+      const k = lower(op.name);
+      const rest = s.staples.filter((x) => x !== k);
+      return { ...s, staples: op.on ? [...rest, k] : rest };
+    }
+    case "showStaples":
+      return { ...s, showStaples: op.on };
     case "clear":
-      return EMPTY_LIST;
+      // Clearing empties the list but keeps Cole's pantry staples settings.
+      return { ...EMPTY_LIST, staples: s.staples, showStaples: s.showStaples };
   }
 }
+
+export const isStaple = (s: Pick<ListState, "staples">, itemName: string) => s.staples.includes(lower(itemName));
 
 export const factorsOf = (s: ListState): Record<string, number> => Object.fromEntries(s.recipes.map((r) => [r.id, r.factor]));

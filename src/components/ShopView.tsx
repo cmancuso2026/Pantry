@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { AppData, Me } from "@/lib/types";
-import { ADDED_LABEL, buildList, fmtNum, guessSection, listText, MULTIPLIERS, sectionOptions, servesNumber, servingsLabel, shortTitle } from "@/lib/shopping";
+import { ADDED_LABEL, buildList, splitStaples, fmtNum, guessSection, listText, MULTIPLIERS, sectionOptions, servesNumber, servingsLabel, shortTitle } from "@/lib/shopping";
 import { factorsOf } from "@/lib/list";
 import { searchRecipes } from "@/lib/search";
 import { CheckIcon, Icon } from "./Icon";
@@ -31,7 +31,7 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
   const [newItem, setNewItem] = useState("");
   const [newSection, setNewSection] = useState("");
   const [editQuick, setEditQuick] = useState(false);
-  const [editAdded, setEditAdded] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [slackOpen, setSlackOpen] = useState(false);
   const [slackDest, setSlackDest] = useState<Dest | null>(null);
   const [slackStatus, setSlackStatus] = useState<SlackStatus>(null);
@@ -39,11 +39,18 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
   const [copyFallback, setCopyFallback] = useState<string | null>(null);
 
   const dest: Dest = slackDest ?? me?.slackDest ?? { id: null, name: "Your Slack DM" };
-  const cats = useMemo(
+  const allCats = useMemo(
     () => buildList(shopRecipes, recipes, storeCategories, [], { factors, extras: list.items }),
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [shopRecipes.join(","), JSON.stringify(factors), list.items, recipes, storeCategories],
   );
+  // Pantry staples are left off the list (and the copied/Slack text) unless shown.
+  const { cats: listCats, hidden } = useMemo(
+    () => (list.showStaples ? { cats: allCats, hidden: [] } : splitStaples(allCats, list.staples)),
+    [allCats, list.showStaples, list.staples],
+  );
+  const staples = new Set(list.staples);
+  const cats = editing ? allCats : listCats;
   const added = new Set(list.items.map((i) => i.name.trim().toLowerCase()));
   const textOpts = { factors, addedCount: list.items.length };
 
@@ -58,7 +65,7 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
   };
 
   const copy = () => {
-    const text = listText(false, cats, shopRecipes, recipes, shopDone, textOpts);
+    const text = listText(false, listCats, shopRecipes, recipes, shopDone, textOpts);
     if (!text) {
       toast("Add something to the list first");
       return;
@@ -75,7 +82,7 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
   };
 
   const sendSlack = async () => {
-    const text = listText(true, cats, shopRecipes, recipes, shopDone, textOpts);
+    const text = listText(true, listCats, shopRecipes, recipes, shopDone, textOpts);
     if (!text) {
       setSlackStatus({ msg: "Add something to the list first.", kind: "err" });
       return;
@@ -307,12 +314,30 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
             })}
           </div>
         ) : null}
-        {list.items.length ? (
-          <div className="row" style={{ justifyContent: "flex-end", marginBottom: 8 }}>
-            <button className="pillbtn" type="button" id="editAdded" aria-pressed={editAdded} onClick={() => setEditAdded((e) => !e)}>
-              {editAdded ? "Done editing" : "Edit added items"}
+        {allCats.length ? (
+          <div className="staples" id="staples">
+            <button type="button" className="stapletoggle" id="showStaples" aria-pressed={list.showStaples} onClick={() => change({ op: "showStaples", on: !list.showStaples })}>
+              <span className="box">
+                <CheckIcon />
+              </span>
+              Include pantry staples
+            </button>
+            <span className="staplenote" id="stapleNote">
+              {list.showStaples
+                ? "Salt, pepper, oil and other things you likely have are on the list."
+                : hidden.length
+                  ? `Left off (you likely have these): ${[...new Set(hidden.map((i) => i.name))].join(", ")}`
+                  : "Salt, pepper, oil and other things you likely have are left off."}
+            </span>
+            <button className="pillbtn" type="button" id="editItems" aria-pressed={editing} onClick={() => setEditing((e) => !e)}>
+              {editing ? "Done editing" : "Edit items"}
             </button>
           </div>
+        ) : null}
+        {editing ? (
+          <p className="empty" style={{ marginBottom: 12, fontSize: ".9rem" }}>
+            Tap <b>Staple</b> on anything you always have at home; it&apos;s left off the list from now on. Your own items can also change section or come off.
+          </p>
         ) : null}
         <p className="empty" style={{ marginBottom: 12, fontSize: ".9rem" }}>
           Tap an item to cross it off once it&apos;s in the cart or you already have it. Copy and Slack skip crossed-off items.
@@ -338,7 +363,7 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
                       {c.items.map((i) => {
                         const mine = i.from.includes(ADDED_LABEL) ? list.items.find((x) => x.name.trim().toLowerCase() === i.name.toLowerCase()) : undefined;
                         return (
-                          <li key={i.key} className={mine && editAdded ? "editing" : undefined}>
+                          <li key={i.key} className={editing ? `editing${staples.has(i.name.toLowerCase()) ? " staple" : ""}` : undefined}>
                             <button type="button" className="item" data-key={i.key} aria-pressed={shopDone.includes(i.key)} onClick={() => toggleDone(i.key)}>
                               <span className="box">
                                 <CheckIcon />
@@ -349,8 +374,19 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
                               </span>
                               <span className="amt">{i.amount}</span>
                             </button>
-                            {mine && editAdded ? (
+                            {editing ? (
                               <span className="itemedit">
+                                <button
+                                  type="button"
+                                  className="staplebtn"
+                                  aria-pressed={staples.has(i.name.toLowerCase())}
+                                  aria-label={`Pantry staple: ${i.name}`}
+                                  onClick={() => change({ op: "setStaple", name: i.name, on: !staples.has(i.name.toLowerCase()) })}
+                                >
+                                  Staple
+                                </button>
+                                {mine ? (
+                                  <>
                                 <select className="txt" aria-label={`Section for ${mine.name}`} value={mine.section} onChange={(e) => change({ op: "setSection", name: mine.name, section: e.target.value })}>
                                   {sections.map((sc) => (
                                     <option key={sc.id} value={sc.id}>
@@ -361,6 +397,8 @@ export function ShopView({ data, me, q, shop, catIconPaths }: Props) {
                                 <button type="button" className="sremove" aria-label={`Remove ${mine.name}`} onClick={() => change({ op: "removeItems", names: [mine.name] })}>
                                   ×
                                 </button>
+                                  </>
+                                ) : null}
                               </span>
                             ) : null}
                           </li>

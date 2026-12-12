@@ -7,7 +7,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { parseListCommand } from "../lib/list-command";
 import { factorsOf } from "../lib/list";
-import { buildList, guessSection, listText } from "../lib/shopping";
+import { buildList, guessSection, listText, splitStaples } from "../lib/shopping";
 import type { RecipeSnapshot, StoreCategory } from "../lib/recipe/schema";
 import { changeList, getCatalog, getList } from "./shopping-list";
 
@@ -75,11 +75,14 @@ export async function handleListMessage(
     );
 
   if (cmd.kind === "show") {
-    const out = listText(true, build(current), current.recipes.map((r) => r.id), data.recipes, current.checked, {
+    const all = build(current);
+    const { cats, hidden } = current.showStaples ? { cats: all, hidden: [] } : splitStaples(all, current.staples);
+    const out = listText(true, cats, current.recipes.map((r) => r.id), data.recipes, current.checked, {
       factors: factorsOf(current),
       addedCount: current.items.length,
     });
-    return (out || "The shopping list is empty.") + link;
+    const note = hidden.length ? `\n_Left off as pantry staples: ${join(hidden.map((i) => i.name))}._` : "";
+    return (out || "The shopping list is empty.") + note + link;
   }
 
   if (cmd.kind === "add") {

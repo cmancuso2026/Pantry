@@ -16,8 +16,8 @@ npm run dev
 
 ## Accounts and adding recipes
 
-- The Owner signs in at `/signin` with `OWNER_USERNAME` and `OWNER_PASSWORD` (server env only). Sessions end when
-  the browser closes and expire after 12 hours regardless.
+- The Owner signs in at `/signin` with `OWNER_USERNAME` and `OWNER_PASSWORD` (server env only). Sessions last 30
+  days on that device (also after closing the browser); signing out ends them.
 - Editors sign in with an emailed link (works once, expires in 15 minutes); the Owner invites them at `/admin/users`.
   That form only appears when `EMAIL_SERVER` is set. Note that Railway blocks outgoing SMTP below the Pro plan.
 - `/admin/add`: photos (resized in the browser to ≤2000px), pasted text, or a link. The server strips photo metadata,
