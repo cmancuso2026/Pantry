@@ -4,12 +4,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { AppData, Me } from "@/lib/types";
 import { searchRecipes, highlightParts } from "@/lib/search";
 import { shortTitle } from "@/lib/shopping";
-import { RecipeCard, recipeMeta } from "./RecipeCard";
+import { RecipeCard } from "./RecipeCard";
 import { ShopView } from "./ShopView";
 import { Icon } from "./Icon";
 import { useShoppingList } from "./useShoppingList";
 import { ToastProvider } from "./Toast";
-import { WakeButton } from "./WakeButton";
 import type { ViewOptions } from "@/lib/views";
 
 /** Which screen is showing: the recipe index, one recipe, or the shopping list. */
@@ -328,7 +327,9 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                       </h2>
                       <ul>
                         {list.map(([r, i]) => {
-                          const meta = recipeMeta(r);
+                          // The index shows time and the calorie estimate.
+                          const cal = data.calories?.[r.id];
+                          const meta = [r.time, cal ? `≈${cal.toLocaleString("en-US")} cal (est.)` : null].filter((x): x is string => !!x);
                           return (
                             <li key={r.id}>
                               <a
@@ -390,18 +391,12 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
               onFactor={(f) => (validShop.includes(recipe.id) ? shop.change({ op: "setFactor", id: recipe.id, factor: f }) : setCardFactors((m) => ({ ...m, [recipe.id]: f })))}
               originals={data.originals?.[recipe.id]}
               options={view?.options}
-              lead={
-                <a className="primary cookbtn" href={`/r/${recipe.id}/cook`}>
-                  Cook mode
-                </a>
-              }
+              calories={data.calories?.[recipe.id]}
               trail={
                 <>
-                  <WakeButton />
-                  <span className="cardlinks">
-                    <a href={`/r/${recipe.id}/print`}>Print</a>
-                    {editor ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit</a> : null}
-                  </span>
+                  <a href={`/r/${recipe.id}/cook`}>Cook mode</a>
+                  <a href={`/r/${recipe.id}/print`}>Print</a>
+                  {editor ? <a href={`/admin/recipes/${recipe.id}/edit`}>Edit</a> : null}
                 </>
               }
             />

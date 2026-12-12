@@ -139,6 +139,16 @@ model ShopItem {
 
 /// The one shared household shopping list (signed-in users and the Slack bot).
 /// recipes: [{ id, factor }], items: [{ name, section }], checked: [list key].
+/// AI calorie estimate per serving, kept apart from the recipe (never recipe content).
+/// basis = hash of the servings + ingredient lines it was made from; a change re-estimates.
+model CalorieEstimate {
+  recipeId           String   @id
+  caloriesPerServing Int
+  basis              String
+  model              String
+  createdAt          DateTime @default(now())
+}
+
 /// A named group of items Cole can put on the list in one tap, like a recipe (e.g. "Seasonings").
 model ShopGroup {
   id        String   @id @default(cuid())

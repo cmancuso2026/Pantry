@@ -3,6 +3,7 @@ import { unstable_cache } from "next/cache";
 import { prisma } from "./db";
 import { listRecipes } from "./recipes";
 import { listViews } from "./views";
+import { caloriesFor } from "./calories";
 import type { AppData } from "@/lib/types";
 
 export const DATA_TAG = "pantry-data";
@@ -35,9 +36,10 @@ async function loadAppData(): Promise<AppData> {
       tags,
       recipeTags: byRecipe,
       views,
+      calories: await caloriesFor(prisma, recipes),
     };
 }
 
 /** Cached for everyone in production; per visitor (no shared cache) in the demo. */
 export const getAppData: () => Promise<AppData> =
-  process.env.DEMO_MODE === "true" ? loadAppData : unstable_cache(loadAppData, ["app-data-v3"], { revalidate: 300, tags: [DATA_TAG] });
+  process.env.DEMO_MODE === "true" ? loadAppData : unstable_cache(loadAppData, ["app-data-v4"], { revalidate: 300, tags: [DATA_TAG] });

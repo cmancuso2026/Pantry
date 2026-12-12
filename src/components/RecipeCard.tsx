@@ -5,7 +5,8 @@ import type { RecipeSnapshot } from "@/lib/recipe/schema";
 import type { ViewOptions } from "@/lib/views";
 import { Icon } from "./Icon";
 import { scaleText } from "@/lib/scale";
-import { fmtNum, MULTIPLIERS, servesNumber, servingsLabel } from "@/lib/shopping";
+import { fmtNum, servesNumber, servingsLabel } from "@/lib/shopping";
+import { ServingsStepper } from "./ServingsStepper";
 
 interface Props {
   recipe: RecipeSnapshot;
@@ -23,29 +24,33 @@ interface Props {
   preview?: boolean;
   /** Saved-view display options (all shown by default). */
   options?: ViewOptions;
-  /** Main action shown first in the card's action row (Cook mode). */
-  lead?: React.ReactNode;
-  /** Smaller actions after "Add to shopping list" (keep screen on, print, edit). */
+  /** Underlined links under "Add to shopping list" (cook mode, print, edit). */
   trail?: React.ReactNode;
+  /** Estimated calories per serving (AI estimate), if there is one. */
+  calories?: number;
   /** Servings multiplier (1 = as written). With onFactor, the card shows a servings control. */
   factor?: number;
   onFactor?: (factor: number) => void;
 }
 
 /** The one-line facts under a recipe title: serves, time, and any extra (e.g. oven temperature). */
-export function recipeMeta(r: Pick<RecipeSnapshot, "serves" | "time" | "extra">): string[] {
+export function recipeMeta(r: Pick<RecipeSnapshot, "serves" | "time" | "extra">, calories?: number): string[] {
   const out: string[] = [];
   if (r.serves) out.push(`Serves ${r.serves}`);
   if (r.time) out.push(r.time);
   if (r.extra) out.push(r.extra);
+  if (calories) out.push(caloriesLabel(calories));
   return out;
 }
 
+/** Calories are an AI estimate (src/server/calories.ts), so they always say so. */
+export const caloriesLabel = (cal: number) => `≈${cal.toLocaleString("en-US")} cal per serving (est.)`;
+
 /** The flip card. Markup and classes mirror the legacy renderCard() so the legacy CSS applies unchanged. */
-export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview, options, lead, trail, factor = 1, onFactor }: Props) {
+export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMarkAll, onToggleList, originals, preview, options, trail, factor = 1, onFactor, calories }: Props) {
   const scaling = !!onFactor && !preview;
   // With the servings control, "Serves N" moves out of the facts line into the control.
-  const pills = recipeMeta(scaling ? { ...r, serves: null } : r);
+  const pills = recipeMeta(scaling ? { ...r, serves: null } : r, calories);
   const n = servesNumber(r.serves);
   // Phones show one column at a time; wider screens show both side by side.
   const [pane, setPane] = useState<"ingredients" | "steps">("ingredients");
@@ -53,62 +58,41 @@ export function RecipeCard({ recipe: r, iconPaths, done, inList, onToggle, onMar
 
   return (
     <article className="card" id="card" aria-live="polite" key={r.id} data-recipe={r.id}>
-      <header className="head">
-        <div className="icon">
-          <Icon paths={iconPaths} />
-        </div>
-        <div className="head-text">
-          <h2>{r.title}</h2>
-          <p className="desc">{r.description}</p>
-          <div className="meta" hidden={!pills.length}>
-            {pills.map((p, i) => (
-              <span className="pill" key={i}>
-                {p}
-              </span>
-            ))}
+      <header className="head head2">
+        <div className="headtop">
+          <div className="icon">
+            <Icon paths={iconPaths} />
           </div>
-          {scaling ? (
-            <div className="servingsctl" id="cardServings">
-              {n ? (
-                <span className="stepper">
-                  <button type="button" aria-label="Fewer servings" disabled={n * factor <= 1} onClick={() => onFactor!(Math.max(1, Math.round(n * factor) - 1) / n)}>
-                    −
-                  </button>
-                  <span className="sval" aria-live="polite">
-                    {servingsLabel(r.serves, factor)}
-                  </span>
-                  <button type="button" aria-label="More servings" disabled={n * factor >= n * 20} onClick={() => onFactor!((Math.round(n * factor) + 1) / n)}>
-                    +
-                  </button>
-                </span>
-              ) : (
-                <select className="txt mult" aria-label="Amount" value={String(factor)} onChange={(e) => onFactor!(Number(e.target.value))}>
-                  {[...new Set([...MULTIPLIERS, factor])].sort((a, b) => a - b).map((m) => (
-                    <option key={m} value={m}>
-                      {fmtNum(m)}×{r.serves ? ` (serves ${r.serves})` : ""}
-                    </option>
-                  ))}
-                </select>
-              )}
-              {factor !== 1 ? (
-                <button type="button" className="linkbtn" id="resetServings" onClick={() => onFactor!(1)}>
-                  Reset
-                </button>
-              ) : null}
-            </div>
-          ) : null}
+          <h2>{r.title}</h2>
           {preview ? null : (
-            <div className="cardactions">
-              {lead}
+            <div className="cardside">
               {showList ? (
-                <button type="button" className={`pillbtn addlist${inList ? " on" : ""}`} id="addList" onClick={onToggleList}>
+                <button type="button" className={`addlist2${inList ? " on" : ""}`} id="addList" aria-pressed={inList} onClick={onToggleList}>
                   {inList ? "✓ On shopping list" : "+ Add to shopping list"}
                 </button>
               ) : null}
-              {trail}
+              {trail ? <span className="cardlinks">{trail}</span> : null}
             </div>
           )}
         </div>
+        <p className="desc">{r.description}</p>
+        <div className="meta" hidden={!pills.length}>
+          {pills.map((p, i) => (
+            <span className="pill" key={i}>
+              {p}
+            </span>
+          ))}
+        </div>
+        {scaling ? (
+          <div className="servingsctl" id="cardServings">
+            <ServingsStepper serves={r.serves} factor={factor} onChange={onFactor!} />
+            {factor !== 1 ? (
+              <button type="button" className="linkbtn" id="resetServings" onClick={() => onFactor!(1)}>
+                Reset
+              </button>
+            ) : null}
+          </div>
+        ) : null}
       </header>
       <div className="paneswitch" role="tablist" aria-label="Show">
         <button type="button" role="tab" aria-selected={pane === "ingredients"} onClick={() => setPane("ingredients")}>

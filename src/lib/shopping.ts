@@ -242,7 +242,27 @@ export const MULTIPLIERS = [0.5, 1, 1.5, 2, 3];
 /** "serves 8" for numeric recipes, "2×" otherwise. */
 export function servingsLabel(serves: string | null | undefined, factor: number): string {
   const n = servesNumber(serves);
-  return n ? `serves ${fmtNum(n * factor)}` : `${fmtNum(factor)}×`;
+  if (n) return `serves ${fmtNum(n * factor)}`;
+  const range = serves?.trim().match(/^(\d+(?:\.\d+)?)\s*[–-]\s*(\d+(?:\.\d+)?)$/);
+  if (range) return `serves ${fmtNum(Number(range[1]) * factor)}–${fmtNum(Number(range[2]) * factor)}`;
+  return `${fmtNum(factor)}×`;
+}
+
+/** Steps for recipes without a single serving number (a range like "3–4", or none). */
+const FACTOR_STEPS = [0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10];
+
+/**
+ * The servings − / + buttons: one serving at a time when the recipe states a single
+ * number, otherwise through FACTOR_STEPS. Returns null when there is no further step.
+ */
+export function stepFactor(serves: string | null | undefined, factor: number, dir: 1 | -1): number | null {
+  const n = servesNumber(serves);
+  if (n) {
+    const next = Math.round(n * factor) + dir;
+    return next < 1 || next > n * 20 ? null : next / n;
+  }
+  const next = dir > 0 ? FACTOR_STEPS.find((f) => f > factor + 1e-9) : [...FACTOR_STEPS].reverse().find((f) => f < factor - 1e-9);
+  return next ?? null;
 }
 
 /**

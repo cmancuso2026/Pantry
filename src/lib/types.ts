@@ -12,6 +12,8 @@ export interface AppData {
   /** tag ids per recipe id */
   recipeTags: Record<string, string[]>;
   views: ViewConfig[];
+  /** Estimated calories per serving by recipe id (AI estimate; missing until made). */
+  calories: Record<string, number>;
 }
 
 export interface Me {

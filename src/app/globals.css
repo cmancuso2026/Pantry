@@ -667,3 +667,20 @@ input.txt, select.txt { width: 100%; min-width: 0; }
 .group-card .panel-head { gap: 10px; }
 .group-card .groupname { flex: 1 1 200px; min-width: 0; font: 600 1.1rem var(--display); }
 .groupitems select.txt { width: auto; padding-block: 4px; font-size: 0.9rem; }
+
+/* Recipe card header: title row with "Add to shopping list" and links at the top right;
+   description, facts and servings run the full width of the card below. */
+.card .head.head2 { display: block; }
+.headtop { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: start; }
+.headtop h2 { align-self: center; }
+.cardside { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; padding-top: 4px; }
+.addlist2 { border: 0; background: none; padding: 2px 0; font: 700 1rem var(--body); color: var(--accent-deep); cursor: pointer; white-space: nowrap; }
+.addlist2:hover { color: var(--accent); }
+.addlist2.on { color: var(--ok); }
+.cardside .cardlinks { margin-left: 0; gap: 14px; }
+.cardside .cardlinks a { text-decoration: underline; text-underline-offset: 2px; }
+.card .head2 .desc { max-width: none; margin: 14px 0 8px; }
+@media (max-width: 779px) {
+  .headtop { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .cardside { align-items: flex-start; flex-direction: row; flex-wrap: wrap; column-gap: 16px; padding-top: 0; }
+}

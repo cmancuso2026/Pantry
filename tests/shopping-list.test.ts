@@ -107,12 +107,12 @@ describe("servings scaling", () => {
     expect(a.from).toEqual(["Korean Beef Bowl", "Classic Red Wine Pot Roast"]);
   });
 
-  it("servings labels: a count for single numbers, a multiplier otherwise", () => {
+  it("servings labels: a count (or range) when stated, a multiplier otherwise", () => {
     expect(servesNumber("4")).toBe(4);
     expect(servesNumber("3–4")).toBeNull();
     expect(servesNumber(null)).toBeNull();
     expect(servingsLabel("4", 1.5)).toBe("serves 6");
-    expect(servingsLabel("3–4", 2)).toBe("2×");
+    expect(servingsLabel("3–4", 2)).toBe("serves 6–8");
     expect(servingsLabel(null, 0.5)).toBe("½×");
   });
 });

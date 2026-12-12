@@ -117,7 +117,8 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
   // A recipe without a single serving number gets a multiplier instead.
   await page.locator("#pickToggle").click();
   await page.locator('#choose button[data-id="gumbo"]').click();
-  await page.getByLabel("Amount of Tony's Easy Gumbo").selectOption("2");
+  await page.getByRole("button", { name: "More servings of Tony's Easy Gumbo" }).click();
+  await expect(page.locator('#servings [data-recipe="gumbo"] .sval')).toHaveText("serves 12–15");
   // Your own item, typed (no quick-add list when not signed in).
   await expect(page.locator("#quickItems")).toHaveCount(0);
   await page.locator("#addItem").fill("Trash bags");

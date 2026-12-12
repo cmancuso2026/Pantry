@@ -9,6 +9,7 @@ import { CheckIcon, Icon } from "./Icon";
 import { useToast } from "./Toast";
 import { DestPicker, type Dest } from "./DestPicker";
 import { useLocalState } from "./useLocalState";
+import { ServingsStepper } from "./ServingsStepper";
 import type { useShoppingList } from "./useShoppingList";
 
 interface Props {
@@ -189,32 +190,11 @@ export function ShopView({ data, me, shop, catIconPaths }: Props) {
             {shopRecipes.map((id) => {
               const r = recipes.find((x) => x.id === id)!;
               const f = factors[id] ?? 1;
-              const n = servesNumber(r.serves);
               const t = shortTitle(r.title);
               return (
                 <li className="srow" key={id} data-recipe={id}>
                   <span className="sname">{t}</span>
-                  {n ? (
-                    <span className="stepper">
-                      <button type="button" aria-label={`Fewer servings of ${t}`} disabled={n * f <= 1} onClick={() => change({ op: "setFactor", id, factor: Math.max(1, Math.round(n * f) - 1) / n })}>
-                        −
-                      </button>
-                      <span className="sval" aria-live="polite">
-                        {servingsLabel(r.serves, f)}
-                      </span>
-                      <button type="button" aria-label={`More servings of ${t}`} disabled={n * f >= n * 20} onClick={() => change({ op: "setFactor", id, factor: (Math.round(n * f) + 1) / n })}>
-                        +
-                      </button>
-                    </span>
-                  ) : (
-                    <select className="txt mult" aria-label={`Amount of ${t}`} value={String(f)} onChange={(e) => change({ op: "setFactor", id, factor: Number(e.target.value) })}>
-                      {[...new Set([...MULTIPLIERS, f])].sort((a, b) => a - b).map((m) => (
-                        <option key={m} value={m}>
-                          {fmtNum(m)}×{r.serves ? ` (serves ${r.serves})` : ""}
-                        </option>
-                      ))}
-                    </select>
-                  )}
+                  <ServingsStepper serves={r.serves} factor={f} name={t} onChange={(factor) => change({ op: "setFactor", id, factor })} />
                   <button type="button" className="sremove" aria-label={`Take ${t} off the list`} onClick={() => change({ op: "toggleRecipe", id })}>
                     ×
                   </button>

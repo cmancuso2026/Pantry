@@ -266,6 +266,8 @@ Ship these layouts; each recipe renders in any of them from the same data:
 
 **Additions before Phase 5 (2026-12-12, Cole):** servings control on each recipe card (only the leading amount of each ingredient line is scaled, on screen; the stored recipe never changes; lines with no amount are marked *); Admin menu trimmed to + Add recipe, Recipes (unfinished drafts at the top) and Shopping groups; public Suggest buttons hidden while Pantry isn't shared (pages still work); **shopping groups**: named sets of items made in Admin (e.g. "Seasonings") and picked on the shopping list like a recipe, never hidden as pantry staples; the recipe picker stays open until Done.
 
+**Recipe card and index (2026-12-12, Cole):** one − / + servings control everywhere (single numbers step by a serving; ranges like "3–4" and missing servings step through ½×…10×). The card header has "+ Add to shopping list" at the top right with underlined Cook mode / Print / Edit links beneath; the "keep screen on" button left the card; descriptions span the card. **Calorie estimates**: Claude estimates calories per serving from the ingredient lines and servings (no recipe states calories). They are stored in `CalorieEstimate` apart from the recipe, always labelled "est.", filled in the background at server start and every 30 minutes, and redone when a recipe's servings or ingredients change. The index rows show time and the estimate.
+
 The old Phase 4 items (meal plan, Instacart, scheduled auto-list) were dropped at Cole's request. Pantry staples came back in a simpler form: a toggle that leaves salt, pepper, oil, butter, sugar and the like off the list.
 
 ---
