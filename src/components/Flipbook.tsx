@@ -162,7 +162,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
         <div className="top">
           <div className="brand">
             <h1>Pantry</h1>
-            <p id="sub">{recipes.length} recipes · tap an ingredient or step to check it off</p>
+            {tab === "recipes" ? <p id="sub">{recipes.length} recipes · tap an ingredient or step to check it off</p> : null}
           </div>
           <div className="topactions">
             {me && me.role !== "Viewer" ? (
@@ -196,8 +196,8 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
         </div>
 
         {nav}
-        <div className="controls">
-          <div className="search">
+        <div className={`controls${tab === "shop" ? " shop-controls" : ""}`}>
+          <div className="search" hidden={tab === "shop"}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <circle cx="10" cy="10" r="7" />
               <path d="M21 21l-6-6" />
@@ -212,7 +212,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
                 if (e.key === "Escape") setQ("");
                 if (e.key === "Enter" && tab === "recipes" && hits?.[0]) pickResult(hits[0].i);
               }}
-              placeholder={tab === "shop" ? "Filter recipes to add (e.g. salmon, chicken)" : "Search recipes or ingredients (e.g. chicken thighs, ghee)"}
+              placeholder="Search recipes or ingredients (e.g. chicken thighs, ghee)"
               autoComplete="off"
               aria-label="Search recipes"
             />
@@ -331,7 +331,7 @@ export function Flipbook({ data, initialId, initialTab = "recipes", restoreLast 
         </div>
 
         {tab === "shop" ? (
-          <ShopView data={data} me={me} q={q} shop={shop} catIconPaths={catIconPaths} />
+          <ShopView data={data} me={me} shop={shop} catIconPaths={catIconPaths} />
         ) : null}
       </div>
 

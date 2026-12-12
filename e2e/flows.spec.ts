@@ -63,15 +63,23 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
   await expect(page.locator("#shopBadge")).toHaveText("1");
   await page.locator("#tabShop").click();
   await expect(page).toHaveURL(/\/shopping$/);
+  // With a recipe already on the list the picker starts folded away.
+  await expect(page.locator("#choose")).toBeHidden();
+  await page.locator("#pickToggle").click();
   await page.locator('#choose button[data-id="korean-beef"]').click();
   await page.locator('#choose button[data-id="pot-roast"]').click();
   await expect(page.locator("#pickCount")).toHaveText("3 selected");
   const garlic = page.locator('.item[data-key="produce|Garlic"]');
   await expect(garlic.locator(".amt")).toHaveText("12 cloves");
+  await expect(garlic.locator(".from")).toHaveCount(0); // recipe names are hidden until asked for
+  await page.locator("#showFrom").click();
   await expect(garlic.locator(".from")).toHaveText("Korean Beef Bowl, Classic Red Wine Pot Roast");
   await expect(page.locator('.item[data-key="spices|Kosher salt"] .amt')).toHaveText("1 tbsp + 1 tsp");
   await garlic.click();
   await expect(garlic).toHaveAttribute("aria-pressed", "true");
+  await expect(garlic).toBeHidden(); // crossed-off items fold into "Crossed off"
+  await page.locator("#doneToggle").click();
+  await expect(garlic).toBeVisible();
   await page.reload();
   await expect(page.locator('.item[data-key="produce|Garlic"]')).toHaveAttribute("aria-pressed", "true");
   // Servings: burgers serve 5; one more serving scales the buns 5 → 6.
@@ -80,20 +88,21 @@ test("shopping list: pick, combine, cross off, persist, clear", async ({ page })
   await expect(page.locator('#servings [data-recipe="burgers"] .sval')).toHaveText("serves 6");
   await expect(page.locator('.item[data-key="bakery|Burger buns"] .amt')).toHaveText("6");
   // A recipe without a single serving number gets a multiplier instead.
+  await page.locator("#pickToggle").click();
   await page.locator('#choose button[data-id="gumbo"]').click();
   await page.getByLabel("Amount of Tony's Easy Gumbo").selectOption("2");
   // Your own item, typed (no quick-add list when not signed in).
   await expect(page.locator("#quickItems")).toHaveCount(0);
   await page.locator("#addItem").fill("Trash bags");
   await page.locator("#addItemForm button").click();
-  await expect(page.locator('.item[data-key="hh:Cleaning|Trash bags"] .from')).toHaveText("Added");
+  await expect(page.locator('.item[data-key="hh:Cleaning|Trash bags"]')).toBeVisible();
   await expect(page.locator("#shopBadge")).toHaveText("5");
   await page.reload();
   await expect(page.locator('#servings [data-recipe="burgers"] .sval')).toHaveText("serves 6");
   await expect(page.locator('.item[data-key="hh:Cleaning|Trash bags"]')).toBeVisible();
   await expect(page.locator("#slackOpen")).toHaveCount(0); // not signed in
   await page.locator("#clearList").click();
-  await expect(page.locator("#shopList")).toContainText("Pick recipes or add your own items above");
+  await expect(page.locator("#shopList")).toContainText("Nothing here yet");
   await expect(page.locator("#shopBadge")).toBeHidden();
 });
 
