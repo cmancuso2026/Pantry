@@ -17,20 +17,32 @@ test.describe("receipts and spending", () => {
     await expect(page.locator(".stat").first()).toContainText("$");
     await expect(page.locator(".mbar")).toHaveCount(6);
 
+    // "Where it went" opens as a flow (Sankey); clicking a category zooms into its details and items.
+    const sankey = page.locator(".sankey");
+    await expect(sankey).toContainText("Meat");
+    await sankey.getByRole("button", { name: /^Meat,/ }).click();
+    await expect(sankey.locator(".crumbs")).toContainText("Meat");
+    await expect(sankey).toContainText("Chicken breast");
+    await sankey.getByRole("button", { name: "All groceries" }).click();
+    await page.getByRole("link", { name: "List", exact: true }).click();
     await page.locator(".share").getByRole("link", { name: "Meat" }).click();
     await expect(page.locator("h2")).toContainText("Meat");
     await expect(page.locator(".share")).toContainText("Chicken");
     await expect(page.locator(".share")).toContainText("Beef");
 
     await page.locator(".subtabs").getByRole("link", { name: "Items" }).click();
-    await page.getByLabel("Search items").fill("chicken");
-    await page.getByRole("button", { name: "Show" }).click();
+    // Items are grouped by category; a category opens to show its items.
+    await expect(page.locator('[data-item="chicken breast"]')).toHaveCount(0);
+    await page.getByRole("button", { name: /^Meat/ }).click();
+    await expect(page.locator('[data-item="chicken breast"]')).toBeVisible();
+    await page.getByLabel("Search items").fill("chicken"); // searching opens every matching category
     const row = page.locator('[data-item="chicken breast"]');
-    await expect(row).toContainText("Last ordered");
+    await expect(row).toContainText("ago");
     await expect(row).toContainText("guess");
     await row.getByRole("button", { name: "Fix Chicken breast" }).click();
-    await row.locator("input").first().fill("Chicken breasts, boneless");
-    await row.getByRole("button", { name: "Save" }).click();
+    const form = page.locator('[data-edit="chicken breast"]');
+    await form.locator("input").first().fill("Chicken breasts, boneless");
+    await form.getByRole("button", { name: "Save" }).click();
     const fixed = page.locator('[data-item="chicken breasts, boneless"]');
     await expect(fixed).toBeVisible();
     await expect(fixed).not.toContainText("guess");

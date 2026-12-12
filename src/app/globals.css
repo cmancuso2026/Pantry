@@ -751,3 +751,67 @@ a.crumb { font-weight: 600; text-decoration: none; }
 .policy h2 { font: 600 1.2rem var(--display); margin: 22px 0 6px; }
 .policy ul { padding-left: 20px; display: grid; gap: 6px; }
 .policy a { color: var(--accent-deep); }
+
+/* ---- Spending: flow (Sankey) view and the grouped items table (Dec 2026) ---- */
+.sankey { display: grid; gap: 8px; }
+.sankey-bar { display: grid; gap: 2px; min-height: 2.6em; }
+.sankey-bar p { margin: 0; }
+.sankey .crumbs { font-size: 0.95rem; }
+.sankey .crumbs .linkbtn { font-size: inherit; padding: 0; }
+.sankey-info { color: var(--ink-soft); font-size: 0.92rem; font-variant-numeric: tabular-nums; }
+.sankey-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.sankey svg { display: block; }
+.sankey .band { opacity: 0.32; transition: opacity .12s; }
+.sankey .band.on { opacity: 0.62; }
+.sankey .band.go, .sankey .snode.go { cursor: pointer; }
+.sankey .snode text { font: 400 13px var(--body); fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+.sankey .snode .nl { font-weight: 600; }
+.sankey .snode .nv { fill: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.sankey .snode.go:hover rect, .sankey .snode.go:focus-visible rect { stroke: var(--ink); stroke-width: 1.5px; }
+.sankey .snode:focus-visible { outline: none; }
+.sankey .snode.go:focus-visible text { text-decoration: underline; }
+
+.itemtools { gap: 12px; align-items: center; margin-bottom: 6px; }
+.itemtools input.txt { flex: 1 1 240px; max-width: 360px; }
+.itemtable { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+.itemtable th, .itemtable td { padding: 9px 10px; text-align: left; vertical-align: top; font-weight: 400; }
+.itemtable thead th { padding-block: 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.itemtable .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sortbtn { background: none; border: 0; padding: 0; font: 600 0.85rem var(--body); color: var(--ink-soft); cursor: pointer; }
+.sortbtn.on { color: var(--ink); }
+.itemtable small { display: block; color: var(--ink-soft); font-size: 0.82rem; line-height: 1.3; margin-top: 1px; }
+.itemtable tbody { border-bottom: 1px solid var(--line); }
+.catrow th, .catrow td { vertical-align: middle; }
+.catrow td { color: var(--ink-soft); }
+.catrow td b { color: var(--ink); }
+.catbtn { display: inline-flex; align-items: baseline; gap: 8px; background: none; border: 0; padding: 2px 0; cursor: pointer; text-align: left; color: var(--ink); }
+.catbtn:disabled { cursor: default; }
+.catbtn svg { width: 16px; height: 16px; align-self: center; color: var(--ink-soft); flex: none; }
+@media (prefers-reduced-motion: no-preference) { .catbtn svg { transition: transform .15s; } }
+.catbtn[aria-expanded="true"] svg { transform: rotate(90deg); }
+.catbtn .cn { font: 600 1.05rem var(--display); }
+.catbtn .cc { font-size: 0.85rem; color: var(--ink-soft); }
+.itemtable tbody.open .catrow { background: var(--cream); }
+.itemrow th { padding-left: 34px; }
+.itemrow th .in { font-weight: 600; }
+.itemrow th .tag { margin-left: 6px; vertical-align: 1px; }
+.itemrow + .itemrow th, .itemrow + .itemrow td { border-top: 1px solid var(--line); }
+.itemtable .fixcell { text-align: right; white-space: nowrap; }
+.itemtable .fixcell .itemedit { min-width: 260px; text-align: left; white-space: normal; }
+@media (max-width: 640px) {
+  .itemtable .hide-sm { display: none; }
+  .itemtable th, .itemtable td { padding-inline: 6px; }
+  .itemrow th { padding-left: 24px; }
+}
+.itemtable thead th:not(:has(.sortbtn)) { font: 600 0.85rem var(--body); color: var(--ink-soft); }
+.sankey .crumbs a { color: var(--accent-deep); font-weight: 600; }
+.sankey { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.itemtable .editrow td { padding: 4px 10px 14px 34px; background: var(--cream); }
+.itemtable .editrow .itemedit { margin-top: 0; max-width: 640px; }
+.panel { min-width: 0; }
+.itemtable .editrow .itemedit { width: min(640px, calc(100vw - 96px)); grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+@media (max-width: 640px) {
+  .itemtable { font-size: 0.9rem; }
+  .itemtable .editrow td { padding-left: 12px; }
+  .itemtable .editrow .itemedit { width: calc(100vw - 100px); }
+}

@@ -96,6 +96,36 @@ export function spendByStore(totals: ReceiptTotal[], months: string[], tz: strin
   return [...by.entries()].map(([label, byMonth]) => ({ label, byMonth, total: byMonth.reduce((a, b) => a + b, 0) })).sort((a, b) => b.total - a.total);
 }
 
+/** One spending flow: printed item spend in the range, by store → category → detail → item. */
+export interface FlowRow {
+  store: string;
+  category: string;
+  detail: string;
+  item: string;
+  cents: number;
+}
+
+/**
+ * Item spend in the given months, added up per store, category, detail and item
+ * (for the Sankey). Same definition as spendByCategory: printed line prices,
+ * before tax and store-wide discounts, so category totals match the list view.
+ */
+export function spendFlows(purchases: Purchase[], info: Map<string, Info>, months: string[], tz: string, storeName: (code: string) => string = (c) => c): FlowRow[] {
+  const inRange = new Set(months);
+  const by = new Map<string, FlowRow>();
+  for (const p of purchases) {
+    if (p.kind !== "item" || p.priceCents == null || p.priceCents <= 0) continue;
+    if (!inRange.has(monthOf(p.at, tz))) continue;
+    const inf = info.get(p.key);
+    const row = { store: storeName(p.store), category: inf?.category ?? UNSORTED, detail: inf?.detail ?? "Other", item: inf?.name ?? p.text, cents: 0 };
+    const k = [row.store, row.category, row.detail, row.item].join("\u0000");
+    const cur = by.get(k) ?? row;
+    cur.cents += p.priceCents;
+    by.set(k, cur);
+  }
+  return [...by.values()];
+}
+
 export const monthsFor = (now: Date, n: number, tz: string) => lastMonths(now, n, tz);
 
 // ---------- items ----------

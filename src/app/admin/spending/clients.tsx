@@ -11,9 +11,33 @@ async function call(url: string, method: string, body?: unknown) {
 }
 
 /** Corrects an item's plain name / category / detail. Remembered for every future receipt. */
-export function ItemEdit({ keys, name, category, detail, categories, label = "Fix" }: { keys: string[]; name: string; category: string | null; detail: string | null; categories: readonly string[]; label?: string }) {
+export function ItemEdit({
+  keys,
+  name,
+  category,
+  detail,
+  categories,
+  label = "Fix",
+  startOpen = false,
+  onDone,
+}: {
+  keys: string[];
+  name: string;
+  category: string | null;
+  detail: string | null;
+  categories: readonly string[];
+  label?: string;
+  /** Show the form straight away (the caller has its own "Fix" button). */
+  startOpen?: boolean;
+  /** Called after Save or Cancel. */
+  onDone?: () => void;
+}) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(startOpen);
+  const setOpen = (o: boolean) => {
+    setOpenState(o);
+    if (!o) onDone?.();
+  };
   const [v, setV] = useState({ name, category: category ?? "Other", detail: detail ?? "" });
   const [err, setErr] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);

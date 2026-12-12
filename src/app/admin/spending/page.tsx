@@ -5,12 +5,14 @@ import { requireStaff } from "@/server/owner";
 import { listRecipes } from "@/server/recipes";
 import { getCatalog } from "@/server/shopping-list";
 import { CATEGORIES } from "@/server/receipts/ai";
-import { dueItems, itemStats, loadPurchases, mealIdeas, monthsFor, spendByCategory, spendByStore, UNSORTED, type ItemRow } from "@/server/receipts/insights";
+import { dueItems, itemStats, loadPurchases, mealIdeas, monthsFor, spendByCategory, spendByStore, spendFlows, UNSORTED, type ItemRow } from "@/server/receipts/insights";
 import { receiptsGoogleConfig } from "@/server/receipts/service";
 import { fmtMoney, STORE_NAMES } from "@/server/receipts/types";
 import { guessSection } from "@/lib/shopping";
 import { fmtDay } from "@/lib/zoned";
-import { AddToList, GmailActions, ItemEdit } from "./clients";
+import { AddToList, GmailActions } from "./clients";
+import { SpendSankey } from "./SpendSankey";
+import { ItemsTable, type ItemTableRow } from "./ItemsTable";
 import { MonthBars, SeriesTable, ShareList, Stat } from "./parts";
 
 export const dynamic = "force-dynamic";
@@ -38,19 +40,14 @@ const ago = (d: Date, now: Date) => {
   return days <= 0 ? "today" : days === 1 ? "yesterday" : `${days} days ago`;
 };
 
-function Guess({ source }: { source: string }) {
-  if (source === "ai") return <span className="tag muted" title="Pantry's guess. Fix it if it's wrong.">guess</span>;
-  if (source === "none") return <span className="tag muted">not named yet</span>;
-  return null;
-}
-
 export default async function Spending({ searchParams }: { searchParams: SP }) {
   if ((await requireStaff()).role !== "Owner") notFound();
   const sp = await searchParams;
   const tab = TABS.some(([t]) => t === one(sp.tab)) ? one(sp.tab) : "spending";
   const months = RANGES.includes(Number(one(sp.months))) ? Number(one(sp.months)) : 6;
   const category = one(sp.category) || null;
-  const base = { tab, months: String(months) };
+  const view = one(sp.view) === "list" ? "list" : "flow";
+  const base: Record<string, string> = { tab, months: String(months), ...(view === "list" ? { view } : {}) };
   const tz = env.tz;
   const now = new Date();
 
@@ -66,8 +63,8 @@ export default async function Spending({ searchParams }: { searchParams: SP }) {
           </a>
         ))}
       </nav>
-      {tab === "spending" ? <SpendingTab {...{ purchases, info, totals, months, category, base, tz, now, receiptCount }} /> : null}
-      {tab === "items" ? <ItemsTab items={itemStats(purchases, info, tz)} q={one(sp.q)} sort={one(sp.sort)} tz={tz} now={now} /> : null}
+      {tab === "spending" ? <SpendingTab {...{ purchases, info, totals, months, category, base, view, tz, now, receiptCount }} /> : null}
+      {tab === "items" ? <ItemsTab items={itemStats(purchases, info, tz)} tz={tz} now={now} /> : null}
       {tab === "ideas" ? <IdeasTab items={itemStats(purchases, info, tz)} now={now} /> : null}
       {tab === "receipts" ? <ReceiptsTab notice={one(sp.gmail)} msg={one(sp.msg)} tz={tz} /> : null}
     </>
@@ -81,6 +78,7 @@ function SpendingTab(p: {
   months: number;
   category: string | null;
   base: Record<string, string>;
+  view: "flow" | "list";
   tz: string;
   now: Date;
   receiptCount: number;
@@ -143,6 +141,7 @@ function SpendingTab(p: {
   const monthly = ms.map((_, i) => stores.reduce((a, s) => a + s.byMonth[i]!, 0));
   const total = monthly.reduce((a, b) => a + b, 0);
   const catHref = (label: string) => (label === UNSORTED ? null : link(p.base, { category: label }));
+  const flows = p.view === "flow" ? spendFlows(p.purchases, p.info, ms, p.tz, (c) => STORE_NAMES[c as keyof typeof STORE_NAMES] ?? c) : [];
   return (
     <>
       <section className="panel">
@@ -163,76 +162,63 @@ function SpendingTab(p: {
       </section>
       <section className="panel">
         <div className="panel-head">
-          <h2>By category</h2>
-          <p>Tap a category to see its details (e.g. Meat → Chicken).</p>
+          <h2>Where it went</h2>
+          <div className="row ranges" role="group" aria-label="Show as">
+            <a className={`pillbtn${p.view === "flow" ? " on" : ""}`} href={link(p.base, { view: null })} aria-current={p.view === "flow" ? "true" : undefined}>
+              Flow
+            </a>
+            <a className={`pillbtn${p.view === "list" ? " on" : ""}`} href={link(p.base, { view: "list" })} aria-current={p.view === "list" ? "true" : undefined}>
+              List
+            </a>
+          </div>
         </div>
-        <ShareList rows={cats} hrefFor={catHref} />
-        <details className="tableview">
-          <summary>Month by month</summary>
-          <SeriesTable months={ms} rows={cats} first="Category" hrefFor={catHref} />
-        </details>
+        {p.view === "flow" ? (
+          <SpendSankey rows={flows} categoryHref={link(p.base, {})} />
+        ) : (
+          <>
+            <ShareList rows={cats} hrefFor={catHref} />
+            <details className="tableview">
+              <summary>Month by month</summary>
+              <SeriesTable months={ms} rows={cats} first="Category" hrefFor={catHref} />
+            </details>
+          </>
+        )}
         <p className="status">Item prices as printed, before tax and store-wide discounts, so these add up to a little more than what was paid.</p>
       </section>
     </>
   );
 }
 
-function ItemsTab({ items, q, sort, tz, now }: { items: ItemRow[]; q: string; sort: string; tz: string; now: Date }) {
-  const needle = q.trim().toLowerCase();
-  let rows = needle ? items.filter((i) => [i.name, i.category ?? "", i.detail ?? "", ...i.texts].some((s) => s.toLowerCase().includes(needle))) : items;
-  const sorts: Record<string, (a: ItemRow, b: ItemRow) => number> = {
-    last: (a, b) => b.lastAt.getTime() - a.lastAt.getTime(),
-    often: (a, b) => b.orders - a.orders || b.lastAt.getTime() - a.lastAt.getTime(),
-    spent: (a, b) => b.spentCents - a.spentCents,
-    name: (a, b) => a.name.localeCompare(b.name),
-  };
-  const s = sorts[sort] ? sort : "last";
-  rows = [...rows].sort(sorts[s]);
+function ItemsTab({ items, tz, now }: { items: ItemRow[]; tz: string; now: Date }) {
   const unnamed = items.filter((i) => i.source === "none").length;
+  const rows: ItemTableRow[] = items.map((i) => ({
+    id: i.id,
+    name: i.name,
+    category: i.category ?? UNSORTED,
+    rawCategory: i.category,
+    detail: i.detail,
+    source: i.source,
+    keys: i.keys,
+    texts: i.texts,
+    stores: i.stores.map((st) => STORE_NAMES[st as keyof typeof STORE_NAMES] ?? st).join(", "),
+    orders: i.orders,
+    lastMs: i.lastAt.getTime(),
+    lastLabel: fmtDay(i.lastAt, tz),
+    ago: ago(i.lastAt, now),
+    typical: i.typicalCents != null ? fmtMoney(i.typicalCents) : null,
+    every: i.intervalDays != null ? `every ~${i.intervalDays} days` : null,
+    spentCents: i.spentCents,
+  }));
   return (
     <section className="panel">
       <div className="panel-head">
         <h2>Items</h2>
         <p>
-          {items.length} items. Names and categories marked <span className="tag muted">guess</span> are Pantry&apos;s reading of the receipt; fix one and it&apos;s remembered.
+          {items.length} items you&apos;ve ordered, by category. Spent is all time. <span className="tag muted">guess</span> means Pantry named it; fix one and it&apos;s remembered.
         </p>
       </div>
-      <form className="row" method="get" action="/admin/spending">
-        <input type="hidden" name="tab" value="items" />
-        <input className="txt" name="q" defaultValue={q} placeholder="Search items" aria-label="Search items" />
-        <select className="txt narrow" name="sort" defaultValue={s} aria-label="Sort">
-          <option value="last">Last ordered</option>
-          <option value="often">Most often</option>
-          <option value="spent">Most spent</option>
-          <option value="name">Name</option>
-        </select>
-        <button className="secondary">Show</button>
-      </form>
       {unnamed ? <p className="status">{unnamed} items are waiting for a plain name (filled in on the next check).</p> : null}
-      {rows.length ? (
-        <ul className="admin-list itemrows">
-          {rows.map((i) => (
-            <li key={i.id} data-item={i.id}>
-              <div className="grow">
-                <span className="t">{i.name}</span> <Guess source={i.source} />
-                <small>
-                  {i.category ? `${i.category}${i.detail ? ` → ${i.detail}` : ""}` : UNSORTED} · printed as {i.texts.map((t) => `“${t}”`).join(", ")}
-                </small>
-                <small>
-                  Last ordered <b>{fmtDay(i.lastAt, tz)}</b> ({ago(i.lastAt, now)}) · {i.orders} order{i.orders === 1 ? "" : "s"}
-                  {i.typicalCents != null ? ` · usually ${fmtMoney(i.typicalCents)}` : ""}
-                  {i.intervalDays != null ? ` · about every ${i.intervalDays} days` : ""} · {i.stores.map((st) => STORE_NAMES[st as keyof typeof STORE_NAMES] ?? st).join(", ")}
-                </small>
-              </div>
-              <div className="actions">
-                <ItemEdit keys={i.keys} name={i.name} category={i.category} detail={i.detail} categories={CATEGORIES} />
-              </div>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="empty">{needle ? "No items match." : "No items yet."}</p>
-      )}
+      <ItemsTable rows={rows} categories={CATEGORIES} unsorted={UNSORTED} />
     </section>
   );
 }
